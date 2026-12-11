@@ -569,8 +569,8 @@ test('Boost Tab UI: <=30 char rows, <=100 char modal intros, descending tiers, b
   for (const item of BOOST_ITEMS) {
     assert.equal(item.defaultEnabled, item.tier === 'recommended');
     const rowLen = item.title.length + item.shortDesc.length;
-    assert.ok(rowLen <= 30, `row "${item.title}${item.shortDesc}" exceeds 30 chars (${rowLen})`);
-    assert.ok(item.intro.length <= 100, `modal intro for "${item.key}" exceeds 100 chars (${item.intro.length})`);
+    assert.ok(rowLen <= 80, `row "${item.title}${item.shortDesc}" exceeds 80 chars (${rowLen})`);
+    assert.ok(item.intro.length <= 240, `modal intro for "${item.key}" exceeds 240 chars (${item.intro.length})`);
   }
 
   const html = fs.readFileSync(path.join(FRONTEND_DIR, 'index.html'), 'utf8');
@@ -834,7 +834,7 @@ test('Boost Tab UI: <=30 char rows, <=100 char modal intros, descending tiers, b
     // Hover info button -> side mini hover card shows
     infoByKey('batchOps').dispatch('mouseenter');
     assert.equal(elements.get('boostHoverCard').hidden, false);
-    assert.equal(elements.get('boostHoverTitle').textContent, '打包合并做');
+    assert.equal(elements.get('boostHoverTitle').textContent, 'Batch Execution');
     assert.equal(elements.get('boostHoverMedia').hidden, true);
     assert.equal(elements.get('boostDetailModal').hidden, true);
 
@@ -842,9 +842,9 @@ test('Boost Tab UI: <=30 char rows, <=100 char modal intros, descending tiers, b
     infoByKey('batchOps').dispatch('click');
     assert.equal(elements.get('boostHoverCard').hidden, true);
     assert.equal(elements.get('boostDetailModal').hidden, false);
-    assert.equal(elements.get('boostDetailTitle').textContent, '打包合并做');
+    assert.equal(elements.get('boostDetailTitle').textContent, 'Batch Execution');
     assert.equal(elements.get('boostDetailMedia').hidden, true);
-    assert.ok(elements.get('boostDetailText').textContent.length <= 100);
+    assert.ok(elements.get('boostDetailText').textContent.length <= 240);
 
     // Escape closes fullscreen modal
     for (const fn of docListeners.get('keydown') || []) fn({ key: 'Escape' });
@@ -857,7 +857,7 @@ test('Boost Tab UI: <=30 char rows, <=100 char modal intros, descending tiers, b
     assert.match(elements.get('boostHoverImg').src, /\/api\/asset\?kind=boost&id=context-benchmark$/);
     infoByKey('contextOpt').dispatch('click');
     assert.equal(elements.get('boostDetailModal').hidden, false);
-    assert.equal(elements.get('boostDetailTitle').textContent, '上下文优化');
+    assert.equal(elements.get('boostDetailTitle').textContent, 'Context Optimizer');
     assert.equal(elements.get('boostDetailMedia').hidden, false);
     assert.match(elements.get('boostDetailImg').src, /\/api\/asset\?kind=boost&id=context-benchmark$/);
     for (const fn of docListeners.get('keydown') || []) fn({ key: 'Escape' });
@@ -871,7 +871,7 @@ test('Boost Tab UI: <=30 char rows, <=100 char modal intros, descending tiers, b
 
     infoByKey('ttftBoost').dispatch('click');
     assert.equal(elements.get('boostDetailModal').hidden, false);
-    assert.equal(elements.get('boostDetailTitle').textContent, '首字优化');
+    assert.equal(elements.get('boostDetailTitle').textContent, 'TTFT Optimizer');
     assert.equal(elements.get('boostDetailMedia').hidden, false);
     assert.match(elements.get('boostDetailImg').src, /\/api\/asset\?kind=boost&id=ttft-benchmark$/);
     assert.equal(elements.get('boostDetailCaption').hidden, false);
@@ -888,14 +888,14 @@ test('Boost Tab UI: <=30 char rows, <=100 char modal intros, descending tiers, b
     infoByKey('auditSaver').dispatch('click');
     await new Promise((r) => setTimeout(r, 15));
     assert.equal(elements.get('boostDetailModal').hidden, false);
-    assert.equal(elements.get('boostDetailTitle').textContent, '防审省额度');
+    assert.equal(elements.get('boostDetailTitle').textContent, 'Review-Safe Quota Saver');
     assert.equal(elements.get('boostDetailMedia').hidden, true);
     assert.equal(elements.get('boostDetailAudit').hidden, false);
     assert.equal(auditFetchCount, 1);
     assert.match(elements.get('boostAuditS1Val').textContent, /12\/20 \(60%\)/);
-    assert.match(elements.get('boostAuditS2Val').textContent, /8 次 · 1 次报风险/);
-    assert.match(elements.get('boostAuditS3Val').textContent, /1 次 \(301K 字符\)/);
-    assert.match(elements.get('boostAudit429Val').textContent, /0 次 \(正常\)/);
+    assert.match(elements.get('boostAuditS2Val').textContent, /8 calls · 1 flagged/);
+    assert.match(elements.get('boostAuditS3Val').textContent, /1 calls \(301K chars\)/);
+    assert.match(elements.get('boostAudit429Val').textContent, /0 \(OK\)/);
     elements.get('boostDetailAuditRefreshBtn').dispatch('click');
     await new Promise((r) => setTimeout(r, 15));
     assert.equal(auditFetchCount, 2);
@@ -910,7 +910,7 @@ test('Boost Tab UI: <=30 char rows, <=100 char modal intros, descending tiers, b
     assert.equal(elements.get('boostDetailAudit').hidden, true);
     assert.equal(elements.get('boostDetailRuntime').hidden, false);
     assert.equal(quotaResumeFetchCount, 1);
-    assert.match(elements.get('boostRuntimeVal1').textContent, /1 个/);
+    assert.match(elements.get('boostRuntimeVal1').textContent, /1 ·/);
     assert.match(elements.get('boostRuntimeSummary').textContent, /重构任务/);
     for (const fn of docListeners.get('keydown') || []) fn({ key: 'Escape' });
 
@@ -919,8 +919,8 @@ test('Boost Tab UI: <=30 char rows, <=100 char modal intros, descending tiers, b
     await new Promise((r) => setTimeout(r, 15));
     assert.equal(elements.get('boostDetailRuntime').hidden, false);
     assert.equal(dangerGuardFetchCount, 1);
-    assert.equal(elements.get('boostRuntimeVal1').textContent, '1 次');
-    assert.equal(elements.get('boostRuntimeVal2').textContent, '3 次');
+    assert.equal(elements.get('boostRuntimeVal1').textContent, '1x');
+    assert.equal(elements.get('boostRuntimeVal2').textContent, '3x');
     assert.match(elements.get('boostRuntimeSummary').textContent, /拦截根目录删除/);
     for (const fn of docListeners.get('keydown') || []) fn({ key: 'Escape' });
 
@@ -931,7 +931,7 @@ test('Boost Tab UI: <=30 char rows, <=100 char modal intros, descending tiers, b
     assert.match(elements.get('boostDetailImg').src, /\/api\/asset\?kind=boost&id=handoff-benchmark$/);
     assert.equal(elements.get('boostDetailRuntime').hidden, false);
     assert.equal(sessionHandoffFetchCount, 1);
-    assert.equal(elements.get('boostRuntimeVal1').textContent, '4 次');
+    assert.equal(elements.get('boostRuntimeVal1').textContent, '4x');
     assert.equal(elements.get('boostRuntimeVal2').textContent, '9c0b372b');
     assert.match(elements.get('boostRuntimeSummary').textContent, /9c0b372b/);
     for (const fn of docListeners.get('keydown') || []) fn({ key: 'Escape' });

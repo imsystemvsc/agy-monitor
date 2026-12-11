@@ -486,10 +486,10 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         const totalChars =
           Number(am.inputChars ?? am.totalInputChars ?? 0) +
           Number(am.outputChars ?? am.totalOutputChars ?? 0);
-        const stageTag = am.stage === 3 ? "Stage 3 复审" : "Stage 2 初审";
+        const stageTag = am.stage === 3 ? "Stage 3 Review" : "Stage 2 Audit";
         const refCost = Number(am.estimatedRefCostUsd || 0);
-        const refNote = refCost > 0 ? `；按 API 单价参考约 ${formatRowCostUsd(refCost)}（不计入主账单）` : "（不计入主账单）";
-        nameSpan.title = `${displayName} · 后台安全审查 ${stageTag}（${Number(am.calls || 0)} 次；原始模型 ${am.rawModel || am.resolvedModel || displayName}；日志 ${totalChars.toLocaleString("en-US")} 字符 ÷ 3.5 估算${refNote}）`;
+        const refNote = refCost > 0 ? `; API ref ~${formatRowCostUsd(refCost)} (excluded from main bill)` : " (excluded from main bill)";
+        nameSpan.title = `${displayName} · Background Safety Audit ${stageTag} (${Number(am.calls || 0)} calls; raw model ${am.rawModel || am.resolvedModel || displayName}; log ${totalChars.toLocaleString("en-US")} chars ÷ 3.5 est.${refNote})`;
       } else {
         nameSpan.title = displayName;
       }
@@ -519,8 +519,8 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         const refCost = Number(m.auditMeta?.estimatedRefCostUsd || 0);
         costSpan.title =
           refCost > 0
-            ? `不计入主账单；按 API 单价参考约 ${formatRowCostUsd(refCost)}`
-            : "日志字节估算，不计入主账单";
+            ? `Excluded from main bill; API ref ~${formatRowCostUsd(refCost)}`
+            : "Estimated from log bytes; excluded from main bill";
       }
 
       metricsRight.appendChild(tokensSpan);
@@ -556,18 +556,18 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         const inHigh = Math.max(0, Number(am.estInputUpper ?? Math.round(inChars / 3)));
         const refCost = Number(am.estimatedRefCostUsd || 0);
 
-        const callPillParts = [`${calls} 次`];
-        if (triggered > 0) callPillParts.push(am.stage === 3 ? `拦截 ${triggered}` : `升级 ${triggered}`);
-        if (fallbacks > 0) callPillParts.push(`降级 ${fallbacks}`);
+        const callPillParts = [`${calls}x`];
+        if (triggered > 0) callPillParts.push(am.stage === 3 ? `Blocked ${triggered}` : `Escalated ${triggered}`);
+        if (fallbacks > 0) callPillParts.push(`Fallback ${fallbacks}`);
 
         const callTitleParts = [
-          am.monitorName ? `监控器 ${am.monitorName}` : "",
-          am.rawModel ? `原始模型 ${am.rawModel}` : "",
-          `调用 ${calls} 次`,
-          triggered > 0 ? `触发 ${triggered} 次` : "",
-          fallbacks > 0 ? `降级直通 ${fallbacks} 次` : "",
-          maxSev > 0 ? `最高严重度 ${maxSev}` : "",
-          blockedMs > 0 ? `累计耗时 ${formatDurationMs(blockedMs)}` : "",
+          am.monitorName ? `Monitor ${am.monitorName}` : "",
+          am.rawModel ? `Raw model ${am.rawModel}` : "",
+          `${calls} calls`,
+          triggered > 0 ? `Triggered ${triggered}x` : "",
+          fallbacks > 0 ? `Fallback pass ${fallbacks}x` : "",
+          maxSev > 0 ? `Max severity ${maxSev}` : "",
+          blockedMs > 0 ? `Total time ${formatDurationMs(blockedMs)}` : "",
         ].filter(Boolean);
 
         details.appendChild(
@@ -575,17 +575,17 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
             label: tr("usage.safetyAuditCalls", "调用 / 触发"),
             pillText: callPillParts.join(" · "),
             pillClass: triggered > 0 || fallbacks > 0 ? "detail-rate-miss" : "detail-rate-audit",
-            valueText: avgDurMs > 0 ? `${formatDurationMs(avgDurMs)}/次` : `Stage ${am.stage || 2}`,
+            valueText: avgDurMs > 0 ? `${formatDurationMs(avgDurMs)}/call` : `Stage ${am.stage || 2}`,
             title: callTitleParts.join(" · "),
           })
         );
         details.appendChild(
           createDetailRow({
             label: tr("usage.safetyAuditEstIn", "估算输入"),
-            pillText: `${formatCompactTokens(inChars)} 字符`,
+            pillText: `${formatCompactTokens(inChars)} chars`,
             pillClass: "detail-rate-audit",
             valueText: `~${Math.round(uncachedInput).toLocaleString("en-US")}`,
-            title: `日志格式化轨迹 ${inChars.toLocaleString("en-US")} 字符；估算区间 ${inLow.toLocaleString("en-US")} ~ ${inHigh.toLocaleString("en-US")} tok（字符÷4 ~ 字符÷3）`,
+            title: `Log trace ${inChars.toLocaleString("en-US")} chars; est. range ${inLow.toLocaleString("en-US")} ~ ${inHigh.toLocaleString("en-US")} tok (chars÷4 ~ chars÷3)`,
           })
         );
         details.appendChild(
@@ -593,13 +593,13 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
             label: tr("usage.safetyAuditEstOut", "估算输出"),
             pillText:
               errCalls > 0
-                ? `异常 ${errCalls}`
+                ? `Err ${errCalls}`
                 : refCost > 0
-                  ? `参考 ${formatRowCostUsd(refCost)}`
+                  ? `Ref ${formatRowCostUsd(refCost)}`
                   : tr("usage.safetyAuditBadge", "估算"),
             pillClass: errCalls > 0 ? "detail-rate-miss" : "detail-rate-audit",
             valueText: `~${Math.round(output).toLocaleString("en-US")}`,
-            title: `日志审查响应 ${outChars.toLocaleString("en-US")} 字符；不计入主账单${refCost > 0 ? `（按 API 单价参考约 ${formatRowCostUsd(refCost)}）` : ""}`,
+            title: `Audit response ${outChars.toLocaleString("en-US")} chars; excluded from main bill${refCost > 0 ? ` (API ref ~${formatRowCostUsd(refCost)})` : ""}`,
           })
         );
       } else {
@@ -690,7 +690,7 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
             : tr("usage.range30d", "近一个月");
       const ctx = typeof getActiveConvContext === "function" ? getActiveConvContext() : null;
       const convSuffix =
-        reqState.scope === "current" && ctx?.convTitle && ctx.convTitle !== "同步中…"
+        reqState.scope === "current" && ctx?.convTitle && ctx.convTitle !== "Syncing…" && ctx.convTitle !== "同步中…"
           ? ` · ${ctx.convTitle}`
           : "";
       reqScopeBadgeEl.textContent = `${scopeLabel} · ${rangeLabel}${convSuffix}`;
@@ -732,15 +732,15 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
 
     const chips = [
       {
-        label: "请求数",
-        value: errorCount > 0 ? `${totalCount}（异常 ${errorCount}）` : String(totalCount),
+        label: "Requests",
+        value: errorCount > 0 ? `${totalCount} (Err ${errorCount})` : String(totalCount),
         mod: errorCount > 0 ? "is-warn" : "",
       },
-      { label: "总输入", value: formatCompactTokens(s.totalInput || 0) },
-      { label: "总输出", value: formatCompactTokens(s.totalOutput || 0) },
-      { label: "平均命中", value: hitText, mod: Number(s.avgCacheHitPct) >= 70 ? "is-hit" : "" },
-      { label: "估算费用", value: costText },
-      { label: "均速", value: speedText },
+      { label: "Total In", value: formatCompactTokens(s.totalInput || 0) },
+      { label: "Total Out", value: formatCompactTokens(s.totalOutput || 0) },
+      { label: "Avg Hit", value: hitText, mod: Number(s.avgCacheHitPct) >= 70 ? "is-hit" : "" },
+      { label: "Est. Cost", value: costText },
+      { label: "Avg Speed", value: speedText },
     ];
 
     chips.forEach((chip) => {
@@ -813,7 +813,7 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
     if (reqPageInfoEl) {
       reqPageInfoEl.textContent =
         totalCount > 0
-          ? `第 ${reqState.page + 1} / ${totalPages} 页 · 共 ${totalCount.toLocaleString("en-US")} 条`
+          ? `Page ${reqState.page + 1} / ${totalPages} · ${totalCount.toLocaleString("en-US")} total`
           : "0 / 0";
     }
     if (reqPrevPageBtn) reqPrevPageBtn.disabled = reqState.page <= 0;
@@ -861,10 +861,10 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
           `${modelDisplay} (S${row.auditStage || 2})`,
           row.auditRawModel || row.upstreamModel || "",
           row.auditMonitor ? `[${row.auditMonitor}]` : "",
-          row.auditSeverity > 0 ? `严重度 ${row.auditSeverity}` : "",
-          row.auditConfidence > 0 ? `置信度 ${row.auditConfidence}` : "",
-          row.auditFallback ? "降级直通" : "",
-          row.auditTriggerRule ? `规则: ${row.auditTriggerRule}` : "",
+          row.auditSeverity > 0 ? `Severity ${row.auditSeverity}` : "",
+          row.auditConfidence > 0 ? `Confidence ${row.auditConfidence}` : "",
+          row.auditFallback ? "Fallback pass" : "",
+          row.auditTriggerRule ? `Rule: ${row.auditTriggerRule}` : "",
           row.auditReason ? `· ${row.auditReason}` : "",
         ].filter(Boolean);
         modelSpan.title = parts.join(" ");
@@ -872,7 +872,7 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         const reqSource = row.requestedModelLabel || row.requestedModel || "";
         modelSpan.title =
           reqSource && reqSource !== modelDisplay
-            ? `${modelDisplay}（请求：${reqSource}）`
+            ? `${modelDisplay} (Request: ${reqSource})`
             : modelDisplay;
       }
       tdModel.appendChild(modelSpan);
@@ -884,12 +884,12 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         tdIn.textContent = row.totalInput > 0 ? `~${row.totalInput.toLocaleString("en-US")}` : "0";
         const inChars = Number(row.auditInputChars || 0);
         if (inChars > 0 || row.totalInput > 0) {
-          tdIn.title = `估算输入 ~${row.totalInput.toLocaleString("en-US")} tok（日志格式化轨迹 ${inChars.toLocaleString("en-US")} 字节 ÷ 3.5）`;
+          tdIn.title = `Est. input ~${row.totalInput.toLocaleString("en-US")} tok (log trace ${inChars.toLocaleString("en-US")} bytes ÷ 3.5)`;
         }
       } else {
         tdIn.textContent = row.totalInput > 0 ? row.totalInput.toLocaleString("en-US") : "0";
         if (row.totalInput > 0) {
-          tdIn.title = `总输入 ${row.totalInput.toLocaleString("en-US")}（缓存命中 ${row.cacheRead.toLocaleString("en-US")} + 未命中 ${row.uncachedInput.toLocaleString("en-US")}）`;
+          tdIn.title = `Total input ${row.totalInput.toLocaleString("en-US")} (cache hit ${row.cacheRead.toLocaleString("en-US")} + miss ${row.uncachedInput.toLocaleString("en-US")})`;
         }
       }
 
@@ -901,15 +901,15 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         tdOut.textContent = row.output > 0 ? `~${outLabel}` : "0";
         const outChars = Number(row.auditOutputChars || 0);
         if (outChars > 0 || row.output > 0) {
-          tdOut.title = `估算输出 ~${outLabel} tok（审查返回 ${outChars.toLocaleString("en-US")} 字节 ÷ 3.5）`;
+          tdOut.title = `Est. output ~${outLabel} tok (audit response ${outChars.toLocaleString("en-US")} bytes ÷ 3.5)`;
         }
       } else if (typeof row.thinkingTokens === "number" && row.thinkingTokens > 0 && typeof row.thinkingPct === "number") {
-        tdOut.textContent = row.thinkingPct >= 20 ? `${outLabel} (思${row.thinkingPct}%)` : outLabel;
+        tdOut.textContent = row.thinkingPct >= 20 ? `${outLabel} (Think ${row.thinkingPct}%)` : outLabel;
         const visOut =
           typeof row.visibleOutput === "number"
             ? row.visibleOutput
             : Math.max(0, row.output - row.thinkingTokens);
-        tdOut.title = `总输出 ${outLabel} = 思考 ${row.thinkingTokens.toLocaleString("en-US")} (${row.thinkingPct}%) + 可见/工具 ${visOut.toLocaleString("en-US")}`;
+        tdOut.title = `Total output ${outLabel} = Thinking ${row.thinkingTokens.toLocaleString("en-US")} (${row.thinkingPct}%) + Visible/Tool ${visOut.toLocaleString("en-US")}`;
       } else {
         tdOut.textContent = outLabel;
       }
@@ -929,14 +929,14 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         tdHit.appendChild(hitPill);
 
         const dropLabels = {
-          model_switch: { tag: "切换模型", cls: "is-switch", tip: "切换模型导致前缀缓存重算" },
-          tier_switch: { tag: "切换档位", cls: "is-tier", tip: "同模型切换思考档位，服务端缓存池不互通" },
-          compact_reset: { tag: "对话压缩", cls: "is-compact", tip: "执行 /compact 压缩上下文后重建前缀缓存" },
-          idle_ttl: { tag: "空闲超时", cls: "is-idle", tip: "与上轮间隔超过 5 分钟，服务端隐式缓存过期重算" },
-          error_retry: { tag: "异常重试", cls: "is-error", tip: "请求异常/拦截或上轮报错重试导致缓存失效" },
-          host_restart: { tag: "宿主重建", cls: "is-restart", tip: "上下文骤降（对话回溯或宿主/服务重建）" },
-          prefix_break: { tag: "部分失效", cls: "is-prefix", tip: "仅命中前段前缀，后续历史缓存失效或分片被驱逐" },
-          cache_evict: { tag: "节点穿透", cls: "is-evict", tip: "活跃期内缓存归零（多为服务端切节点/KV驱逐，偶见规则或工具变更）" },
+          model_switch: { tag: "Model Switch", cls: "is-switch", tip: "Switching models triggered prefix cache recomputation" },
+          tier_switch: { tag: "Tier Switch", cls: "is-tier", tip: "Thinking tier changed on same model; cache pools are separate" },
+          compact_reset: { tag: "Compacted", cls: "is-compact", tip: "Context compacted via /compact; prefix cache rebuilt" },
+          idle_ttl: { tag: "Idle TTL", cls: "is-idle", tip: "Idle >5m since last turn; server implicit cache expired" },
+          error_retry: { tag: "Error Retry", cls: "is-error", tip: "Request error/block or retry invalidated cache" },
+          host_restart: { tag: "Host Reset", cls: "is-restart", tip: "Context dropped sharply (rewind or host/server restart)" },
+          prefix_break: { tag: "Prefix Break", cls: "is-prefix", tip: "Only front prefix matched; trailing history cache invalidated" },
+          cache_evict: { tag: "Cache Evict", cls: "is-evict", tip: "Cache dropped to 0 during active window (node switch or KV eviction)" },
         };
         const dropInfo = row.cacheDropReason ? dropLabels[row.cacheDropReason] : null;
         if (dropInfo) {
@@ -944,7 +944,7 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
           dropBadge.className = `req-cache-drop-badge ${dropInfo.cls}`;
           dropBadge.textContent =
             row.cacheDropReason === "idle_ttl" && row.cacheDropGapMin
-              ? `超时${row.cacheDropGapMin}m`
+              ? `Idle ${row.cacheDropGapMin}m`
               : dropInfo.tag;
           dropBadge.title = row.cacheDropDetail || dropInfo.tip;
           tdHit.appendChild(dropBadge);
@@ -959,15 +959,15 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         tdCost.classList.add("is-muted");
         tdCost.title =
           Number(row.auditRefCostUsd || 0) > 0
-            ? `不计入主账单；按 API 公开单价参考约 ${formatRowCostUsd(row.auditRefCostUsd)}`
-            : "安全审查按日志字节估算，不计入主账单";
+            ? `Excluded from main bill; public API ref ~${formatRowCostUsd(row.auditRefCostUsd)}`
+            : "Safety audit estimated from log bytes; excluded from main bill";
       } else {
         tdCost.textContent = formatRowCostUsd(row.estimatedCostUsd);
         if (row.estimatedCostUsd === null) {
           tdCost.classList.add("is-muted");
           tdCost.title = tr("usage.unpricedRef", "未定价参考");
         } else {
-          tdCost.title = "按 API 公开单价估算参考";
+          tdCost.title = "Estimated from public API pricing";
         }
       }
 
@@ -977,11 +977,11 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
       tdTtft.textContent = formatTtftMs(row.ttftMs);
       if (!row.ttftMs) {
         tdTtft.classList.add("is-muted");
-        tdTtft.title = "当前会话库未记录首字时间 (TTFT)";
+        tdTtft.title = "TTFT not recorded in current session database";
       } else if (typeof row.thinkingTokens === "number" && row.thinkingTokens > 0) {
-        tdTtft.title = `首字延迟 (TTFT) ${formatTtftMs(row.ttftMs)}（${row.ttftMs}ms；含隐藏思考等待，本轮思考 ${row.thinkingTokens.toLocaleString("en-US")} tok / 占 ${row.thinkingPct ?? 0}%）`;
+        tdTtft.title = `TTFT ${formatTtftMs(row.ttftMs)} (${row.ttftMs}ms; includes hidden thinking wait: ${row.thinkingTokens.toLocaleString("en-US")} tok / ${row.thinkingPct ?? 0}%)`;
       } else {
-        tdTtft.title = `首字延迟 (TTFT) ${formatTtftMs(row.ttftMs)}（${row.ttftMs}ms；注：含模型隐藏思考耗时）`;
+        tdTtft.title = `TTFT ${formatTtftMs(row.ttftMs)} (${row.ttftMs}ms; note: includes hidden thinking time)`;
       }
 
       // 8. 耗时
@@ -992,13 +992,13 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         tdDur.classList.add("is-muted");
         tdDur.title =
           row.status === "error"
-            ? "异常中断请求未记录完整耗时"
-            : "当前记录暂无精确结束时刻";
+            ? "Aborted request did not record full duration"
+            : "No exact end timestamp recorded";
       } else if (row.ttftMs && row.durationMs > row.ttftMs) {
         const streamMs = row.durationMs - row.ttftMs;
-        tdDur.title = `总耗时 ${formatDurationMs(row.durationMs)}（含思考首字 ${formatTtftMs(row.ttftMs)} + 后续输出 ${formatDurationMs(streamMs)}）`;
+        tdDur.title = `Total ${formatDurationMs(row.durationMs)} (TTFT ${formatTtftMs(row.ttftMs)} + stream ${formatDurationMs(streamMs)})`;
       } else {
-        tdDur.title = `端到端总耗时 ${row.durationMs}ms`;
+        tdDur.title = `End-to-end duration ${row.durationMs}ms`;
       }
 
       // 9. tok速度
@@ -1010,13 +1010,13 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
           row.ttftMs && row.durationMs > row.ttftMs ? row.durationMs - row.ttftMs : 0;
         const thinkNote =
           typeof row.thinkingTokens === "number" && row.thinkingTokens > 0
-            ? `；其中思考 ${row.thinkingTokens} tok (${row.thinkingPct ?? 0}%)`
+            ? `; thinking ${row.thinkingTokens} tok (${row.thinkingPct ?? 0}%)`
             : "";
         if (streamMs >= 1500 && row.output > 0) {
           const streamTokS = (row.output / (streamMs / 1000)).toFixed(1);
-          tdSpeed.title = `${Number(row.tokPerSec).toFixed(1)} tok/s（端到端：${row.output} tokens / ${(row.durationMs / 1000).toFixed(1)}s${thinkNote}；首字后约 ${streamTokS} tok/s）`;
+          tdSpeed.title = `${Number(row.tokPerSec).toFixed(1)} tok/s (E2E: ${row.output} tokens / ${(row.durationMs / 1000).toFixed(1)}s${thinkNote}; post-TTFT ~${streamTokS} tok/s)`;
         } else {
-          tdSpeed.title = `${Number(row.tokPerSec).toFixed(1)} tok/s（端到端：${row.output} tokens / ${(row.durationMs / 1000).toFixed(1)}s${thinkNote}；短输出轮受首字与思考等待影响偏低）`;
+          tdSpeed.title = `${Number(row.tokPerSec).toFixed(1)} tok/s (E2E: ${row.output} tokens / ${(row.durationMs / 1000).toFixed(1)}s${thinkNote}; short turns skewed by TTFT/thinking)`;
         }
       } else {
         tdSpeed.textContent = "—";
@@ -1031,13 +1031,13 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
       const dot = document.createElement("span");
       dot.className = "req-status-dot";
       const labelSpan = document.createElement("span");
-      labelSpan.textContent = row.statusLabel || (row.status === "error" ? "失败" : "成功");
+      labelSpan.textContent = row.statusLabel || (row.status === "error" ? "Failed" : "Success");
       badge.appendChild(dot);
       badge.appendChild(labelSpan);
       if (row.errorText) {
         badge.title = row.errorText;
       } else if (row.toolCallsCount > 0) {
-        badge.title = `包含 ${row.toolCallsCount} 次工具调用`;
+        badge.title = `Includes ${row.toolCallsCount} tool call(s)`;
       }
       tdStatus.appendChild(badge);
 
@@ -1445,7 +1445,7 @@ export function createTokenUsage({ apiFetch, t, onFilterChange, getActiveConvCon
         const span = document.createElement("span");
         span.className = "hm-month-lbl";
         if (cell && cell.month !== lastMonth) {
-          span.textContent = `${cell.month}月`;
+          const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]; span.textContent = monthNames[(Number(cell.month) - 1) % 12] || `M${cell.month}`;
           lastMonth = cell.month;
         }
         hmMonthRow.appendChild(span);

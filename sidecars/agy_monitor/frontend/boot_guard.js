@@ -1,6 +1,6 @@
 /**
  * Classic deferred boot watchdog so sandbox/CSP/CORS/script load failures
- * surface visibly instead of leaving #activeConvName stuck on "同步中…".
+ * surface visibly instead of leaving #activeConvName stuck on "Syncing…".
  */
 (function () {
   var reported = false;
@@ -38,7 +38,7 @@
           ? String(event.message)
           : event && event.target && event.target.src
             ? "Load error: " + String(event.target.src).split("/").pop()
-            : "前端脚本加载异常";
+            : "Frontend script load error";
       showBootDiagnostic(msg.slice(0, 64));
     },
     true

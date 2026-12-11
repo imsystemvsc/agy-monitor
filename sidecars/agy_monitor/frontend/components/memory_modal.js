@@ -72,7 +72,7 @@ async function requestMemoryJson(apiFetch, url, options = {}) {
         ? window.sidecar.fetch
         : null;
   if (!fetcher) {
-    throw new Error("请求通道暂不可用");
+    throw new Error("Request channel unavailable");
   }
   const res = await fetcher(url, options);
   if (res && typeof res.json === "function") {
@@ -214,14 +214,14 @@ export function createMemoryModal({ apiFetch, t, onToast } = {}) {
           wsMb: formatMemDetail(data.privateWsMb),
         });
       } else if (d.code === "language_server_enable_slim") {
-        shortLine = `Go 语言服务提交 ${formatMemDetail(data.commitMb || data.wsMb)} · 建议开启上方深度瘦身`;
-        fullTip = `开启上方「AGY 宿主深度瘦身」（GOMEMLIMIT=${data.goMemLimitMb || 512}M）或使用零侵入 Go 命令。`;
+        shortLine = `Go language server commit ${formatMemDetail(data.commitMb || data.wsMb)} · Enable Deep Slim above`;
+        fullTip = `Enable "AGY Host Deep Slim" above (GOMEMLIMIT=${data.goMemLimitMb || 512}M) or use the Non-Invasive Go command.`;
       } else if (d.code === "language_server_restart_hint") {
-        shortLine = `Go 语言服务提交 ${formatMemDetail(data.commitMb || data.wsMb)} · 重启软件生效`;
-        fullTip = `已配置 GOMEMLIMIT=${data.goMemLimitMb || 512}M，重启一次 Antigravity 生效。`;
+        shortLine = `Go language server commit ${formatMemDetail(data.commitMb || data.wsMb)} · Restart Antigravity to apply`;
+        fullTip = `Configured GOMEMLIMIT=${data.goMemLimitMb || 512}M; restart Antigravity once to take effect.`;
       } else if (d.code === "heavy_extensions") {
-        shortLine = `其他插件进程 ${data.count || 0} 个 · ${formatMemDetail(data.commitMb || data.wsMb)}`;
-        fullTip = "停用长期不用的 MCP 插件可节省真实内存。";
+        shortLine = `${data.count || 0} other plugin process(es) · ${formatMemDetail(data.commitMb || data.wsMb)}`;
+        fullTip = "Disabling unused MCP plugins can save real memory.";
       } else if (d.code === "high_system_pressure") {
         shortLine = `${tr("memory.diagSysPressureTitle", "系统内存紧张（{pct}%）", { pct: data.loadPct || 0 })} · 余 ${formatMemDetail(data.availableMb)}`;
         fullTip = tr("memory.diagSysPressureDetail", "剩余可用仅 {avail} / {total}，建议立即释放。", {
@@ -375,7 +375,7 @@ export function createMemoryModal({ apiFetch, t, onToast } = {}) {
       wsEl.textContent = formatMemDetail(p.privateWsMb);
       const metaEl = document.createElement("span");
       metaEl.className = "mem-proc-meta";
-      const commitPart = p.privateCommitMb > 0 ? `提交 ${formatMemDetail(p.privateCommitMb)}` : "";
+      const commitPart = p.privateCommitMb > 0 ? `Commit ${formatMemDetail(p.privateCommitMb)}` : "";
       const upPart = p.uptimeSec > 0 ? formatUptimeShort(p.uptimeSec) : "";
       metaEl.textContent = [commitPart, upPart].filter(Boolean).join(" · ");
       right.appendChild(wsEl);
@@ -430,25 +430,25 @@ export function createMemoryModal({ apiFetch, t, onToast } = {}) {
     if (hostSlimBadge) {
       if (slimBlocked) {
         hostSlimBadge.className = "other-status-pill is-warn";
-        hostSlimBadge.textContent = "防封未注入";
+        hostSlimBadge.textContent = "Blocked (Anti-Ban)";
       } else if (rt.needsRestart) {
         hostSlimBadge.className = "other-status-pill is-info";
-        hostSlimBadge.textContent = "重启生效";
+        hostSlimBadge.textContent = "Restart Needed";
       } else if (rt.active && hostSlim.enabled) {
         hostSlimBadge.className = "other-status-pill is-on";
-        hostSlimBadge.textContent = "已生效";
+        hostSlimBadge.textContent = "Active";
       } else if (hostSlim.enabled) {
         hostSlimBadge.className = "other-status-pill is-info";
-        hostSlimBadge.textContent = "待重启";
+        hostSlimBadge.textContent = "Pending Restart";
       } else {
         hostSlimBadge.className = "other-status-pill is-muted";
-        hostSlimBadge.textContent = "未开启";
+        hostSlimBadge.textContent = "Off";
       }
     }
     if (hostSlimDesc) {
       hostSlimDesc.textContent = slimBlocked
-        ? "当前防封档禁用了注入，可使用右下角「零侵入 Go 命令」代替"
-        : "Go / GPU / V8 内存软上限 · 重启 Antigravity 生效";
+        ? "Injection disabled by current anti-ban tier; use 'Non-Invasive Go Cmd' at bottom-right"
+        : "Go / GPU / V8 memory soft limits · Restart Antigravity to apply";
     }
     if (hostSlimToggle) {
       hostSlimToggle.checked = Boolean(hostSlim.enabled);
@@ -466,7 +466,7 @@ export function createMemoryModal({ apiFetch, t, onToast } = {}) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `mem-threshold-chip${Number(activeVal) === val ? " is-active" : ""}`;
-        btn.textContent = val <= 0 ? "不限" : val >= 1024 ? `${(val / 1024).toFixed(val % 1024 === 0 ? 0 : 1)}G` : `${val}M`;
+        btn.textContent = val <= 0 ? "Unlimited" : val >= 1024 ? `${(val / 1024).toFixed(val % 1024 === 0 ? 0 : 1)}G` : `${val}M`;
         btn.disabled = savingSettings || slimBlocked || !hostSlim.enabled;
         btn.addEventListener("click", () => {
           void handleUpdateSettings({ hostSlim: { [fieldKey]: val } });
@@ -540,18 +540,18 @@ export function createMemoryModal({ apiFetch, t, onToast } = {}) {
       if (st?.supportedScope === "self-only") {
         footerMetaEl.textContent = tr(
           "memory.footerSelfOnly",
-          "当前环境仅监控插件自身进程；Windows 下支持全量 AGY 进程瘦身。"
+          "Current environment monitors plugin processes only; Windows supports full AGY process slimming."
         );
       } else if (autoStats && autoStats.autoRunCount > 0) {
         footerMetaEl.textContent = tr(
           "memory.footerAutoCount",
-          "仅安全压缩空闲工作集与缓存，不中断会话 · 已自动守护 {count} 次",
+          "Safely trims idle working sets and caches without interrupting chats · Auto-guarded {count} time(s)",
           { count: autoStats.autoRunCount }
         );
       } else {
         footerMetaEl.textContent = tr(
           "memory.footerSafeNote",
-          "仅安全压缩空闲工作集与缓存，不关闭窗口、不中断运行中会话。"
+          "Safely trims idle working sets and caches without closing windows or interrupting active chats."
         );
       }
     }
@@ -598,7 +598,7 @@ export function createMemoryModal({ apiFetch, t, onToast } = {}) {
         const hr = opt.hostReclaim;
         const cacheHint =
           hr && hr.ok
-            ? `（已清宿主缓存与 ${hr.clearedWebContents || 0} 个视图）`
+            ? ` (cleared host cache & ${hr.clearedWebContents || 0} view(s))`
             : "";
         onToast?.(
           `${tr("memory.optimizeSuccess", "已安全瘦身 {count} 个进程，释放 {freed}（当前 {after}）", {
@@ -770,10 +770,10 @@ export function createMemoryModal({ apiFetch, t, onToast } = {}) {
       await copyTextCompat(cmd);
       const hint =
         osFam === "macos"
-          ? "已复制 macOS Go 瘦身命令（终端执行含 launchctl 后重启 Antigravity 生效）"
+          ? "Copied macOS Go slimming command (run in Terminal with launchctl, then restart Antigravity)"
           : osFam === "linux"
-            ? "已复制 Linux Go 瘦身命令（写入 ~/.bashrc 或 ~/.zshrc 后重启生效）"
-            : "已复制零侵入 Go 瘦身命令（PowerShell 执行并重启 Antigravity 生效）";
+            ? "Copied Linux Go slimming command (writes to ~/.bashrc or ~/.zshrc; restart to apply)"
+            : "Copied non-invasive Go slimming command (run in PowerShell, then restart Antigravity)";
       onToast?.(hint, "success");
     };
     copyGoEnvBtn.addEventListener("click", onCopyGoEnv);
@@ -793,7 +793,7 @@ export function createMemoryModal({ apiFetch, t, onToast } = {}) {
             : goEnv.winDisableCmd;
       if (!cmd) return;
       await copyTextCompat(cmd);
-      onToast?.("已复制 Go 环境变量还原命令", "success");
+      onToast?.("Copied Go environment reset command", "success");
     };
     copyGoEnvResetBtn.addEventListener("click", onCopyGoEnvReset);
     cleanups.push(() => copyGoEnvResetBtn.removeEventListener("click", onCopyGoEnvReset));

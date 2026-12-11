@@ -11,17 +11,17 @@ const BUILTIN_PETS = [
   { id: "mecha", nameKey: "pet.builtinMecha" },
 ];
 
-const DEFAULT_BUBBLE_TEMPLATE = "入 {in} · 出 {out}";
+const DEFAULT_BUBBLE_TEMPLATE = "In {in} · Out {out}";
 const MAX_BUBBLE_TEMPLATE_LEN = 2000;
 const BUBBLE_PRESETS = [
-  { id: "tokens", labelKey: "pet.bubblePresetTokens", tpl: "入 {in} · 出 {out}" },
+  { id: "tokens", labelKey: "pet.bubblePresetTokens", tpl: "In {in} · Out {out}" },
   { id: "tps", labelKey: "pet.bubblePresetTps", tpl: "⚡ {tps} tok/s" },
-  { id: "tokens_tps", labelKey: "pet.bubblePresetTokensTps", tpl: "入 {in} · 出 {out} · {tps}t/s" },
-  { id: "context", labelKey: "pet.bubblePresetContext", tpl: "{model} · 上下文 {pct}%" },
-  { id: "quota", labelKey: "pet.bubblePresetQuota", tpl: "5h {quota5h}% · 周 {quota7d}%" },
+  { id: "tokens_tps", labelKey: "pet.bubblePresetTokensTps", tpl: "In {in} · Out {out} · {tps}t/s" },
+  { id: "context", labelKey: "pet.bubblePresetContext", tpl: "{model} · Ctx {pct}%" },
+  { id: "quota", labelKey: "pet.bubblePresetQuota", tpl: "5h {quota5h}% · Wk {quota7d}%" },
   { id: "sessions", labelKey: "pet.bubblePresetSessions", tpl: "__SESSIONS_PROGRESS__", dynamic: true },
-  { id: "full", labelKey: "pet.bubblePresetFull", tpl: "{model} · 入 {in} 出 {out} ({pct}%)" },
-  { id: "cute", labelKey: "pet.bubblePresetCute", tpl: "摸摸头~ 能量满格 ✨ ({pct}%)" },
+  { id: "full", labelKey: "pet.bubblePresetFull", tpl: "{model} · In {in} Out {out} ({pct}%)" },
+  { id: "cute", labelKey: "pet.bubblePresetCute", tpl: "Headpats~ Full energy ✨ ({pct}%)" },
 ];
 const BUBBLE_VARS = ["{in}", "{out}", "{tps}", "{pct}", "{model}", "{cache}", "{unread}", "{quota5h}", "{quota7d}"];
 
@@ -550,7 +550,7 @@ function buildExtensionDom(tr) {
   const framesPreviewMeta = el("span", { class: "pet-frames-preview-meta", id: "petFramesPreviewMeta", text: "0 / 0" });
   const framesPlayToggleBtn = el("button", { class: "theme-pill-btn", id: "petFramesPlayToggleBtn", type: "button", text: tr("pet.framesPlayPauseBtn") });
   const framesNameInput = el("input", { class: "custom-palette-input", id: "petFramesNameInput", type: "text", maxlength: "48", placeholder: tr("pet.framesNamePlaceholder") });
-  const framesFpsVal = el("span", { class: "theme-slider-val", id: "petFramesFpsVal", text: "8 FPS · 125ms/帧" });
+  const framesFpsVal = el("span", { class: "theme-slider-val", id: "petFramesFpsVal", text: "8 FPS · 125ms/frame" });
   const framesFpsInput = el("input", { class: "theme-range", id: "petFramesFpsInput", type: "range", min: "1", max: "30", value: "8" });
   const framesAddBtn = el("button", { class: "theme-pill-btn is-primary", id: "petFramesAddBtn", type: "button", text: tr("pet.framesAddBtn") });
   const framesSheetColsInput = el("input", { class: "pet-frames-cols-input", id: "petFramesSheetColsInput", type: "number", min: "2", max: "32", value: "4" });
@@ -818,9 +818,9 @@ export function mountDesktopPetExtension(ctx = {}) {
   const formatPoolQuota = (fiveH, weekly) => {
     const has5h = typeof fiveH === "number" && Number.isFinite(fiveH);
     const hasW = typeof weekly === "number" && Number.isFinite(weekly);
-    if (has5h && hasW) return `5h ${fiveH}%/周 ${weekly}%`;
+    if (has5h && hasW) return `5h ${fiveH}%/Wk ${weekly}%`;
     if (has5h) return `5h ${fiveH}%`;
-    if (hasW) return `周 ${weekly}%`;
+    if (hasW) return `Wk ${weekly}%`;
     return "";
   };
 
@@ -886,7 +886,7 @@ export function mountDesktopPetExtension(ctx = {}) {
           name: String(s.title || id.slice(0, 8)),
           status,
           progress: status === "active" ? 15 : 100,
-          tag: status === "active" ? "进行中" : status === "unread" ? "结束未读" : "任务结束",
+          tag: status === "active" ? "Running" : status === "unread" ? "Unread" : "Done",
           content: String(s.title || ""),
         });
       }
@@ -911,14 +911,14 @@ export function mountDesktopPetExtension(ctx = {}) {
       ? list.find((s) => s.id === convId)
       : list.find((s) => s.status === "active") || list.find((s) => s.status === "unread") || list[0] || null;
     if (kind === "schedule") {
-      if (!target) return convId ? `${convId.slice(0, 8)} · 待机` : "待机";
+      if (!target) return convId ? `${convId.slice(0, 8)} · Idle` : "Idle";
       const shortName = (target.name || target.id.slice(0, 8)).slice(0, 20);
       if (target.status === "active") return `⚡ ${shortName} · ${target.progress}%`;
-      if (target.status === "unread") return `★ ${shortName} · 未读`;
-      return `✓ ${shortName} · 已完成`;
+      if (target.status === "unread") return `★ ${shortName} · Unread`;
+      return `✓ ${shortName} · Done`;
     }
-    if (!target) return "暂无进展";
-    return String(target.content || target.tag || target.name || "推进中").slice(0, 38);
+    if (!target) return "No progress yet";
+    return String(target.content || target.tag || target.name || "Working").slice(0, 38);
   };
 
   const renderBubbleTemplate = (tpl = state.bubbleTemplate) => {
@@ -930,7 +930,7 @@ export function mountDesktopPetExtension(ctx = {}) {
         ? state.telemetry.tokPerSec.toFixed(1)
         : "--";
     const pctStr = String(Math.max(0, Math.round(state.telemetry.contextPct || 0)));
-    const modelStr = state.telemetry.model || "待机";
+    const modelStr = state.telemetry.model || "Idle";
     const cacheStr =
       typeof state.telemetry.cacheHitPct === "number" && Number.isFinite(state.telemetry.cacheHitPct)
         ? String(Math.round(state.telemetry.cacheHitPct))
@@ -1083,7 +1083,7 @@ export function mountDesktopPetExtension(ctx = {}) {
     }
 
     const finalStr = out.trim();
-    return finalStr || "暂无活动/未读会话";
+    return finalStr || "No active or unread sessions";
   };
 
   const editorState = {
@@ -1795,7 +1795,7 @@ export function mountDesktopPetExtension(ctx = {}) {
       const dataUrl = await readFileAsDataUrl(file);
       const comma = dataUrl.indexOf(",");
       const base64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
-      const cleanName = fileName.replace(/\.[a-z0-9]+$/i, "").trim().slice(0, 48) || "自定义桌宠";
+      const cleanName = fileName.replace(/\.[a-z0-9]+$/i, "").trim().slice(0, 48) || "Custom Pet";
       const resp = await fetchExtPetApi(apiFetch, "/api/pet/upload", {
         method: "POST",
         body: JSON.stringify({ name: cleanName, mime, base64 }),
@@ -2107,7 +2107,7 @@ export function mountDesktopPetExtension(ctx = {}) {
     try {
       const payload = {
         ...(editorState.editingId ? { id: editorState.editingId } : {}),
-        name: (editorState.name || "").trim() || "自定义帧动画",
+        name: (editorState.name || "").trim() || "Custom Frame Animation",
         fps: editorState.fps,
         frames: serializeTrack(editorState.tracks.idle),
         stateFrames: {

@@ -199,17 +199,17 @@ export function createSessionTransferModal({
       if (state.brainMode === "full") {
         brainModeDescEl.textContent = tr(
           "sessionTransfer.modeFullDesc",
-          "打包完整会话数据库与 brain 全部目录（含 scratch 与全部 step 日志），体积较大。"
+          "Packages the full session database and entire brain directory (including scratch and all step logs); larger archive size."
         );
       } else if (state.brainMode === "slim") {
         brainModeDescEl.textContent = tr(
           "sessionTransfer.modeSlimDesc",
-          "仅打包对话数据库、标题与搜索索引，不含 brain 附件与截图，体积最小、传输最快。"
+          "Packages only the chat database, titles, and search index without brain attachments or screenshots; smallest and fastest."
         );
       } else {
         brainModeDescEl.textContent = tr(
           "sessionTransfer.modeStandardDesc",
-          "打包完整对话、制品、上传图片与转录日志，自动跳过 scratch 等临时大缓存，跨设备通用推荐。"
+          "Packages full chats, artifacts, uploaded images, and transcripts while skipping temporary scratch caches; recommended for cross-device transfer."
         );
       }
     }
@@ -246,7 +246,7 @@ export function createSessionTransferModal({
     if (selectionMetaEl) {
       selectionMetaEl.textContent = tr(
         "sessionTransfer.selectedSummary",
-        "已选 {count} 条会话 · 数据库约 {size}",
+        "Selected {count} session(s) · DB ~{size}",
         { count: selected.length, size: formatBytes(totalDbBytes) }
       );
     }
@@ -367,7 +367,7 @@ export function createSessionTransferModal({
     if (exportResultSummaryEl) {
       exportResultSummaryEl.textContent = tr(
         "sessionTransfer.exportSummary",
-        "已打包 {count} 条会话（含 {sub} 条子代理），归档大小 {size}",
+        "Packaged {count} session(s) (incl. {sub} subagent(s)), archive size {size}",
         {
           count: exp.stats?.topLevelCount || 0,
           sub: exp.stats?.subagentCount || 0,
@@ -528,7 +528,7 @@ export function createSessionTransferModal({
     if (importArchiveMetaEl) {
       importArchiveMetaEl.textContent = tr(
         "sessionTransfer.archiveMeta",
-        "来源：{platform} · 导出时间：{time} · {count} 条会话 · {size}",
+        "Source: {platform} · Exported: {time} · {count} session(s) · {size}",
         {
           platform: platformLabel(info.sourcePlatform),
           time: formatTimeShort(info.exportedAt) || "-",
@@ -628,7 +628,7 @@ export function createSessionTransferModal({
     if (importResultTitleEl) {
       importResultTitleEl.textContent = tr(
         "sessionTransfer.importSuccessTitle",
-        "已成功导入 {count} 条会话",
+        "Successfully imported {count} session(s)",
         { count: res.imported?.length || 0 }
       );
     }
@@ -638,13 +638,13 @@ export function createSessionTransferModal({
       importResultDetailEl.textContent =
         tr(
           "sessionTransfer.importSuccessDetail",
-          "含 {sub} 条子代理，跳过 {skipped} 条。",
+          "Including {sub} subagent(s), skipped {skipped}.",
           { sub: subCount, skipped: skippedCount }
         ) +
         " " +
         tr(
           "sessionTransfer.restartHint",
-          "若 Antigravity 左侧会话栏未立即刷新，重启 Antigravity 即可完整显示并继续对话。"
+          "If the Antigravity sidebar does not refresh immediately, restart Antigravity to view and resume the imported chats."
         );
     }
     if (importResultListEl) {

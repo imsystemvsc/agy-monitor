@@ -553,7 +553,7 @@ test('desktop_pet bubble template supports {quota5h}/{quota7d} & session progres
   const bundle = await buildFrontendBundle(FRONTEND_DIR);
   assert.equal(bundle.includes('"{quota5h}"'), true);
   assert.equal(bundle.includes('"{quota7d}"'), true);
-  assert.equal(bundle.includes('5h {quota5h}% · 周 {quota7d}%'), true);
+  assert.equal(bundle.includes('5h {quota5h}% · Wk {quota7d}%'), true);
   assert.equal(bundle.includes('pet.bubblePresetSessions'), true);
   assert.equal(bundle.includes('buildSessionsPresetTemplate'), true);
 

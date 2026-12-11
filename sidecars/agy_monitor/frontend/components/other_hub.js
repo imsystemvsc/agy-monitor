@@ -350,15 +350,15 @@ export function createOtherHub({
       } else if (runtimeState === "partial_restart") {
         proxyBadgeEl.className = "other-status-pill is-info";
         proxyBadgeEl.textContent = tr("other.proxyBadgeRestart", "重启全生效");
-        proxyBadgeEl.title = "窗口流量已热切换，重启 Antigravity 后语言服务同步生效";
+        proxyBadgeEl.title = "Window traffic hot-switched; restart Antigravity for language server";
       } else if (runtimeState === "needs_restart") {
         proxyBadgeEl.className = "other-status-pill is-warn";
         proxyBadgeEl.textContent = tr("other.proxyBadgeNeedsRestart", "重启生效");
-        proxyBadgeEl.title = "配置已写入，重启 Antigravity 后生效";
+        proxyBadgeEl.title = "Config saved; restart Antigravity to take effect";
       } else if (runtimeState === "auto_direct") {
         proxyBadgeEl.className = "other-status-pill is-muted";
         proxyBadgeEl.textContent = tr("other.proxyBadgeDirect", "自动直连");
-        proxyBadgeEl.title = "未检测到系统代理，当前直连";
+        proxyBadgeEl.title = "No system proxy detected; direct connection";
       } else {
         proxyBadgeEl.className = "other-status-pill is-on";
         proxyBadgeEl.textContent = tr("other.proxyBadgeOn", "已开启");
@@ -376,29 +376,29 @@ export function createOtherHub({
         if (res.ok) {
           proxyHintEl.classList.add("is-ok");
           const ms = Number(res.latencyMs) || 0;
-          proxyHintEl.textContent = `✓ 隧道正常 · ${ms}ms`;
+          proxyHintEl.textContent = `✓ Tunnel OK · ${ms}ms`;
           proxyHintEl.title = `${res.url || ""} → ${res.target || ""}`;
         } else {
           proxyHintEl.classList.add("is-err");
-          proxyHintEl.textContent = `✕ ${res.error || "连接失败"}`;
+          proxyHintEl.textContent = `✕ ${res.error || "Connection failed"}`;
           proxyHintEl.title = res.error || "";
         }
       } else if (!enabled) {
         proxyHintEl.textContent = tr("other.proxyHintOff", "已关闭免 TUN 代理");
         proxyHintEl.title = "";
       } else if (ps.source === "custom" && ps.effectiveUrl) {
-        const suffix = ps.needsRestart ? " · 重启生效" : "";
+        const suffix = ps.needsRestart ? " · Restart required" : "";
         if (ps.needsRestart) proxyHintEl.classList.add("is-warn");
         proxyHintEl.textContent = `${ps.effectiveUrl}${suffix}`;
         proxyHintEl.title = proxyHintEl.textContent;
       } else if (ps.source === "system" && ps.effectiveUrl) {
-        const suffix = ps.needsRestart ? " · 重启生效" : "";
+        const suffix = ps.needsRestart ? " · Restart required" : "";
         if (ps.needsRestart) proxyHintEl.classList.add("is-warn");
-        proxyHintEl.textContent = `系统代理 ${ps.effectiveUrl}${suffix}`;
+        proxyHintEl.textContent = `System proxy ${ps.effectiveUrl}${suffix}`;
         proxyHintEl.title = proxyHintEl.textContent;
       } else {
         proxyHintEl.textContent = tr("other.proxyHintDirect", "未开系统代理，当前直连");
-        proxyHintEl.title = "留空将自动跟随系统代理；也可手动填写 http:// 或 socks5:// 地址实现纯独立代理";
+        proxyHintEl.title = "Leave blank to follow system proxy, or enter http:// or socks5:// URL";
       }
     }
   }
@@ -433,8 +433,8 @@ export function createOtherHub({
     }
     if (webhookSecretInputEl) {
       webhookSecretInputEl.placeholder = n.hasWebhookSecret
-        ? "已配置签名密钥（留空保持不变，输入新值可覆盖）"
-        : "可选：签名密钥（飞书/钉钉加签）";
+        ? "Signing secret configured (leave blank to keep, or enter new to overwrite)"
+        : "Optional: signing secret (Feishu/DingTalk)";
     }
     if (notifyEventDoneEl) notifyEventDoneEl.checked = n.events?.taskDone !== false;
     if (notifyEventApprovalEl) notifyEventApprovalEl.checked = n.events?.waitingApproval !== false;
@@ -442,18 +442,18 @@ export function createOtherHub({
     if (notifySaveBtnEl) notifySaveBtnEl.disabled = busyNotify;
     if (notifyTestBtnEl) {
       notifyTestBtnEl.disabled = busyNotify || busyNotifyTest;
-      notifyTestBtnEl.textContent = busyNotifyTest ? "发送中…" : "发送测试";
+      notifyTestBtnEl.textContent = busyNotifyTest ? "Sending…" : "Send Test";
     }
     if (notifyBadgeEl) {
       if (n.webhookEnabled && n.webhookUrl) {
         notifyBadgeEl.className = "other-status-pill is-on";
-        notifyBadgeEl.textContent = "推送已开启";
+        notifyBadgeEl.textContent = "Push On";
       } else if (n.burnAlertEnabled !== false) {
         notifyBadgeEl.className = "other-status-pill is-info";
-        notifyBadgeEl.textContent = "预警开启";
+        notifyBadgeEl.textContent = "Alerts On";
       } else {
         notifyBadgeEl.className = "other-status-pill is-muted";
-        notifyBadgeEl.textContent = "已关闭";
+        notifyBadgeEl.textContent = "Off";
       }
     }
 
@@ -461,17 +461,17 @@ export function createOtherHub({
       const s = state.pluginAudit?.summary;
       if (busyPluginAudit) {
         pluginAuditBadgeEl.className = "other-status-pill is-muted";
-        pluginAuditBadgeEl.textContent = "体检中…";
+        pluginAuditBadgeEl.textContent = "Scanning…";
       } else if (s) {
         if (s.highRiskCount > 0) {
           pluginAuditBadgeEl.className = "other-status-pill is-off";
-          pluginAuditBadgeEl.textContent = `${s.highRiskCount} 项高风险`;
+          pluginAuditBadgeEl.textContent = `${s.highRiskCount} High Risk`;
         } else if (s.mediumRiskCount > 0) {
           pluginAuditBadgeEl.className = "other-status-pill is-warn";
-          pluginAuditBadgeEl.textContent = `${s.pluginCount} 插件 · ${s.totalFirstTurnTokens} tok`;
+          pluginAuditBadgeEl.textContent = `${s.pluginCount} plugins · ${s.totalFirstTurnTokens} tok`;
         } else {
           pluginAuditBadgeEl.className = "other-status-pill is-on";
-          pluginAuditBadgeEl.textContent = `${s.pluginCount} 插件安全`;
+          pluginAuditBadgeEl.textContent = `${s.pluginCount} plugins safe`;
         }
       }
     }
@@ -1084,7 +1084,7 @@ export function createOtherHub({
       if (Object.prototype.hasOwnProperty.call(patch, "url")) {
         proxyUrlDirty = false;
       }
-      const needRestartSuffix = state.proxyStatus?.needsRestart ? "（重启 Antigravity 后完全生效）" : "";
+      const needRestartSuffix = state.proxyStatus?.needsRestart ? " (restart Antigravity to apply)" : "";
       if (successToast) {
         onToast?.(`${successToast}${needRestartSuffix}`, "success");
       }
@@ -1154,13 +1154,13 @@ export function createOtherHub({
       if (destroyed) return;
       state.proxyTest = res;
       if (res?.ok) {
-        onToast?.(`代理隧道畅通（${res.latencyMs || 0}ms）`, "success");
+        onToast?.(`Proxy tunnel OK (${res.latencyMs || 0}ms)`, "success");
       } else {
         onToast?.(res?.error || tr("other.toastProxyTestFailed", "代理连通测试失败"), "error");
       }
     } catch (err) {
       if (destroyed) return;
-      state.proxyTest = { ok: false, error: err?.message || "代理连通测试失败" };
+      state.proxyTest = { ok: false, error: err?.message || "Proxy connection test failed" };
       onToast?.(err?.message || tr("other.toastProxyTestFailed", "代理连通测试失败"), "error");
     } finally {
       busyProxyTest = false;
@@ -1224,8 +1224,8 @@ export function createOtherHub({
     if (gnetModeNoteEl) {
       gnetModeNoteEl.textContent =
         mode === "auto"
-          ? "自动切换：仅测速并切换独立 AI/Gemini 组（稳态锁定 30 分钟），绝不碰前台主组。"
-          : "跟随设置：绝不自动切换梯子节点，保护固定 IP、养号稳定性与前台流量。";
+          ? "Auto Switch: tests and switches only the dedicated AI/Gemini group (30m sticky lock), never touching main proxy."
+          : "Follow: never auto-switch proxy nodes; preserves fixed IP and session stability.";
     }
     if (gnetDisableQuicInput) {
       gnetDisableQuicInput.checked = cfg.disableQuic !== false;
@@ -1238,18 +1238,18 @@ export function createOtherHub({
     if (gnetBadgeEl) {
       if (warm.active && warm.connected && typeof warm.lastPingMs === "number") {
         gnetBadgeEl.className = "other-status-pill is-on";
-        gnetBadgeEl.textContent = `热连 ${Math.round(warm.lastPingMs)}ms`;
+        gnetBadgeEl.textContent = `Warm ${Math.round(warm.lastPingMs)}ms`;
       } else if (mode === "auto") {
         gnetBadgeEl.className = "other-status-pill is-info";
-        gnetBadgeEl.textContent = "自动优选";
+        gnetBadgeEl.textContent = "Auto Best";
       } else {
         gnetBadgeEl.className = "other-status-pill is-muted";
-        gnetBadgeEl.textContent = "跟随设置";
+        gnetBadgeEl.textContent = "Follow";
       }
     }
     if (gnetCheckupBtn) {
       gnetCheckupBtn.disabled = busyGnetCheckup;
-      gnetCheckupBtn.textContent = busyGnetCheckup ? "3轮测速中…" : "三轮体检";
+      gnetCheckupBtn.textContent = busyGnetCheckup ? "Testing (3x)…" : "3-Round Checkup";
     }
     if (gnetBaselineBtn) {
       gnetBaselineBtn.disabled = busyGnetCheckup;
@@ -1258,12 +1258,12 @@ export function createOtherHub({
       gnetClashUrlInput.value = cfg.clashControllerUrl || "";
     }
     if (gnetClashSecretInput) {
-      gnetClashSecretInput.placeholder = cfg.hasClashSecret ? "已保存(留空沿用)" : "可选 Secret";
+      gnetClashSecretInput.placeholder = cfg.hasClashSecret ? "Saved (blank to keep)" : "Optional Secret";
     }
     if (gnetClashSaveBtn) gnetClashSaveBtn.disabled = busyGnet;
     if (gnetClashTestBtn) {
       gnetClashTestBtn.disabled = busyGnetClash;
-      gnetClashTestBtn.textContent = busyGnetClash ? "测速中…" : "独立 AI 组测速";
+      gnetClashTestBtn.textContent = busyGnetClash ? "Testing…" : "Test AI Group";
     }
 
     if (gnetCheckupBox) {
@@ -1291,12 +1291,12 @@ export function createOtherHub({
 
         const fmtMean = (stat) => {
           if (!stat || stat.mean === null || stat.mean === undefined) return "--";
-          const dropTxt = Array.isArray(stat.dropped) && stat.dropped.length > 0 ? ` (去异${stat.dropped.length})` : "";
+          const dropTxt = Array.isArray(stat.dropped) && stat.dropped.length > 0 ? ` (-${stat.dropped.length} outlier)` : "";
           return `${stat.mean}ms${dropTxt}`;
         };
 
-        addStat("H2 冷连均值(3轮)", fmtMean(ck.h2?.coldTtfb));
-        addStat("H1 冷连均值(3轮)", fmtMean(ck.h1?.coldTtfb));
+        addStat("H2 Cold Avg (3x)", fmtMean(ck.h2?.coldTtfb));
+        addStat("H1 Cold Avg (3x)", fmtMean(ck.h1?.coldTtfb));
 
         const warmMean = ck.warmPool?.mean ?? ck.h2?.warmTtfb?.mean ?? null;
         const coldRef = ck.h2?.coldTtfb?.mean ?? null;
@@ -1305,36 +1305,36 @@ export function createOtherHub({
           const pct = Math.round(((coldRef - warmMean) / coldRef) * 100);
           if (pct > 0) warmTxt += ` (-${pct}%)`;
         }
-        addStat("热复用均值", warmTxt, warmMean !== null ? "good" : "");
+        addStat("Warm Reuse Avg", warmTxt, warmMean !== null ? "good" : "");
 
         const hist = ck.historicalTtft;
-        const histTxt = hist?.trimmedMeanMs ? `${hist.trimmedMeanMs}ms (${hist.sampleCount}次)` : "暂无样本";
-        addStat("历史真实首字", histTxt);
+        const histTxt = hist?.trimmedMeanMs ? `${hist.trimmedMeanMs}ms (${hist.sampleCount}x)` : "No samples";
+        addStat("Historical TTFT", histTxt);
 
         const geo = ck.exitGeo;
         if (geo && typeof geo === "object") {
           const coloSuffix = geo.colo ? ` (${geo.colo})` : "";
-          const geoTxt = geo.ok ? `${geo.label || geo.loc}${coloSuffix}` : (geo.label || "未识别");
+          const geoTxt = geo.ok ? `${geo.label || geo.loc}${coloSuffix}` : (geo.label || "Unknown");
           const geoTone = geo.severity === "good" ? "good" : geo.severity === "warn" ? "warn" : "";
-          addStat("出口地区(防送中)", geoTxt, geoTone);
+          addStat("Exit Region", geoTxt, geoTone);
         }
 
         const sec = ck.secondaryEndpoint;
         if (sec && typeof sec === "object") {
           const primaryOk = (ck.h2?.okCount || 0) > 0 || (ck.h1?.okCount || 0) > 0;
           const dualTxt = primaryOk && sec.ok
-            ? `双端点通${sec.coldTtfbMs ? ` (${sec.coldTtfbMs}ms)` : ""}`
+            ? `Dual OK${sec.coldTtfbMs ? ` (${sec.coldTtfbMs}ms)` : ""}`
             : sec.ok
-              ? "仅副端点通"
-              : "副端点异常";
-          addStat("双端点校验", dualTxt, primaryOk && sec.ok ? "good" : "warn");
+              ? "Secondary Only"
+              : "Secondary Failed";
+          addStat("Dual Endpoint", dualTxt, primaryOk && sec.ok ? "good" : "warn");
         }
 
         const cmp = state.geminiComparison;
         if (cmp && cmp.h2Cold && cmp.h2Cold.deltaMs !== 0) {
           const sign = cmp.h2Cold.deltaMs > 0 ? "+" : "";
           addStat(
-            "对比基线 (H2)",
+            "vs Baseline (H2)",
             `${sign}${cmp.h2Cold.deltaMs}ms (${sign}${cmp.h2Cold.deltaPct}%)`,
             cmp.h2Cold.deltaMs < 0 ? "good" : "warn"
           );
@@ -1383,7 +1383,7 @@ export function createOtherHub({
       if (res.mihomoOverride) state.geminiOverride = res.mihomoOverride;
       if (toastText) onToast?.(toastText, "success");
     } catch (err) {
-      if (!destroyed) onToast?.(err?.message || "保存网络优化设置失败", "error");
+      if (!destroyed) onToast?.(err?.message || "Failed to save network optimizer settings", "error");
     } finally {
       busyGnet = false;
       if (!destroyed) renderGeminiNet();
@@ -1404,9 +1404,9 @@ export function createOtherHub({
       if (res.checkup) state.geminiCheckup = res.checkup;
       state.geminiComparison = res.comparison || null;
       if (res.warmStatus) state.geminiWarmStatus = res.warmStatus;
-      onToast?.(saveAsBaseline ? "三轮体检完成并已保存为基线" : "三轮网络体检已完成", "success");
+      onToast?.(saveAsBaseline ? "3-round checkup complete & saved as baseline" : "3-round network checkup complete", "success");
     } catch (err) {
-      if (!destroyed) onToast?.(err?.message || "网络体检失败", "error");
+      if (!destroyed) onToast?.(err?.message || "Network checkup failed", "error");
     } finally {
       busyGnetCheckup = false;
       if (!destroyed) renderGeminiNet();
@@ -1424,9 +1424,9 @@ export function createOtherHub({
       const text = overrideObj?.jsOverride || "";
       if (!text) return;
       await copyTextSafe(text);
-      onToast?.("已复制 Mihomo 专属分流覆写脚本（仅分流 Antigravity 与 Gemini，不动前台）", "success");
+      onToast?.("Copied Mihomo routing override script (Antigravity & Gemini only)", "success");
     } catch (err) {
-      onToast?.(err?.message || "复制失败", "error");
+      onToast?.(err?.message || "Copy failed", "error");
     }
   }
 
@@ -1447,28 +1447,28 @@ export function createOtherHub({
       });
       if (destroyed) return;
       if (!res.ok) {
-        state.geminiClashResult = res.error || "连接 Clash/Mihomo 失败";
+        state.geminiClashResult = res.error || "Failed to connect to Clash/Mihomo";
         onToast?.(state.geminiClashResult, "info");
       } else if (!res.selectedGroup) {
-        state.geminiClashResult = res.message || "未检测到独立 AI 组";
-        onToast?.("未检测到独立 AI 组，已保护前台节点", "info");
+        state.geminiClashResult = res.message || "No dedicated AI group detected";
+        onToast?.("No dedicated AI group detected; main proxy untouched", "info");
       } else {
         const top = (res.benchmark?.results || [])
           .filter((x) => x.ok)
           .slice(0, 3)
-          .map((x, idx) => `${idx + 1}. ${x.name}: ${x.meanMs}ms (${x.successRate}%)${x.geoWarning ? " [地区风控]" : ""}`)
+          .map((x, idx) => `${idx + 1}. ${x.name}: ${x.meanMs}ms (${x.successRate}%)${x.geoWarning ? " [Region Risk]" : ""}`)
           .join("\n");
         const statusLine = res.switched
-          ? `已切换独立组 [${res.selectedGroup.name}] → ${res.switchedTo}`
+          ? `Switched AI group [${res.selectedGroup.name}] → ${res.switchedTo}`
           : res.blockedReason === "follow_mode"
-            ? `跟随设置模式（仅测速，未切节点；当前 [${res.selectedGroup.name}]: ${res.selectedGroup.now}）`
-            : `独立组 [${res.selectedGroup.name}] 当前: ${res.selectedGroup.now}`;
+            ? `Follow mode (tested only; current [${res.selectedGroup.name}]: ${res.selectedGroup.now})`
+            : `AI group [${res.selectedGroup.name}] current: ${res.selectedGroup.now}`;
         state.geminiClashResult = `${statusLine}${top ? `\n${top}` : ""}`;
-        onToast?.(res.switched ? `已优选切换至 ${res.switchedTo}` : "独立 AI 组三轮测速完成", "success");
+        onToast?.(res.switched ? `Switched to best node: ${res.switchedTo}` : "AI group 3-round test complete", "success");
       }
     } catch (err) {
       if (!destroyed) {
-        state.geminiClashResult = err?.message || "测速失败";
+        state.geminiClashResult = err?.message || "Speed test failed";
         onToast?.(state.geminiClashResult, "error");
       }
     } finally {
@@ -1485,8 +1485,8 @@ export function createOtherHub({
         void saveGeminiNetPatch(
           { nodeMode: nextMode },
           nextMode === "auto"
-            ? "已切换为「自动切换」（仅管理独立 AI 组，30 分钟稳态锁定）"
-            : "已切换为「跟随设置」（绝不自动切换节点）"
+            ? "Switched to Auto Switch (dedicated AI group only, 30m sticky lock)"
+            : "Switched to Follow (never auto-switch nodes)"
         );
       };
       btn.addEventListener("click", onClick);
@@ -1497,7 +1497,7 @@ export function createOtherHub({
     const onQuicChange = () => {
       void saveGeminiNetPatch(
         { disableQuic: Boolean(gnetDisableQuicInput.checked) },
-        gnetDisableQuicInput.checked ? "已开启禁用 QUIC（重启 Antigravity 生效）" : "已关闭禁用 QUIC（重启生效）"
+        gnetDisableQuicInput.checked ? "QUIC disabled (restart Antigravity to apply)" : "QUIC re-enabled (restart to apply)"
       );
     };
     gnetDisableQuicInput.addEventListener("change", onQuicChange);
@@ -1507,7 +1507,7 @@ export function createOtherHub({
     const onWarmChange = () => {
       void saveGeminiNetPatch(
         { warmKeepAlive: Boolean(gnetWarmInput.checked) },
-        gnetWarmInput.checked ? "已开启隧道预热保活" : "已关闭隧道预热保活"
+        gnetWarmInput.checked ? "Tunnel keep-alive enabled" : "Tunnel keep-alive disabled"
       );
     };
     gnetWarmInput.addEventListener("change", onWarmChange);
@@ -1534,7 +1534,7 @@ export function createOtherHub({
       const secretVal = gnetClashSecretInput ? gnetClashSecretInput.value.trim() : "";
       const patch = { clashControllerUrl: urlVal };
       if (secretVal) patch.clashSecret = secretVal;
-      void saveGeminiNetPatch(patch, "已保存 Clash/Mihomo 控制配置");
+      void saveGeminiNetPatch(patch, "Saved Clash/Mihomo controller config");
       if (gnetClashSecretInput) gnetClashSecretInput.value = "";
     };
     gnetClashSaveBtn.addEventListener("click", onSaveClash);
@@ -1659,7 +1659,7 @@ export function createOtherHub({
       return true;
     } catch (err) {
       if (destroyed) return false;
-      onToast?.(err?.message || "保存预警与推送配置失败", "error");
+      onToast?.(err?.message || "Failed to save alert & push config", "error");
       return false;
     } finally {
       busyNotify = false;
@@ -1689,7 +1689,7 @@ export function createOtherHub({
     const onBurnToggle = () =>
       void saveNotifyPatch(
         { burnAlertEnabled: Boolean(burnAlertToggleEl.checked) },
-        burnAlertToggleEl.checked ? "已开启异常烧额多端预警" : "已关闭异常烧额多端预警",
+        burnAlertToggleEl.checked ? "Abnormal burn alerts enabled" : "Abnormal burn alerts disabled",
       );
     burnAlertToggleEl.addEventListener("change", onBurnToggle);
     cleanups.push(() => burnAlertToggleEl.removeEventListener("change", onBurnToggle));
@@ -1712,7 +1712,7 @@ export function createOtherHub({
       state.notify.webhookEnabled = checked;
       renderNotifyAndAudit();
       if (!checked) {
-        void saveNotifyPatch({ webhookEnabled: false }, "已关闭手机端推送");
+        void saveNotifyPatch({ webhookEnabled: false }, "Mobile push disabled");
       }
     };
     webhookEnabledCheckEl.addEventListener("change", onWhToggle);
@@ -1727,7 +1727,7 @@ export function createOtherHub({
   }
   if (notifySaveBtnEl) {
     const onSaveNotify = () =>
-      void saveNotifyPatch(collectNotifyFormPayload(), "手机端推送配置已保存");
+      void saveNotifyPatch(collectNotifyFormPayload(), "Mobile push config saved");
     notifySaveBtnEl.addEventListener("click", onSaveNotify);
     cleanups.push(() => notifySaveBtnEl.removeEventListener("click", onSaveNotify));
   }
@@ -1744,12 +1744,12 @@ export function createOtherHub({
         });
         if (destroyed) return;
         if (res?.ok) {
-          onToast?.("测试消息已发送，请检查手机端是否收到", "success");
+          onToast?.("Test notification sent; check your device", "success");
         } else {
-          onToast?.(res?.error || "测试发送失败", "error");
+          onToast?.(res?.error || "Test send failed", "error");
         }
       } catch (err) {
-        if (!destroyed) onToast?.(err?.message || "测试发送失败", "error");
+        if (!destroyed) onToast?.(err?.message || "Test send failed", "error");
       } finally {
         busyNotifyTest = false;
         renderNotifyAndAudit();
@@ -1766,25 +1766,25 @@ export function createOtherHub({
     if (!report || !report.summary) {
       const empty = document.createElement("div");
       empty.className = "plugin-audit-empty";
-      empty.textContent = "暂无扫描结果";
+      empty.textContent = "No scan results yet";
       pluginAuditListEl.appendChild(empty);
       return;
     }
 
     const s = report.summary;
     if (pluginAuditScannedAtEl && report.scannedAtMs) {
-      pluginAuditScannedAtEl.textContent = `扫描于 ${new Date(report.scannedAtMs).toLocaleTimeString("zh-CN", { hour12: false })}`;
+      pluginAuditScannedAtEl.textContent = `Scanned at ${new Date(report.scannedAtMs).toLocaleTimeString("en-US", { hour12: false })}`;
     }
 
     const stats = [
-      { label: "已装插件", value: `${s.pluginCount} 个`, cls: "" },
+      { label: "Installed", value: `${s.pluginCount}`, cls: "" },
       {
-        label: "风险提示",
-        value: s.highRiskCount > 0 ? `${s.highRiskCount} 高 / ${s.mediumRiskCount} 中` : s.mediumRiskCount > 0 ? `${s.mediumRiskCount} 项中风险` : "全部安全",
+        label: "Risk Alerts",
+        value: s.highRiskCount > 0 ? `${s.highRiskCount} High / ${s.mediumRiskCount} Med` : s.mediumRiskCount > 0 ? `${s.mediumRiskCount} Med Risk` : "All Safe",
         cls: s.highRiskCount > 0 ? "is-danger" : s.mediumRiskCount > 0 ? "is-warn" : "is-safe",
       },
       {
-        label: "首轮固定开销",
+        label: "1st-Turn Overhead",
         value: `~${Number(s.totalFirstTurnTokens || 0).toLocaleString("en-US")} tok`,
         cls: s.totalFirstTurnTokens >= 20000 ? "is-danger" : s.totalFirstTurnTokens >= 12000 ? "is-warn" : "",
       },
@@ -1807,13 +1807,13 @@ export function createOtherHub({
     if (plugins.length === 0) {
       const empty = document.createElement("div");
       empty.className = "plugin-audit-empty";
-      empty.textContent = "本机插件目录下暂未发现已安装插件";
+      empty.textContent = "No installed plugins found in local plugin directory";
       pluginAuditListEl.appendChild(empty);
       return;
     }
 
     const maxTok = Math.max(8000, ...plugins.map((p) => Number(p.totalFirstTurnTokens || 0)));
-    const riskText = { high: "高风险", medium: "需关注", low: "低风险" };
+    const riskText = { high: "High Risk", medium: "Attention", low: "Low Risk" };
 
     plugins.forEach((p) => {
       const card = document.createElement("div");
@@ -1836,13 +1836,13 @@ export function createOtherHub({
       if (p.isSelf) {
         const selfTag = document.createElement("span");
         selfTag.className = "plugin-audit-self-tag";
-        selfTag.textContent = "本插件";
+        selfTag.textContent = "This Plugin";
         titleWrap.appendChild(selfTag);
       }
 
       const riskBadge = document.createElement("span");
       riskBadge.className = `plugin-audit-risk is-${p.riskLevel || "low"}`;
-      riskBadge.textContent = riskText[p.riskLevel] || "低风险";
+      riskBadge.textContent = riskText[p.riskLevel] || "Low Risk";
 
       head.appendChild(titleWrap);
       head.appendChild(riskBadge);
@@ -1850,7 +1850,7 @@ export function createOtherHub({
 
       const meta = document.createElement("div");
       meta.className = "plugin-audit-meta is-mono";
-      meta.textContent = `首轮 ~${Number(p.totalFirstTurnTokens || 0).toLocaleString("en-US")} tok（规则 ${p.rulesTokens} · 技能 ${p.skillsPromptTokens} · MCP ${p.mcpSchemaTokens}） · Hook ${p.enabledHookCount} · 工具 ${p.eagerToolCount}常驻/${p.lazyToolCount}懒加载`;
+      meta.textContent = `1st-turn ~${Number(p.totalFirstTurnTokens || 0).toLocaleString("en-US")} tok (rules ${p.rulesTokens} · skills ${p.skillsPromptTokens} · MCP ${p.mcpSchemaTokens}) · Hooks ${p.enabledHookCount} · Tools ${p.eagerToolCount} eager/${p.lazyToolCount} lazy`;
       card.appendChild(meta);
 
       const bar = document.createElement("div");
@@ -1889,7 +1889,7 @@ export function createOtherHub({
         pluginAuditListEl.textContent = "";
         const loading = document.createElement("div");
         loading.className = "plugin-audit-empty";
-        loading.textContent = "正在只读扫描本机已装插件的权限与首轮开销…";
+        loading.textContent = "Scanning installed plugins for permissions and 1st-turn overhead…";
         pluginAuditListEl.appendChild(loading);
       }
     }
@@ -1900,7 +1900,7 @@ export function createOtherHub({
       renderPluginAuditModal(report);
     } catch (err) {
       if (!destroyed) {
-        onToast?.(err?.message || "插件体检失败", "error");
+        onToast?.(err?.message || "Plugin audit failed", "error");
       }
     } finally {
       busyPluginAudit = false;

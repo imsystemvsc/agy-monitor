@@ -1,4 +1,4 @@
-export const DEFAULT_LANG = 'zh-CN';
+export const DEFAULT_LANG = 'en';
 export const SUPPORTED_LANGS = Object.freeze(['zh-CN', 'en']);
 
 export const DICT = Object.freeze({

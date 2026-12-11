@@ -708,7 +708,7 @@ export function createAmbientController(options) {
   var userOverrideEffect = '';
   var liteMode = false;
   var isLightTheme = false;
-  var lang = 'zh-CN';
+  var lang = 'en';
 
   var stageHost = opts.container || opts.canvas || null;
   var ownsStageHost = !stageHost;

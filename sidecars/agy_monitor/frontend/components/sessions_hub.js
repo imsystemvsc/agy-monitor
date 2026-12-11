@@ -1418,13 +1418,13 @@ export function createSessionsHub({
       if (ssState.query) {
         ssStatusBar.textContent = tr(
           "search.statusResult",
-          "检索 {searched} 个会话 · 命中 {matched} 个会话 / {total} 条",
+          "Searched {searched} sessions · matched {matched} sessions / {total} items",
           { searched, matched, total: hits.length },
         );
       } else {
         ssStatusBar.textContent = tr(
           "search.statusBrowse",
-          "最近 {total} 条{kind}（检索 {searched} 个会话，输入关键字可即时筛选）",
+          "Recent {total} {kind} (searched {searched} sessions; type keywords to filter)",
           {
             total: hits.length,
             kind:
@@ -1462,7 +1462,7 @@ export function createSessionsHub({
 
       const kindPill = document.createElement("span");
       kindPill.className = `ss-kind-pill is-${hit.kind || "dialogue"}`;
-      const baseKindLabel = kindLabels[hit.kind] || hit.role || "对话";
+      const baseKindLabel = kindLabels[hit.kind] || hit.role || "Chat";
       kindPill.textContent =
         hit.kind === "code" && hit.meta && hit.meta !== "code"
           ? `${baseKindLabel} · ${hit.meta}`
@@ -1563,7 +1563,7 @@ export function createSessionsHub({
       if (ssStatusBar) {
         ssStatusBar.textContent = tr(
           "search.idleHint",
-          "输入关键词搜索全部历史对话、命令与代码块，或点击「历史命令 / 代码块」直接浏览最近记录",
+          "Enter keywords to search all chat history, commands, and code blocks, or click 'Commands / Code Blocks' to browse recent items",
         );
       }
       renderSearchEmpty(tr("search.startTyping", "输入关键词开始全会话搜索…"));

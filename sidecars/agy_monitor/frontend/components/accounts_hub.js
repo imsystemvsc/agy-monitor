@@ -39,7 +39,7 @@ function getGroupToneClass(groupName) {
 }
 
 const ACCOUNT_TIER_OPTIONS = [
-  { value: "", label: "层级" },
+  { value: "", label: "Tier" },
   { value: "free", label: "Free" },
   { value: "plus", label: "Plus" },
   { value: "free_pro", label: "Free Pro" },
@@ -50,7 +50,7 @@ const ACCOUNT_TIER_OPTIONS = [
 ];
 
 const ACCOUNT_TIER_LABELS = {
-  "": "自动",
+  "": "Auto",
   free: "Free",
   plus: "Plus",
   free_pro: "Free Pro",
@@ -104,14 +104,14 @@ function resolveAccQuotaWeight(acc) {
 }
 
 const SORT_FIELDS = [
-  { key: "email", shortLabel: "a-z", label: "a-z（邮箱首字母）" },
-  { key: "gemini", shortLabel: "Gemini", label: "Gemini 额度" },
-  { key: "gpt_claude", shortLabel: "GPTClaude", label: "GPTClaude 额度" },
-  { key: "lastUsed", shortLabel: "上次使用", label: "上一次使用时间" },
+  { key: "email", shortLabel: "A-Z", label: "A-Z (Email)" },
+  { key: "gemini", shortLabel: "Gemini", label: "Gemini Quota" },
+  { key: "gpt_claude", shortLabel: "GPTClaude", label: "GPT/Claude Quota" },
+  { key: "lastUsed", shortLabel: "Last Used", label: "Last Used" },
 ];
 
 const DEFAULT_RESUME_PROMPT =
-  "已切换账号并重启完成，请检查刚才中断前的上下文与本地文件改动状态，直接继续完成剩余任务。";
+  "Account switched and Antigravity restarted. Please check the prior context and local file changes, then continue the remaining task.";
 
 function getGroupSortScore(acc, groupKey, nowMs) {
   const groups = Array.isArray(acc?.quota?.groups) ? acc.quota.groups : [];
@@ -185,14 +185,14 @@ function formatCountdownShort(resetTimeMs, nowMs) {
   const ts = Number(resetTimeMs);
   if (!Number.isFinite(ts) || ts <= 0) return "";
   const diffMs = ts - nowMs;
-  if (diffMs <= 0) return "已过重置";
+  if (diffMs <= 0) return "Reset passed";
   const mins = Math.ceil(diffMs / 60_000);
   const days = Math.floor(mins / (24 * 60));
   const hours = Math.floor((mins % (24 * 60)) / 60);
   const remMins = mins % 60;
-  if (days >= 1) return hours > 0 ? `${days}天${hours}时` : `${days}天`;
-  if (hours >= 1) return remMins > 0 ? `${hours}时${remMins}分` : `${hours}小时`;
-  return `${mins}分`;
+  if (days >= 1) return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
+  if (hours >= 1) return remMins > 0 ? `${hours}h ${remMins}m` : `${hours}h`;
+  return `${mins}m`;
 }
 
 function resolveBucketTone(bucket) {
@@ -262,27 +262,27 @@ function resolveAccountStatus(acc, nowMs = Date.now()) {
       code === "MISSING_REFRESH_TOKEN" ||
       code === "CLIENT_MISMATCH";
     const badgeMap = {
-      VALIDATION_REQUIRED: "需验证",
-      ACCOUNT_BANNED: "已封禁",
-      RT_EXPIRED: "RT 过期",
-      MISSING_REFRESH_TOKEN: "缺少 RT",
-      AT_EXPIRED: "AT 过期",
-      SUBSCRIPTION_REQUIRED: "无订阅",
-      CLIENT_MISMATCH: "客户端异常",
-      NETWORK_ERROR: "网络异常",
-      API_ERROR: "接口异常",
+      VALIDATION_REQUIRED: "Verify",
+      ACCOUNT_BANNED: "Banned",
+      RT_EXPIRED: "RT Expired",
+      MISSING_REFRESH_TOKEN: "No RT",
+      AT_EXPIRED: "AT Expired",
+      SUBSCRIPTION_REQUIRED: "No Sub",
+      CLIENT_MISMATCH: "Client Error",
+      NETWORK_ERROR: "Network Error",
+      API_ERROR: "API Error",
     };
     return {
       state: isErr ? "error" : "warning",
       code,
-      badge: badgeMap[code] || "账号异常",
+      badge: badgeMap[code] || "Abnormal",
       blocking:
         code === "ACCOUNT_BANNED" ||
         code === "VALIDATION_REQUIRED" ||
         code === "RT_EXPIRED" ||
         code === "MISSING_REFRESH_TOKEN" ||
         code === "SUBSCRIPTION_REQUIRED",
-      message: msg || "账号状态异常，请点击刷新查看详情",
+      message: msg || "Account status abnormal; click Refresh for details",
       validationUrl,
       detectedAtMs: Number(acc?.authErrorAtMs) || 0,
     };
@@ -294,16 +294,16 @@ function resolveAccountStatus(acc, nowMs = Date.now()) {
       return {
         state: "error",
         code: "AT_EXPIRED",
-        badge: "AT 过期 · 无 RT",
+        badge: "AT Expired · No RT",
         blocking: true,
-        message: "Access Token (AT) 已过期且缺少 Refresh Token (RT)，请重新授权或导入",
+        message: "Access Token (AT) expired and Refresh Token (RT) is missing; re-authorize or import",
         detectedAtMs: expMs,
       };
     }
     return {
       state: "healthy",
       code: "OK",
-      badge: "正常",
+      badge: "Healthy",
       blocking: false,
       message: "",
       detectedAtMs: 0,
@@ -314,13 +314,13 @@ function resolveAccountStatus(acc, nowMs = Date.now()) {
     return {
       state: "error",
       code: "MISSING_REFRESH_TOKEN",
-      badge: "缺少 RT",
+      badge: "No RT",
       blocking: true,
-      message: "缺少 Refresh Token (RT)，AT 过期后将无法自动续签，建议重新授权",
+      message: "Missing Refresh Token (RT); AT cannot auto-renew after expiry",
       detectedAtMs: Number(acc?.updatedAtMs) || 0,
     };
   }
-  return { state: "healthy", code: "OK", badge: "正常", blocking: false, message: "", detectedAtMs: 0 };
+  return { state: "healthy", code: "OK", badge: "Healthy", blocking: false, message: "", detectedAtMs: 0 };
 }
 
 async function copyTextToClipboard(text) {
@@ -548,7 +548,7 @@ export function createAccountsHub({
     if (startDirectOauthBtn) startDirectOauthBtn.disabled = false;
     if (directOauthRetryLink) directOauthRetryLink.href = "#";
     if (directOauthStatusText) {
-      directOauthStatusText.textContent = "已在浏览器中打开授权页，等待完成登录与许可…";
+      directOauthStatusText.textContent = "Authorization page opened in browser; waiting for sign-in…";
     }
     if (directOauthPollTimer) {
       clearInterval(directOauthPollTimer);
@@ -620,7 +620,7 @@ export function createAccountsHub({
       if (!bucket || bucket.disabled) {
         pctEl.textContent = "—";
       } else if (bucket.resetPassed) {
-        pctEl.textContent = "待同步";
+        pctEl.textContent = "Pending";
       } else if (hasVal) {
         pctEl.textContent = `${Math.round(Number(bucket.remainingPct))}%`;
       } else {
@@ -634,16 +634,16 @@ export function createAccountsHub({
     };
 
     cell.appendChild(buildLine("5h", b5));
-    cell.appendChild(buildLine("周", bw));
+    cell.appendChild(buildLine("Wk", bw));
 
     const tips = [storedGroup?.displayName || storedGroup?.label || groupDef.label];
     const pushTip = (tag, b) => {
       if (!b || b.disabled) {
-        tips.push(`${tag}：暂无数据`);
+        tips.push(`${tag}: No data`);
         return;
       }
       if (b.resetPassed) {
-        tips.push(`${tag}：已过重置时间（${formatClock(b.resetTimeMs)}），切入后自动同步`);
+        tips.push(`${tag}: Reset passed (${formatClock(b.resetTimeMs)}); auto-syncs on switch`);
         return;
       }
       const pctStr = b.remainingPctExact !== null && b.remainingPctExact !== undefined
@@ -652,15 +652,15 @@ export function createAccountsHub({
           ? `${b.remainingPct}%`
           : "—";
       if (b.isFull) {
-        tips.push(`${tag}：${pctStr}（满额可用）`);
+        tips.push(`${tag}: ${pctStr} (Full)`);
       } else if (b.resetTimeMs) {
-        tips.push(`${tag}：${pctStr} · ${formatCountdownShort(b.resetTimeMs, nowMs)}后重置 (${formatClock(b.resetTimeMs)})`);
+        tips.push(`${tag}: ${pctStr} · resets in ${formatCountdownShort(b.resetTimeMs, nowMs)} (${formatClock(b.resetTimeMs)})`);
       } else {
         tips.push(`${tag}：${pctStr}`);
       }
     };
-    pushTip("5小时", b5);
-    pushTip("周额度", bw);
+    pushTip("5h", b5);
+    pushTip("Weekly", bw);
     cell.title = tips.join("\n");
 
     return cell;
@@ -672,11 +672,11 @@ export function createAccountsHub({
       statusBannerEl.hidden = false;
       statusBannerEl.className = "acc-status-banner is-info";
       const convs = Array.isArray(state.pendingResume.conversations) ? state.pendingResume.conversations : [];
-      const firstTitle = convs[0]?.title || convs[0]?.id?.slice(0, 8) || "活动会话";
-      const label = convs.length > 1 ? `${convs.length} 个运行中会话` : `「${firstTitle}」`;
-      statusTextEl.textContent = `等待新账号 ${state.pendingResume.targetEmail || ""} 就绪，随后自动继续 ${label}…`;
+      const firstTitle = convs[0]?.title || convs[0]?.id?.slice(0, 8) || "Active session";
+      const label = convs.length > 1 ? `${convs.length} running sessions` : `"${firstTitle}"`;
+      statusTextEl.textContent = `Waiting for ${state.pendingResume.targetEmail || "new account"} to be ready, then resuming ${label}…`;
       if (statusCancelBtn) {
-        statusCancelBtn.textContent = "取消续跑";
+        statusCancelBtn.textContent = "Cancel Resume";
         statusCancelBtn.setAttribute("data-banner-action", "cancel-resume");
         statusCancelBtn.hidden = false;
       }
@@ -688,10 +688,10 @@ export function createAccountsHub({
       const capturedCount = Array.isArray(state.pendingOauth.capturedEmails)
         ? state.pendingOauth.capturedEmails.length
         : 0;
-      const suffix = capturedCount > 0 ? `（本次已自动收录 ${capturedCount} 个新号）` : "";
-      statusTextEl.textContent = `无感新号监听中（不关 AGY）：直接在左下角退出并用新号 OAuth 登录，完成后 2 秒内自动收录${suffix}`;
+      const suffix = capturedCount > 0 ? ` (captured ${capturedCount} new account(s))` : "";
+      statusTextEl.textContent = `Watching for new OAuth sign-ins (without closing AGY): sign out & sign in at bottom-left to auto-capture within 2s${suffix}`;
       if (statusCancelBtn) {
-        statusCancelBtn.textContent = "停止监听";
+        statusCancelBtn.textContent = "Stop Watching";
         statusCancelBtn.setAttribute("data-banner-action", "stop-oauth-watch");
         statusCancelBtn.hidden = false;
       }
@@ -704,7 +704,7 @@ export function createAccountsHub({
     ) {
       statusBannerEl.hidden = false;
       statusBannerEl.className = "acc-status-banner is-warn";
-      statusTextEl.textContent = `上次切号异常：${state.lastTransaction.error}`;
+      statusTextEl.textContent = `Last switch failed: ${state.lastTransaction.error}`;
       if (statusCancelBtn) statusCancelBtn.hidden = true;
       return;
     }
@@ -713,11 +713,11 @@ export function createAccountsHub({
 
   function renderHeaderMeta() {
     if (countBadgeEl) {
-      countBadgeEl.textContent = `${state.accounts.length} 个账号`;
+      countBadgeEl.textContent = `${state.accounts.length} account(s)`;
     }
     if (vaultBadgeEl && vaultTextEl) {
       vaultBadgeEl.classList.toggle("is-unsupported", !state.supported);
-      vaultTextEl.textContent = state.supported ? "本地加密" : "凭据库未就绪";
+      vaultTextEl.textContent = state.supported ? "Local Vault" : "Vault Not Ready";
     }
     if (rollbackBtn) {
       rollbackBtn.hidden = !(state.supported && state.backupCount > 0);
@@ -728,10 +728,10 @@ export function createAccountsHub({
       hotSwitchQuickBtn.classList.toggle("is-off", !enabled);
       hotSwitchQuickBtn.setAttribute("aria-pressed", String(enabled));
       hotSwitchQuickBtn.disabled = antiBanMode || !state.supported;
-      hotSwitchQuickTextEl.textContent = enabled ? "⚡ 无感秒切已启" : "无感秒切（高危）";
+      hotSwitchQuickTextEl.textContent = enabled ? "⚡ Hot Swap On" : "Hot Swap (High Risk)";
       hotSwitchQuickBtn.title = enabled
-        ? "当前已开启无感秒切（高危）：全部切号/回滚均免重启秒切，点击可关闭"
-        : "开启后无需退出/重启 Antigravity，直接实时写入凭据并热同步语言服务秒切账号（高危）";
+        ? "Hot Swap (High Risk) is ON: all switches/rollbacks skip restart; click to disable"
+        : "Switch accounts live without restarting Antigravity (High Risk)";
     }
   }
 
@@ -848,8 +848,8 @@ export function createAccountsHub({
         delBtn.type = "button";
         delBtn.className = "acc-group-del-btn";
         delBtn.textContent = "×";
-        delBtn.title = `删除分组「${label}」（该组账号将自动移回 default）`;
-        delBtn.setAttribute("aria-label", `删除分组 ${label}`);
+        delBtn.title = `Delete group "${label}" (accounts move to default)`;
+        delBtn.setAttribute("aria-label", `Delete group ${label}`);
         delBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           void handleDeleteGroup(label);
@@ -863,7 +863,7 @@ export function createAccountsHub({
     groupPillsEl.appendChild(
       makePill({
         key: ALL_GROUPS_KEY,
-        label: "全部",
+        label: "All",
         count: allAccounts.length,
         isProtected: true,
         toneClass: "is-group-all",
@@ -969,18 +969,18 @@ export function createAccountsHub({
 
       const title = document.createElement("div");
       title.className = "acc-empty-title";
-      title.textContent = "暂未保存任何账号";
+      title.textContent = "No saved accounts yet";
 
       const desc = document.createElement("div");
       desc.className = "acc-empty-desc";
       desc.textContent = state.currentEmail
-        ? `检测到当前已登录 ${state.currentEmail}，点击上方「OAuth 授权」可一键加密收录，或通过「Token/Json 导入」批量添加。`
-        : "点击上方「OAuth 授权」收录当前账号/授权新账号，或点击「Token/Json 导入」粘贴凭证。";
+        ? `Detected signed-in account ${state.currentEmail}. Click "OAuth Sign-In" above to save it, or use "Import Token/JSON".`
+        : "Click 'OAuth Sign-In' above to capture/add an account, or 'Import Token/JSON' to paste credentials.";
 
       const quickBtn = document.createElement("button");
       quickBtn.type = "button";
       quickBtn.className = "acc-primary-btn";
-      quickBtn.textContent = state.currentEmail ? "一键收录当前账号" : "OAuth 授权添加";
+      quickBtn.textContent = state.currentEmail ? "Save Current Account" : "Add via OAuth";
       quickBtn.addEventListener("click", () => {
         if (state.currentEmail) {
           void handleCaptureCurrent();
@@ -1020,26 +1020,26 @@ export function createAccountsHub({
       title.textContent =
         activeFilter === "abnormal"
           ? inSpecificGroup
-            ? `分组「${activeGroup}」没有异常账号`
-            : "当前没有异常账号"
+            ? `No abnormal accounts in group "${activeGroup}"`
+            : "No abnormal accounts"
           : inSpecificGroup && groupScoped.length === 0
-            ? `分组「${activeGroup}」暂无账号`
-            : "当前筛选条件下无账号";
+            ? `No accounts in group "${activeGroup}"`
+            : "No accounts match current filter";
       const desc = document.createElement("div");
       desc.className = "acc-empty-desc";
       desc.textContent =
         activeFilter === "abnormal"
-          ? "当前范围已检测账号状态良好，如需重新核验可点击上方「一键检测全部」。"
+          ? "Checked accounts are healthy; click 'Check All' above to re-verify."
           : inSpecificGroup
-            ? "可在账号卡片顶部切换分组将其移入此处，或点击下方按钮查看全部分组。"
-            : "点击「全部」查看所有已保存账号。";
+            ? "Use the group selector on any account card to move it here, or view all groups below."
+            : "Click 'All' to view all saved accounts.";
       empty.appendChild(title);
       empty.appendChild(desc);
       if (inSpecificGroup) {
         const showAllBtn = document.createElement("button");
         showAllBtn.type = "button";
         showAllBtn.className = "acc-secondary-btn";
-        showAllBtn.textContent = "查看全部分组";
+        showAllBtn.textContent = "Show All Groups";
         showAllBtn.addEventListener("click", () => {
           activeGroup = ALL_GROUPS_KEY;
           activeFilter = "all";
@@ -1104,20 +1104,20 @@ export function createAccountsHub({
       if (acc.isCurrent) {
         const curBadge = document.createElement("span");
         curBadge.className = "acc-badge is-current";
-        curBadge.textContent = "当前使用";
+        curBadge.textContent = "Active";
         idLeft.appendChild(curBadge);
       }
       if (isAbnormal) {
         const errBadge = document.createElement("span");
         errBadge.className = `acc-badge ${accStatus.state === "error" ? "is-error" : "is-warn"}`;
-        errBadge.textContent = accStatus.badge || "异常";
+        errBadge.textContent = accStatus.badge || "Abnormal";
         errBadge.title = accStatus.message || accStatus.badge;
         idLeft.appendChild(errBadge);
       }
       if (!acc.enabled) {
         const disBadge = document.createElement("span");
         disBadge.className = "acc-badge is-disabled";
-        disBadge.textContent = "已禁用";
+        disBadge.textContent = "Disabled";
         idLeft.appendChild(disBadge);
       }
 
@@ -1126,15 +1126,15 @@ export function createAccountsHub({
       const tierWeight = resolveAccQuotaWeight(acc);
       const tierSelect = document.createElement("select");
       tierSelect.className = `acc-tier-select ${getTierToneClass(accTier)}`;
-      tierSelect.setAttribute("aria-label", `设置 ${acc.email} 的账号层级`);
+      tierSelect.setAttribute("aria-label", `Set tier for ${acc.email}`);
       const tierSourceText =
         accTier && acc.tierSource === "manual"
-          ? "手动标注"
+          ? "Manual"
           : accTier
-            ? "自动识别"
-            : "点击标注";
+            ? "Auto-detected"
+            : "Click to set";
       const tierRawHint = acc.tierRaw ? ` (${acc.tierRaw})` : "";
-      tierSelect.title = `层级：${ACCOUNT_TIER_LABELS[accTier] || "未标注"}${tierRawHint} · ${tierSourceText} · 计入总容量 ${tierWeight * 100}%`;
+      tierSelect.title = `Tier: ${ACCOUNT_TIER_LABELS[accTier] || "Unset"}${tierRawHint} · ${tierSourceText} · Pool weight ${tierWeight * 100}%`;
       tierSelect.disabled = updatingTierIds.has(acc.id);
       const tierOptions =
         accTier === "ultra"
@@ -1164,8 +1164,8 @@ export function createAccountsHub({
       // Inline account group selector pill
       const groupSelect = document.createElement("select");
       groupSelect.className = `acc-group-select ${getGroupToneClass(accGroup)}`;
-      groupSelect.setAttribute("aria-label", `切换 ${acc.email} 的分组`);
-      groupSelect.title = `当前分组：${accGroup}（点击切换分组）`;
+      groupSelect.setAttribute("aria-label", `Change group for ${acc.email}`);
+      groupSelect.title = `Group: ${accGroup} (click to change)`;
       groupSelect.disabled = updatingGroupIds.has(acc.id);
       allGroupOptions.forEach((g) => {
         const opt = document.createElement("option");
@@ -1189,7 +1189,7 @@ export function createAccountsHub({
         const remarkChip = document.createElement("span");
         remarkChip.className = "acc-remark-chip";
         remarkChip.textContent = acc.remark;
-        remarkChip.title = `备注：${acc.remark}`;
+        remarkChip.title = `Remark: ${acc.remark}`;
         idLeft.appendChild(remarkChip);
       }
 
@@ -1198,7 +1198,7 @@ export function createAccountsHub({
       if (quotaQueryEnabled && acc.quota?.fetchedAtMs) {
         const syncTime = document.createElement("span");
         syncTime.className = "acc-quota-sync-time";
-        syncTime.textContent = `额度 ${formatClock(acc.quota.fetchedAtMs)}`;
+        syncTime.textContent = `Quota ${formatClock(acc.quota.fetchedAtMs)}`;
         idRight.appendChild(syncTime);
       }
 
@@ -1228,7 +1228,7 @@ export function createAccountsHub({
         alertBar.className = `acc-item-alert ${accStatus.state === "error" ? "is-error" : "is-warn"}`;
         alertBar.setAttribute("role", "alert");
         if (accStatus.detectedAtMs) {
-          alertBar.title = `检测时间：${formatClock(accStatus.detectedAtMs)}`;
+          alertBar.title = `Checked at ${formatClock(accStatus.detectedAtMs)}`;
         }
 
         const alertMain = document.createElement("div");
@@ -1258,20 +1258,20 @@ export function createAccountsHub({
           if (isOpening) {
             verifyBtn.appendChild(createSvgIcon("M13.3 8a5.3 5.3 0 1 1-1.45-3.65", "acc-alert-spin-icon"));
             const lbl = document.createElement("span");
-            lbl.textContent = "打开中…";
+            lbl.textContent = "Opening…";
             verifyBtn.appendChild(lbl);
           } else if (isOpened) {
             verifyBtn.appendChild(createSvgIcon("M3.2 8.4 6.6 11.6 12.8 4.6", "acc-alert-check-icon"));
             const lbl = document.createElement("span");
-            lbl.textContent = "已打开";
+            lbl.textContent = "Opened";
             verifyBtn.appendChild(lbl);
           } else {
             const lbl = document.createElement("span");
-            lbl.textContent = "去验证";
+            lbl.textContent = "Verify";
             verifyBtn.appendChild(lbl);
             verifyBtn.appendChild(createSvgIcon("M5 11 11 5M6.2 5H11v4.8", "acc-alert-arrow-icon"));
           }
-          verifyBtn.title = "刷新验证链接并跳转至对应邮箱的 Google 登录与验证页";
+          verifyBtn.title = "Open Google verification page for this account";
           verifyBtn.addEventListener("click", () => void handleOpenValidationUrl(acc, accStatus.validationUrl));
           actionGroup.appendChild(verifyBtn);
 
@@ -1288,8 +1288,8 @@ export function createAccountsHub({
               isCopied ? "acc-alert-check-icon" : "",
             ),
           );
-          copyBtn.title = "复制验证链接（方便粘贴到无痕窗口或对应账号的浏览器配置中验证）";
-          copyBtn.setAttribute("aria-label", "复制验证链接");
+          copyBtn.title = "Copy verification URL (e.g. for an incognito window)";
+          copyBtn.setAttribute("aria-label", "Copy verification URL");
           copyBtn.addEventListener("click", () => void handleCopyValidationUrl(acc, accStatus.validationUrl));
           actionGroup.appendChild(copyBtn);
 
@@ -1302,8 +1302,8 @@ export function createAccountsHub({
           const reauthBtn = document.createElement("button");
           reauthBtn.type = "button";
           reauthBtn.className = "acc-item-alert-btn";
-          reauthBtn.textContent = "重新授权";
-          reauthBtn.title = "打开 OAuth 授权窗口重新获取有效凭证";
+          reauthBtn.textContent = "Re-auth";
+          reauthBtn.title = "Open OAuth sign-in to obtain fresh credentials";
           reauthBtn.addEventListener("click", () => {
             triggerCardPulse(acc.id);
             openOauthModal();
@@ -1319,9 +1319,9 @@ export function createAccountsHub({
             renewBtn.appendChild(createSvgIcon("M13.3 8a5.3 5.3 0 1 1-1.45-3.65", "acc-alert-spin-icon"));
           }
           const lbl = document.createElement("span");
-          lbl.textContent = isRenewing ? "续签中…" : "立即续签";
+          lbl.textContent = isRenewing ? "Renewing…" : "Renew AT";
           renewBtn.appendChild(lbl);
-          renewBtn.title = "仅使用保存的 RT 立即续签 AT（不触发额度接口，低风控）";
+          renewBtn.title = "Renew AT using saved RT only (no quota probe, low risk)";
           renewBtn.addEventListener("click", () => {
             triggerCardPulse(acc.id);
             void handleRenewSingleAt(acc);
@@ -1352,22 +1352,22 @@ export function createAccountsHub({
       const isHotMode = Boolean(state.settings.instantHotSwitch);
       const switchLabel = document.createElement("span");
       switchLabel.textContent = acc.isCurrent
-        ? "使用中"
+        ? "In Use"
         : isSwitchingThis
-          ? (isHotMode ? "秒切中…" : "切换中…")
-          : (isHotMode ? "⚡ 秒切账号" : "切换账号");
+          ? (isHotMode ? "Swapping…" : "Switching…")
+          : (isHotMode ? "⚡ Hot Swap" : "Switch");
       switchBtn.appendChild(switchLabel);
       switchBtn.title = acc.isCurrent
-        ? "当前正使用该账号"
+        ? "Currently active account"
         : !acc.enabled
-          ? "已禁用账号不可切换，请先启用"
+          ? "Disabled account cannot be switched; enable first"
           : isSwitchBlocked
             ? accStatus.code === "ACCOUNT_BANNED"
-              ? "该账号已被 Google 封禁或停用，不可切换"
-              : "该账号凭据已过期或缺少 RT，请先重新授权后再切换"
+              ? "Account is banned/disabled by Google"
+              : "Credentials expired or missing RT; re-authorize first"
             : isHotMode
-              ? "无感秒切模式（高危）：不退出 Antigravity，直接覆写系统凭据并热同步语言服务与前端"
-              : "点击直接切换至该账号并自动重启（仅续跑真正运行中的活动会话）";
+              ? "Hot Swap (High Risk): overwrite credentials live without restarting Antigravity"
+              : "Switch to this account and restart Antigravity (resumes running sessions)";
       switchBtn.addEventListener("click", () => void handleSwitchAccountDirect(acc));
       actionsRow.appendChild(switchBtn);
 
@@ -1380,13 +1380,13 @@ export function createAccountsHub({
         refreshBtn.disabled = isRefreshing;
         refreshBtn.appendChild(createSvgIcon("M13.3 8a5.3 5.3 0 1 1-1.45-3.65M13.3 2.8v2.7h-2.7"));
         const refreshLabel = document.createElement("span");
-        refreshLabel.textContent = isRefreshing ? "刷新中" : "刷新额度";
+        refreshLabel.textContent = isRefreshing ? "Refreshing" : "Refresh";
         refreshBtn.appendChild(refreshLabel);
         refreshBtn.title = acc.isCurrent
-          ? "刷新当前账号额度"
+          ? "Refresh current account quota"
           : officialActiveOnly
-            ? "切入该账号后自动同步额度"
-            : "刷新该账号额度";
+            ? "Auto-syncs quota when switched in"
+            : "Refresh this account's quota";
         refreshBtn.addEventListener("click", () => void handleRefreshQuota(acc));
         actionsRow.appendChild(refreshBtn);
       }
@@ -1401,10 +1401,10 @@ export function createAccountsHub({
       toggleDot.className = "acc-toggle-dot";
       toggleDot.setAttribute("aria-hidden", "true");
       const toggleLabel = document.createElement("span");
-      toggleLabel.textContent = acc.enabled ? "已启用" : "已禁用";
+      toggleLabel.textContent = acc.enabled ? "Enabled" : "Disabled";
       toggleBtn.appendChild(toggleDot);
       toggleBtn.appendChild(toggleLabel);
-      toggleBtn.title = acc.enabled ? "点击禁用该账号" : "点击启用该账号";
+      toggleBtn.title = acc.enabled ? "Click to disable account" : "Click to enable account";
       toggleBtn.addEventListener("click", () => void handleToggleEnabled(acc));
       actionsRow.appendChild(toggleBtn);
 
@@ -1414,9 +1414,9 @@ export function createAccountsHub({
       remarkBtn.className = "acc-act-btn";
       remarkBtn.appendChild(createSvgIcon("M11.6 2.8l1.6 1.6-7.4 7.4-2.2.6.6-2.2 7.4-7.4Z"));
       const remarkLabel = document.createElement("span");
-      remarkLabel.textContent = "写备注";
+      remarkLabel.textContent = "Remark";
       remarkBtn.appendChild(remarkLabel);
-      remarkBtn.title = acc.remark ? `编辑备注（当前：${acc.remark}）` : "添加账号备注";
+      remarkBtn.title = acc.remark ? `Edit remark (current: ${acc.remark})` : "Add account remark";
       remarkBtn.addEventListener("click", () => openRemarkModal(acc));
       actionsRow.appendChild(remarkBtn);
 
@@ -1426,9 +1426,9 @@ export function createAccountsHub({
       exportBtn.className = "acc-act-btn";
       exportBtn.appendChild(createSvgIcon("M8 10.6V3.2M5.2 5.8 8 3l2.8 2.8M2.8 11.4v1.4a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-1.4"));
       const exportLabel = document.createElement("span");
-      exportLabel.textContent = "导出 JSON";
+      exportLabel.textContent = "Export JSON";
       exportBtn.appendChild(exportLabel);
-      exportBtn.title = "导出该账号的完整凭证 JSON（用于备份或迁移）";
+      exportBtn.title = "Export full credentials JSON (for backup/migration)";
       exportBtn.addEventListener("click", () => void handleExportJson(acc));
       actionsRow.appendChild(exportBtn);
 
@@ -1438,9 +1438,9 @@ export function createAccountsHub({
       deleteBtn.className = "acc-act-btn is-danger";
       deleteBtn.appendChild(createSvgIcon("M3.2 4.5h9.6M6.2 4.5V3.1a.8.8 0 0 1 .8-.8h2a.8.8 0 0 1 .8.8v1.4M4.8 4.5l.5 8.2a1 1 0 0 0 1 .9h3.4a1 1 0 0 0 1-.9l.5-8.2"));
       const deleteLabel = document.createElement("span");
-      deleteLabel.textContent = "删除";
+      deleteLabel.textContent = "Delete";
       deleteBtn.appendChild(deleteLabel);
-      deleteBtn.title = "从本地加密库删除该账号";
+      deleteBtn.title = "Delete account from local vault";
       deleteBtn.addEventListener("click", () => openDeleteModal(acc));
       actionsRow.appendChild(deleteBtn);
 
@@ -1469,7 +1469,7 @@ export function createAccountsHub({
       SORT_FIELDS.find((f) => f.key === effectiveSortBy) || SORT_FIELDS[SORT_FIELDS.length - 1];
     const isAsc = state.settings.sortOrder === "asc";
     if (sortBtnLabel) {
-      sortBtnLabel.textContent = `排序: ${curField.shortLabel} ${isAsc ? "↑" : "↓"}`;
+      sortBtnLabel.textContent = `Sort: ${curField.shortLabel} ${isAsc ? "↑" : "↓"}`;
     }
     if (sortMenu) {
       sortMenu.querySelectorAll("[data-sort-order]").forEach((btn) => {
@@ -1510,17 +1510,17 @@ export function createAccountsHub({
     const pool = enabledAccounts.filter((acc) => !resolveAccountStatus(acc, nowMs).blocking);
     summaryCardEl.hidden = false;
 
-    const groupPrefix = activeGroup !== ALL_GROUPS_KEY ? `分组「${activeGroup}」 · ` : "";
+    const groupPrefix = activeGroup !== ALL_GROUPS_KEY ? `Group "${activeGroup}" · ` : "";
     if (summaryMetaEl) {
       const baseText =
         enabledAccounts.length === allAccounts.length
-          ? `${groupPrefix}共 ${allAccounts.length} 个账号`
-          : `${groupPrefix}已启用 ${enabledAccounts.length} / ${allAccounts.length} 个账号`;
-      summaryMetaEl.textContent = abnormalCount > 0 ? `${baseText} · 异常 ${abnormalCount} 个` : baseText;
+          ? `${groupPrefix}${allAccounts.length} account(s)`
+          : `${groupPrefix}Enabled ${enabledAccounts.length} / ${allAccounts.length}`;
+      summaryMetaEl.textContent = abnormalCount > 0 ? `${baseText} · ${abnormalCount} abnormal` : baseText;
     }
     const totalPoolCapPct = pool.reduce((sum, item) => sum + resolveAccQuotaWeight(item) * 100, 0);
     if (summaryHintEl) {
-      summaryHintEl.textContent = `可用总容量 ${totalPoolCapPct}%`;
+      summaryHintEl.textContent = `Total Capacity ${totalPoolCapPct}%`;
     }
 
     const aggregateBucket = (groupKey, field) => {
@@ -1650,20 +1650,20 @@ export function createAccountsHub({
       };
 
       cell.appendChild(buildTotalLine("5h", agg5h));
-      cell.appendChild(buildTotalLine("周", aggWeekly));
+      cell.appendChild(buildTotalLine("Wk", aggWeekly));
 
-      const tipLines = [`${def.label} · 全部启用账号总余量`];
+      const tipLines = [`${def.label} · Enabled accounts total`];
       const pushAggTip = (label, agg) => {
         if (!agg.hasData) {
-          tipLines.push(`${label}：暂无已采集数据`);
+          tipLines.push(`${label}: No data`);
           return;
         }
         const avg = Math.round(agg.ratioPct);
-        const resetNote = agg.resetPassedCount > 0 ? `（含 ${agg.resetPassedCount} 个已过重置按 100% 计）` : "";
-        tipLines.push(`${label}：${agg.sumPct}% / ${agg.totalCapPct}%（均值 ${avg}% · 计入 ${agg.counted} 个账号）${resetNote}`);
+        const resetNote = agg.resetPassedCount > 0 ? ` (incl. ${agg.resetPassedCount} past reset counted as 100%)` : "";
+        tipLines.push(`${label}: ${agg.sumPct}% / ${agg.totalCapPct}% (avg ${avg}% · ${agg.counted} account(s))${resetNote}`);
       };
-      pushAggTip("5小时", agg5h);
-      pushAggTip("周额度", aggWeekly);
+      pushAggTip("5h", agg5h);
+      pushAggTip("Weekly", aggWeekly);
       cell.title = tipLines.join("\n");
 
       summaryGridEl.appendChild(cell);
@@ -1720,35 +1720,35 @@ export function createAccountsHub({
     }
     if (renewAtLabelEl) {
       renewAtLabelEl.textContent = batchRenewingAt
-        ? renewAtProgressText || "续签 AT 中…"
-        : `一键刷新 AT (${renewableAtCount})`;
+        ? renewAtProgressText || "Renewing AT…"
+        : `Refresh AT (${renewableAtCount})`;
     }
     if (batchRefreshBtn) {
       batchRefreshBtn.hidden = !quotaQueryEnabled;
       batchRefreshBtn.disabled = batchRefreshing || batchRenewingAt;
       batchRefreshBtn.classList.toggle("is-spinning", batchRefreshing);
       if (officialActiveOnly) {
-        batchRefreshBtn.title = "刷新当前登录账号额度";
+        batchRefreshBtn.title = "Refresh current account quota";
       }
     }
     if (batchRefreshLabelEl) {
       batchRefreshLabelEl.textContent = batchRefreshing
-        ? batchProgressText || "检测中…"
+        ? batchProgressText || "Checking…"
         : officialActiveOnly
-          ? "刷新当前额度"
-          : "一键检测全部";
+          ? "Refresh Current"
+          : "Check All";
     }
     if (disableAbnormalBtn) {
       disableAbnormalBtn.hidden = enabledBlockingCount === 0;
       disableAbnormalBtn.disabled = batchRefreshing || batchRenewingAt;
     }
     if (disableAbnormalLabelEl) {
-      disableAbnormalLabelEl.textContent = `禁用异常 (${enabledBlockingCount})`;
+      disableAbnormalLabelEl.textContent = `Disable Abnormal (${enabledBlockingCount})`;
     }
   }
 
   function applyAntiBanUi() {
-    const accountsLockTip = "当前防封模式已禁用多账号功能，请前往「其他」页关闭防封模式后才可使用。";
+    const accountsLockTip = "Multi-account is disabled by current anti-ban mode. Disable anti-ban in the Other tab to use it.";
     if (antiBanBannerEl) {
       antiBanBannerEl.hidden = !antiBanMode;
     }
@@ -1797,7 +1797,7 @@ export function createAccountsHub({
 
   const ACC_VIEW_STORAGE_KEY = "agy_acc_view_mode";
   const ACC_VIEW_ORDER = ["list", "card", "compact"];
-  const ACC_VIEW_LABELS = { list: "条形", card: "卡片", compact: "小卡片" };
+  const ACC_VIEW_LABELS = { list: "List", card: "Card", compact: "Compact" };
   let accViewMode = "list";
   try {
     const savedView = typeof window !== "undefined" ? window.localStorage?.getItem?.(ACC_VIEW_STORAGE_KEY) : "";
@@ -1821,7 +1821,7 @@ export function createAccountsHub({
       const nextIdx = (ACC_VIEW_ORDER.indexOf(mode) + 1) % ACC_VIEW_ORDER.length;
       const nextKey = ACC_VIEW_ORDER[nextIdx];
       viewCycleBtnEl.setAttribute("data-acc-view", mode);
-      viewCycleBtnEl.title = `当前：${ACC_VIEW_LABELS[mode]}视图（点击切换为${ACC_VIEW_LABELS[nextKey]}视图）`;
+      viewCycleBtnEl.title = `Current: ${ACC_VIEW_LABELS[mode]} view (click for ${ACC_VIEW_LABELS[nextKey]} view)`;
       viewCycleBtnEl.setAttribute("aria-label", viewCycleBtnEl.title);
       viewCycleBtnEl.querySelectorAll(".acc-view-icon").forEach((svg) => {
         svg.hidden = !svg.classList.contains(`is-${mode}`);
@@ -1872,7 +1872,7 @@ export function createAccountsHub({
       return res;
     } catch (err) {
       if (!silent) {
-        onToast?.(err?.message || "保存设置失败", "error");
+        onToast?.(err?.message || "Failed to save settings", "error");
       }
       return null;
     }
@@ -1925,16 +1925,16 @@ export function createAccountsHub({
       if (rr && Number(rr.resumedAtMs) > lastNotifiedResumeMs) {
         lastNotifiedResumeMs = Number(rr.resumedAtMs);
         if (rr.ok) {
-          onToast?.(`已切换至 ${rr.targetEmail || "新账号"} 并自动继续活动会话任务`, "success");
+          onToast?.(`Switched to ${rr.targetEmail || "new account"} and resumed active session`, "success");
         } else if (rr.error) {
-          onToast?.(`自动续跑提示：${rr.error}`, "error");
+          onToast?.(`Auto-resume notice: ${rr.error}`, "error");
         }
       }
       const oc = data.lastOauthCaptureResult;
       if (oc && Number(oc.capturedAtMs) > lastNotifiedOauthMs) {
         lastNotifiedOauthMs = Number(oc.capturedAtMs);
         if (oc.ok) {
-          onToast?.(`已通过官方 OAuth 自动收录新账号：${oc.email}`, "success");
+          onToast?.(`Auto-captured new account via OAuth: ${oc.email}`, "success");
         }
       }
       const asr = data.lastAutoSwitchResult;
@@ -1943,11 +1943,11 @@ export function createAccountsHub({
         if (asr.ok) {
           const reasonPrefix =
             asr.triggerReason === "quota_error"
-              ? "检测到额度为空报错"
+              ? "Empty quota error detected"
               : asr.triggerReason === "weekly"
-                ? "周额度已耗尽"
-                : "5h 额度已耗尽";
-          onToast?.(`${reasonPrefix}，已自动切换至最高额度账号：${asr.toEmail}`, "info");
+                ? "Weekly quota exhausted"
+                : "5h quota exhausted";
+          onToast?.(`${reasonPrefix}; auto-switched to highest-quota account: ${asr.toEmail}`, "info");
         } else if (asr.message) {
           onToast?.(asr.message, "error");
         }
@@ -1958,7 +1958,7 @@ export function createAccountsHub({
       return data;
     } catch (err) {
       if (!silent) {
-        onToast?.(err?.message || "加载账号列表失败", "error");
+        onToast?.(err?.message || "Failed to load accounts", "error");
       }
       return null;
     } finally {
@@ -1997,10 +1997,10 @@ export function createAccountsHub({
     resetDirectOauthUI();
     if (oauthCurrentHintEl) {
       oauthCurrentHintEl.textContent = state.currentEmail
-        ? `当前检测到已登录账号：${state.currentEmail}。点击下方按钮立即加密收录并同步官方实时额度。`
+        ? `Signed in as ${state.currentEmail}. Click below to encrypt, save, and sync live quota.`
         : state.hasLiveCredential
-          ? "检测到本机已登录 Antigravity（凭据未内嵌邮箱），点击下方「保存当前号」即可自动识别并同步官方实时额度。"
-          : "未检测到活跃登录凭据。请先登录 Antigravity，或使用下方「打开浏览器授权新号」。";
+          ? "Detected local Antigravity login; click 'Save Current' below to identify and sync quota."
+          : "No active login detected. Sign in to Antigravity first, or use 'Sign In via Browser' below.";
     }
     if (captureRemarkInput) captureRemarkInput.value = "";
     populateGroupSelect(
@@ -2022,13 +2022,13 @@ export function createAccountsHub({
       closeModal("oauth");
       onToast?.(
         res.isNew
-          ? `已加密收录账号：${res.account?.email || ""}`
-          : `已更新账号凭证与额度：${res.account?.email || ""}`,
+          ? `Encrypted & saved account: ${res.account?.email || ""}`
+          : `Updated credentials & quota: ${res.account?.email || ""}`,
         "success",
       );
       await refresh({ silent: false });
     } catch (err) {
-      onToast?.(err?.message || "捕获当前账号失败", "error");
+      onToast?.(err?.message || "Failed to capture current account", "error");
     } finally {
       if (captureCurrentBtn) captureCurrentBtn.disabled = false;
     }
@@ -2049,7 +2049,7 @@ export function createAccountsHub({
         directOauthRetryLink.href = res.authUrl;
       }
       if (directOauthStatusText) {
-        directOauthStatusText.textContent = "已在浏览器中打开授权页，等待完成登录与许可…";
+        directOauthStatusText.textContent = "Authorization page opened in browser; waiting for sign-in…";
       }
 
       if (directOauthPollTimer) clearInterval(directOauthPollTimer);
@@ -2058,7 +2058,7 @@ export function createAccountsHub({
           const pollRes = await requestJson("/api/accounts/oauth-direct/status");
           if (pollRes.status === "exchanging_token") {
             if (directOauthStatusText) {
-              directOauthStatusText.textContent = "已收到 Google 回调，正在通过网络换取凭据并加密入库…";
+              directOauthStatusText.textContent = "Received Google callback; exchanging tokens and sealing vault…";
             }
           } else if (pollRes.status === "success") {
             clearInterval(directOauthPollTimer);
@@ -2068,8 +2068,8 @@ export function createAccountsHub({
             const email = pollRes.result?.account?.email || "";
             onToast?.(
               pollRes.result?.isNew
-                ? `🎉 账号 ${email} 官方授权成功并已加密入库！`
-                : `🎉 账号 ${email} 凭证已更新并同步！`,
+                ? `🎉 Account ${email} authorized and saved to vault!`
+                : `🎉 Account ${email} credentials updated & synced!`,
               "success",
             );
             await refresh({ silent: true });
@@ -2077,13 +2077,13 @@ export function createAccountsHub({
             clearInterval(directOauthPollTimer);
             directOauthPollTimer = null;
             resetDirectOauthUI();
-            onToast?.(pollRes.error || "授权未完成", "error");
+            onToast?.(pollRes.error || "Authorization incomplete", "error");
           }
         } catch {}
       }, 1500);
     } catch (err) {
       resetDirectOauthUI();
-      onToast?.(err?.message || "启动浏览器 OAuth 授权失败", "error");
+      onToast?.(err?.message || "Failed to start browser OAuth", "error");
     }
   }
 
@@ -2092,7 +2092,7 @@ export function createAccountsHub({
       await requestJson("/api/accounts/oauth-direct/cancel", { method: "POST" });
     } catch {}
     resetDirectOauthUI();
-    onToast?.("已取消 OAuth 授权", "info");
+    onToast?.("OAuth authorization cancelled", "info");
   }
 
   async function handleStartOfficialOauth() {
@@ -2120,7 +2120,7 @@ export function createAccountsHub({
     const rawInput = importTextarea ? importTextarea.value.trim() : "";
     if (!rawInput) {
       if (importErrorEl) {
-        importErrorEl.textContent = "请先粘贴账号 JSON 或 refresh_token";
+        importErrorEl.textContent = "Please paste account JSON or refresh_token first";
         importErrorEl.hidden = false;
       }
       return;
@@ -2140,13 +2140,13 @@ export function createAccountsHub({
       });
       closeModal("import");
       onToast?.(
-        `导入完成：新增 ${res.addedCount || 0} 个，更新 ${res.updatedCount || 0} 个`,
+        `Import complete: ${res.addedCount || 0} added, ${res.updatedCount || 0} updated`,
         "success",
       );
       await refresh({ silent: false });
     } catch (err) {
       if (importErrorEl) {
-        importErrorEl.textContent = err?.message || "导入失败";
+        importErrorEl.textContent = err?.message || "Import failed";
         importErrorEl.hidden = false;
       }
     } finally {
@@ -2169,27 +2169,27 @@ export function createAccountsHub({
       });
       if (res?.hotSwapped) {
         switchingAccountId = "";
-        const modelHint = Number(res.modelCount || 0) > 0 ? `，可用模型 ${res.modelCount} 个` : "";
+        const modelHint = Number(res.modelCount || 0) > 0 ? `, ${res.modelCount} model(s)` : "";
         const uiHint = res.noLiveHub
-          ? "（未检测到运行中的语言服务，凭据已写入）"
+          ? " (no running language server detected; credentials written)"
           : res.uiSynced
-            ? `（界面与模型已同步${modelHint}）`
-            : `（后端已即时生效${modelHint}；未开 CDP 时左下角头像将自动轮询刷新）`;
-        onToast?.(`⚡ 已无感秒切至 ${res.targetEmail || acc.email}${uiHint}`, "success");
+            ? ` (UI & models synced${modelHint})`
+            : ` (backend active${modelHint}; avatar refreshes on next poll without CDP)`;
+        onToast?.(`⚡ Hot-swapped to ${res.targetEmail || acc.email}${uiHint}`, "success");
         await refresh({ silent: true });
         return;
       }
       const count = Number(res.autoResumeCount || 0);
       onToast?.(
         count > 0
-          ? `正在安全切换至 ${acc.email} 并自动重启（就绪后自动续跑 ${count} 个运行中会话）…`
-          : `正在安全切换至 ${acc.email} 并自动重启 Antigravity…`,
+          ? `Switching to ${acc.email} and restarting (will resume ${count} running session(s))…`
+          : `Switching to ${acc.email} and restarting Antigravity…`,
         "info",
       );
     } catch (err) {
       switchingAccountId = "";
       renderAccountList();
-      onToast?.(err?.message || "切换账号失败", "error");
+      onToast?.(err?.message || "Failed to switch account", "error");
     }
   }
 
@@ -2207,9 +2207,9 @@ export function createAccountsHub({
       if (idx >= 0 && res.account) {
         state.accounts[idx] = res.account;
       }
-      onToast?.(nextEnabled ? `已启用 ${acc.email}` : `已禁用 ${acc.email}`, "success");
+      onToast?.(nextEnabled ? `Enabled ${acc.email}` : `Disabled ${acc.email}`, "success");
     } catch (err) {
-      onToast?.(err?.message || "更新启用状态失败", "error");
+      onToast?.(err?.message || "Failed to update account status", "error");
     } finally {
       togglingIds.delete(acc.id);
       renderQuotaSummaryCard();
@@ -2220,7 +2220,7 @@ export function createAccountsHub({
 
   function openRemarkModal(acc) {
     activeRemarkAccount = acc;
-    if (remarkEmailLabelEl) remarkEmailLabelEl.textContent = `账号：${acc.email}`;
+    if (remarkEmailLabelEl) remarkEmailLabelEl.textContent = `Account: ${acc.email}`;
     if (remarkInput) remarkInput.value = acc.remark || "";
     openModal("remark");
     remarkInput?.focus?.();
@@ -2242,9 +2242,9 @@ export function createAccountsHub({
       }
       closeModal("remark");
       renderAccountList({ force: true });
-      onToast?.("账号备注已保存", "success");
+      onToast?.("Account remark saved", "success");
     } catch (err) {
-      onToast?.(err?.message || "保存备注失败", "error");
+      onToast?.(err?.message || "Failed to save remark", "error");
     } finally {
       if (remarkSaveBtn) remarkSaveBtn.disabled = false;
     }
@@ -2265,9 +2265,9 @@ export function createAccountsHub({
       if (Array.isArray(res.groups) && res.groups.length > 0) {
         state.groups = res.groups;
       }
-      onToast?.(`已将 ${acc.email} 移至分组「${res.account?.group || nextGroup}」`, "success");
+      onToast?.(`Moved ${acc.email} to group "${res.account?.group || nextGroup}"`, "success");
     } catch (err) {
-      onToast?.(err?.message || "修改账号分组失败", "error");
+      onToast?.(err?.message || "Failed to change group", "error");
     } finally {
       updatingGroupIds.delete(acc.id);
       renderAll({ force: true });
@@ -2287,10 +2287,10 @@ export function createAccountsHub({
         state.accounts[idx] = res.account;
       }
       const savedTier = normalizeAccTier(res.account?.tier ?? nextTier);
-      const label = savedTier ? ACCOUNT_TIER_LABELS[savedTier] || savedTier : "自动识别";
-      onToast?.(`已更新 ${acc.email} 层级：${label}`, "success");
+      const label = savedTier ? ACCOUNT_TIER_LABELS[savedTier] || savedTier : "Auto";
+      onToast?.(`Updated ${acc.email} tier: ${label}`, "success");
     } catch (err) {
-      onToast?.(err?.message || "修改账号层级失败", "error");
+      onToast?.(err?.message || "Failed to update tier", "error");
     } finally {
       updatingTierIds.delete(acc.id);
       renderAll({ force: true });
@@ -2315,7 +2315,7 @@ export function createAccountsHub({
   async function handleAddGroupSubmit() {
     const rawName = addGroupInput ? addGroupInput.value.trim() : "";
     if (!rawName) {
-      onToast?.("请输入分组名称", "error");
+      onToast?.("Please enter a group name", "error");
       addGroupInput?.focus?.();
       return;
     }
@@ -2332,9 +2332,9 @@ export function createAccountsHub({
       syncModalGroupSelects();
       renderGroupBar();
       renderAccountList({ force: true });
-      onToast?.(`已新建分组「${res.group || rawName}」`, "success");
+      onToast?.(`Created group "${res.group || rawName}"`, "success");
     } catch (err) {
-      onToast?.(err?.message || "新建分组失败", "error");
+      onToast?.(err?.message || "Failed to create group", "error");
     } finally {
       if (addGroupSubmitBtn) addGroupSubmitBtn.disabled = false;
     }
@@ -2361,12 +2361,12 @@ export function createAccountsHub({
       const moved = Number(res.movedCount || 0);
       onToast?.(
         moved > 0
-          ? `已删除分组「${groupName}」，其中 ${moved} 个账号已移回 default`
-          : `已删除分组「${groupName}」`,
+          ? `Deleted group "${groupName}"; moved ${moved} account(s) to default`
+          : `Deleted group "${groupName}"`,
         "success",
       );
     } catch (err) {
-      onToast?.(err?.message || "删除分组失败", "error");
+      onToast?.(err?.message || "Failed to delete group", "error");
     }
   }
 
@@ -2383,7 +2383,7 @@ export function createAccountsHub({
       if (exportTextarea) exportTextarea.value = activeExportPayload.jsonText;
       openModal("export");
     } catch (err) {
-      onToast?.(err?.message || "导出 JSON 失败", "error");
+      onToast?.(err?.message || "Failed to export JSON", "error");
     }
   }
 
@@ -2404,7 +2404,7 @@ export function createAccountsHub({
         state.accounts[idx] = res.account;
       }
       if (!silentToast) {
-        onToast?.(res.message || "已刷新账号额度", res.mode === "live" ? "success" : "info");
+        onToast?.(res.message || "Refreshed account quota", res.mode === "live" ? "success" : "info");
       }
       return { ok: true, account: res.account || null };
     } catch (err) {
@@ -2413,9 +2413,9 @@ export function createAccountsHub({
         state.accounts[idx] = err.data.account;
       }
       if (!silentToast) {
-        onToast?.(err?.message || "刷新额度失败", "error");
+        onToast?.(err?.message || "Failed to refresh quota", "error");
       }
-      return { ok: false, error: err?.message || "刷新额度失败", code: err?.data?.code || "" };
+      return { ok: false, error: err?.message || "Failed to refresh quota", code: err?.data?.code || "" };
     } finally {
       refreshingIds.delete(acc.id);
       renderQuotaSummaryCard();
@@ -2460,7 +2460,7 @@ export function createAccountsHub({
       if (res?.alreadyVerified && res.account) {
         const idx = state.accounts.findIndex((a) => a.id === acc.id);
         if (idx >= 0) state.accounts[idx] = res.account;
-        onToast?.(res.message || `${acc.email} 已完成验证，额度已恢复正常`, "success");
+        onToast?.(res.message || `${acc.email} verified; quota restored`, "success");
         return;
       }
       const targetUrl = res?.validationUrl || fallbackUrl || "";
@@ -2471,13 +2471,13 @@ export function createAccountsHub({
         const copied = await copyTextToClipboard(targetUrl);
         onToast?.(
           copied
-            ? `已复制 ${acc.email} 的验证链接并尝试打开浏览器`
-            : `已尝试打开 ${acc.email} 的 Google 验证页面`,
+            ? `Copied verification URL for ${acc.email} and opening browser`
+            : `Opening Google verification page for ${acc.email}`,
           "info",
         );
       } else {
         onToast?.(
-          `已打开 ${acc.email} 的验证页（如浏览器未登录该邮箱，请先登录对应邮箱后将自动进入验证）`,
+          `Opened verification page for ${acc.email} (sign in to that Google account if prompted)`,
           "success",
         );
       }
@@ -2501,14 +2501,14 @@ export function createAccountsHub({
           }, 1800);
           onToast?.(
             copied
-              ? `已尝试直接打开并复制 ${acc.email} 的验证链接`
-              : `已尝试直接打开 ${acc.email} 的验证链接`,
+              ? `Opened and copied verification URL for ${acc.email}`
+              : `Opened verification URL for ${acc.email}`,
             "info",
           );
           return;
         } catch {}
       }
-      onToast?.(err?.message || "打开验证页面失败", "error");
+      onToast?.(err?.message || "Failed to open verification page", "error");
     } finally {
       openingValidationIds.delete(acc.id);
       pulsingCardIds.delete(acc.id);
@@ -2534,17 +2534,17 @@ export function createAccountsHub({
         const idx = state.accounts.findIndex((a) => a.id === acc.id);
         if (idx >= 0) state.accounts[idx] = res.account;
         renderAll();
-        onToast?.(res.message || `${acc.email} 已完成验证，额度已恢复正常`, "success");
+        onToast?.(res.message || `${acc.email} verified; quota restored`, "success");
         return;
       }
       const targetUrl = res?.validationUrl || fallbackUrl || "";
       if (!targetUrl) {
-        onToast?.("暂无可复制的验证链接", "error");
+        onToast?.("No verification URL available", "error");
         return;
       }
       const copied = await copyTextToClipboard(targetUrl);
       if (!copied) {
-        onToast?.("复制失败，请点击「去验证」直接打开或手动复制", "error");
+        onToast?.("Copy failed; click Verify to open directly", "error");
         return;
       }
       pulsingCardIds.delete(acc.id);
@@ -2555,9 +2555,9 @@ export function createAccountsHub({
         copiedValidationIds.delete(acc.id);
         renderAccountList();
       }, 1800);
-      onToast?.(`已复制 ${acc.email} 的验证链接，可粘贴到无痕窗口登录该邮箱完成验证`, "success");
+      onToast?.(`Copied verification URL for ${acc.email}; paste into incognito to verify`, "success");
     } catch (err) {
-      onToast?.(err?.message || "复制验证链接失败", "error");
+      onToast?.(err?.message || "Failed to copy verification URL", "error");
     }
   }
 
@@ -2575,7 +2575,7 @@ export function createAccountsHub({
         state.accounts[idx] = res.account;
       }
       if (!silentToast) {
-        onToast?.(res.message || `已续签 ${acc.email} 的 AT`, "success");
+        onToast?.(res.message || `Renewed AT for ${acc.email}`, "success");
       }
       return { ok: true, account: res.account || null };
     } catch (err) {
@@ -2584,9 +2584,9 @@ export function createAccountsHub({
         state.accounts[idx] = err.data.account;
       }
       if (!silentToast) {
-        onToast?.(err?.message || "续签 AT 失败", "error");
+        onToast?.(err?.message || "Failed to renew AT", "error");
       }
-      return { ok: false, error: err?.message || "续签 AT 失败", code: err?.data?.code || "" };
+      return { ok: false, error: err?.message || "Failed to renew AT", code: err?.data?.code || "" };
     } finally {
       renewingAtIds.delete(acc.id);
       renderQuotaSummaryCard();
@@ -2604,14 +2604,14 @@ export function createAccountsHub({
       return st.code === "AT_EXPIRED" && !st.blocking;
     });
     if (targets.length === 0) {
-      onToast?.("当前没有需要续签 AT 的已启用账号", "info");
+      onToast?.("No enabled accounts need AT renewal", "info");
       return;
     }
     batchRenewingAt = true;
     let done = 0;
     let okCount = 0;
     let failCount = 0;
-    renewAtProgressText = `续签 AT 0/${targets.length}`;
+    renewAtProgressText = `Renewing AT 0/${targets.length}`;
     renderFilterBar();
 
     try {
@@ -2622,7 +2622,7 @@ export function createAccountsHub({
         done += 1;
         if (r?.ok) okCount += 1;
         else if (!r?.skipped) failCount += 1;
-        renewAtProgressText = `续签 AT ${done}/${targets.length}`;
+        renewAtProgressText = `Renewing AT ${done}/${targets.length}`;
         renderFilterBar();
         if (i < targets.length - 1 && !destroyed) {
           await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -2630,8 +2630,8 @@ export function createAccountsHub({
       }
       onToast?.(
         failCount > 0
-          ? `AT 续签完成：${okCount} 个已刷新，${failCount} 个失败（已标出具体原因）`
-          : `AT 续签完成：全部 ${okCount} 个账号已刷新有效`,
+          ? `AT renewal done: ${okCount} renewed, ${failCount} failed`
+          : `AT renewal done: all ${okCount} account(s) refreshed`,
         failCount > 0 ? "info" : "success",
       );
     } finally {
@@ -2655,8 +2655,8 @@ export function createAccountsHub({
     if (targets.length === 0) {
       onToast?.(
         officialActiveOnly
-          ? "官方合规模式：仅同步当前登录账号额度，未激活账号切入后自动更新"
-          : "暂无可安全检测的已启用账号（异常账号请单独处理）",
+          ? "Compliance mode: only syncs active account; inactive accounts update on switch"
+          : "No enabled accounts to check (handle abnormal accounts individually)",
         "info",
       );
       return;
@@ -2665,7 +2665,7 @@ export function createAccountsHub({
     let done = 0;
     let okCount = 0;
     let failCount = 0;
-    batchProgressText = `检测中 0/${targets.length}`;
+    batchProgressText = `Checking 0/${targets.length}`;
     renderFilterBar();
 
     try {
@@ -2676,7 +2676,7 @@ export function createAccountsHub({
         done += 1;
         if (r?.ok) okCount += 1;
         else if (!r?.skipped) failCount += 1;
-        batchProgressText = `检测中 ${done}/${targets.length}`;
+        batchProgressText = `Checking ${done}/${targets.length}`;
         renderFilterBar();
         if (i < targets.length - 1 && !destroyed) {
           await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -2684,8 +2684,8 @@ export function createAccountsHub({
       }
       onToast?.(
         failCount > 0
-          ? `检测完成：${okCount} 个正常，${failCount} 个异常（已标出具体原因）`
-          : `检测完成：全部 ${okCount} 个账号状态正常`,
+          ? `Check complete: ${okCount} healthy, ${failCount} abnormal`
+          : `Check complete: all ${okCount} account(s) healthy`,
         failCount > 0 ? "info" : "success",
       );
     } finally {
@@ -2706,11 +2706,11 @@ export function createAccountsHub({
       }
       renderAll();
       onToast?.(
-        res.disabledCount > 0 ? `已一键禁用 ${res.disabledCount} 个异常账号` : "当前没有需要禁用的异常账号",
+        res.disabledCount > 0 ? `Disabled ${res.disabledCount} abnormal account(s)` : "No abnormal accounts to disable",
         res.disabledCount > 0 ? "success" : "info",
       );
     } catch (err) {
-      onToast?.(err?.message || "禁用异常账号失败", "error");
+      onToast?.(err?.message || "Failed to disable abnormal accounts", "error");
     }
   }
 
@@ -2731,9 +2731,9 @@ export function createAccountsHub({
       state.accounts = state.accounts.filter((a) => a.id !== activeDeleteAccount.id);
       closeModal("delete");
       renderAll();
-      onToast?.(`已删除账号：${activeDeleteAccount.email}`, "success");
+      onToast?.(`Deleted account: ${activeDeleteAccount.email}`, "success");
     } catch (err) {
-      onToast?.(err?.message || "删除账号失败", "error");
+      onToast?.(err?.message || "Failed to delete account", "error");
     } finally {
       if (deleteConfirmBtn) deleteConfirmBtn.disabled = false;
     }
@@ -2748,14 +2748,14 @@ export function createAccountsHub({
         body: JSON.stringify({}),
       });
       if (res?.hotSwapped) {
-        const emailLabel = res.email ? `（已切回 ${res.email}）` : "";
-        onToast?.(`⚡ 已无感热回滚至最近一次切号前备份${emailLabel}`, "success");
+        const emailLabel = res.email ? ` (switched back to ${res.email})` : "";
+        onToast?.(`⚡ Hot-rolled back to pre-switch backup${emailLabel}`, "success");
         await refresh({ silent: true });
       } else {
-        onToast?.("正在回滚至最近一次切号前备份并重启 Antigravity…", "info");
+        onToast?.("Rolling back to pre-switch backup and restarting Antigravity…", "info");
       }
     } catch (err) {
-      onToast?.(err?.message || "回滚失败", "error");
+      onToast?.(err?.message || "Rollback failed", "error");
     } finally {
       if (rollbackBtn) rollbackBtn.disabled = false;
     }
@@ -2772,9 +2772,9 @@ export function createAccountsHub({
         state.pendingOauth = null;
         renderStatusBanner();
         syncPolling();
-        onToast?.("已停止新号自动监听", "info");
+        onToast?.("Stopped watching for new accounts", "info");
       } catch (err) {
-        onToast?.(err?.message || "停止监听失败", "error");
+        onToast?.(err?.message || "Failed to stop watching", "error");
       }
       return;
     }
@@ -2786,9 +2786,9 @@ export function createAccountsHub({
       state.pendingResume = null;
       renderStatusBanner();
       syncPolling();
-      onToast?.("已取消待执行的自动续跑任务", "info");
+      onToast?.("Cancelled pending auto-resume task", "info");
     } catch (err) {
-      onToast?.(err?.message || "取消失败", "error");
+      onToast?.(err?.message || "Failed to cancel", "error");
     }
   }
 
@@ -2797,19 +2797,19 @@ export function createAccountsHub({
       settingAutoToggleBtn.classList.toggle("is-on", draftAutoSwitchEnabled);
       settingAutoToggleBtn.classList.toggle("is-off", !draftAutoSwitchEnabled);
       settingAutoToggleBtn.setAttribute("aria-pressed", String(draftAutoSwitchEnabled));
-      settingAutoToggleText.textContent = draftAutoSwitchEnabled ? "已启用" : "已弃用";
+      settingAutoToggleText.textContent = draftAutoSwitchEnabled ? "Enabled" : "Deprecated";
     }
     if (settingBgInactiveToggleBtn && settingBgInactiveToggleText) {
       settingBgInactiveToggleBtn.classList.toggle("is-on", draftBgRefreshInactive);
       settingBgInactiveToggleBtn.classList.toggle("is-off", !draftBgRefreshInactive);
       settingBgInactiveToggleBtn.setAttribute("aria-pressed", String(draftBgRefreshInactive));
-      settingBgInactiveToggleText.textContent = draftBgRefreshInactive ? "已启用" : "已关闭";
+      settingBgInactiveToggleText.textContent = draftBgRefreshInactive ? "Enabled" : "Off";
     }
     if (settingHotSwitchToggleBtn && settingHotSwitchToggleText) {
       settingHotSwitchToggleBtn.classList.toggle("is-on", draftInstantHotSwitch);
       settingHotSwitchToggleBtn.classList.toggle("is-off", !draftInstantHotSwitch);
       settingHotSwitchToggleBtn.setAttribute("aria-pressed", String(draftInstantHotSwitch));
-      settingHotSwitchToggleText.textContent = draftInstantHotSwitch ? "已启用（高危）" : "已关闭";
+      settingHotSwitchToggleText.textContent = draftInstantHotSwitch ? "Enabled (High Risk)" : "Off";
     }
   }
 
@@ -2832,7 +2832,7 @@ export function createAccountsHub({
         renderHeaderMeta();
         renderSettingsAutoToggle();
         renderAccountList({ force: true });
-        onToast?.("⚡ 已启用「无感秒切（高危）」：后续所有切号与回滚均免重启秒切", "info");
+        onToast?.("⚡ Hot Swap (High Risk) enabled: all future switches/rollbacks skip restart", "info");
       }
     } finally {
       if (hotSwitchRiskConfirmBtn) {
@@ -2850,7 +2850,7 @@ export function createAccountsHub({
         renderHeaderMeta();
         renderSettingsAutoToggle();
         renderAccountList({ force: true });
-        onToast?.("已关闭无感秒切，恢复默认安全重启切号模式", "success");
+        onToast?.("Hot Swap disabled; restored safe restart switching", "success");
       }
       return;
     }
@@ -2912,12 +2912,12 @@ export function createAccountsHub({
         renderAccountList({ force: true });
         const targetLabel = autoSwitchTarget === "gpt_claude" ? "Claude" : "Gemini";
         const refreshDesc =
-          quotaRefreshIntervalMin > 0 ? `每 ${quotaRefreshIntervalMin} min 自动刷新` : "已关闭定时刷新";
+          quotaRefreshIntervalMin > 0 ? `Refresh every ${quotaRefreshIntervalMin}m` : "Scheduled refresh off";
         const autoDesc = draftAutoSwitchEnabled
-          ? `已开启 ${targetLabel} 5h/周耗尽及额度报错自动切号`
-          : "自动切号已关闭";
-        const hotDesc = draftInstantHotSwitch ? "，无感秒切已开启" : "";
-        onToast?.(`设置已保存：${refreshDesc}，${autoDesc}${hotDesc}`, "success");
+          ? `Auto-switch enabled for ${targetLabel} exhaustion`
+          : "Auto-switch off";
+        const hotDesc = draftInstantHotSwitch ? ", Hot Swap ON" : "";
+        onToast?.(`Settings saved: ${refreshDesc}, ${autoDesc}${hotDesc}`, "success");
       }
     } finally {
       if (settingsSaveBtn) settingsSaveBtn.disabled = false;
@@ -3083,9 +3083,9 @@ export function createAccountsHub({
   bindClick(exportCopyBtn, async () => {
     const copied = await copyTextToClipboard(activeExportPayload.jsonText);
     if (copied) {
-      onToast?.("已复制账号 JSON 到剪贴板", "success");
+      onToast?.("Copied account JSON to clipboard", "success");
     } else {
-      onToast?.("复制失败，请手动选中文本复制", "error");
+      onToast?.("Copy failed; please select and copy manually", "error");
     }
   });
 
@@ -3100,9 +3100,9 @@ export function createAccountsHub({
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      onToast?.(`已导出 ${a.download}`, "success");
+      onToast?.(`Exported ${a.download}`, "success");
     } catch {
-      onToast?.("下载失败，请使用「复制 JSON」", "error");
+      onToast?.("Download failed; use Copy JSON instead", "error");
     }
   });
 

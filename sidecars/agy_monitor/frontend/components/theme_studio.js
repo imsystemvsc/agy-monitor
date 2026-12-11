@@ -1607,7 +1607,7 @@ export function createThemeStudio({
                 "WSL wallpaper active; sliders sync live.",
                 {
                   port: cdpPort,
-                  mode: cdpTransport === "wsl_tunnel" ? "NAT 隧道" : cdpTransport === "wsl_gateway" ? "网关" : "直连",
+                  mode: cdpTransport === "wsl_tunnel" ? "NAT Tunnel" : cdpTransport === "wsl_gateway" ? "Gateway" : "Direct",
                 }
               )
             : tr(
@@ -1811,10 +1811,10 @@ export function createThemeStudio({
       } else if (cdpHudLive) {
         const persistHint =
           hudMode === "asar" && asarInstalled
-            ? "重启后将自动原生加载。"
+            ? "Will auto-load natively after restart."
             : hudMode === "asar"
-              ? "将自动持久化保存。"
-              : "未改动安装文件。";
+              ? "Will persist automatically."
+              : "Install files untouched.";
         nativeHudStatusHint.textContent = tr(
           "nativeHud.descCdpLive",
           "状态栏已临时生效；{persistHint}",
@@ -2979,7 +2979,7 @@ export function createThemeStudio({
         state.backdropEnabled = !state.backdropEnabled;
         applyTheme();
         renderBackdropCompanion();
-        onToast?.(err?.message || "操作失败", "error");
+        onToast?.(err?.message || "Operation failed", "error");
       }
     };
     backdropToggleBtn.addEventListener("click", onBackdropToggle);
@@ -3024,7 +3024,7 @@ export function createThemeStudio({
         state.hostThemeMode = prevMode;
         applyTheme();
         renderBackdropCompanion();
-        onToast?.(err?.message || "切换方案失败", "error");
+        onToast?.(err?.message || "Failed to switch mode", "error");
       }
     };
     btn.addEventListener("click", onModeClick);
@@ -3093,7 +3093,7 @@ export function createThemeStudio({
       }
     } catch (err) {
       if (!destroyed) {
-        onToast?.(err?.message || "操作失败", "error");
+        onToast?.(err?.message || "Operation failed", "error");
       }
     }
   };
@@ -3137,7 +3137,7 @@ export function createThemeStudio({
       renderBackdropCompanion();
       void runNativeHudAction(
         { action: "config", hudAutoReinject: state.hudAutoReinject },
-        state.hudAutoReinject ? "已开启失效自动补注" : "已关闭失效自动补注"
+        state.hudAutoReinject ? "Auto re-inject enabled" : "Auto re-inject disabled"
       );
     };
     nativeHudAutoReinjectBtn.addEventListener("click", onAutoReinject);
@@ -3179,7 +3179,7 @@ export function createThemeStudio({
           onToast?.(res.error, "info");
         }
       } catch (err) {
-        if (!destroyed) onToast?.(err?.message || "注入失败", "error");
+        if (!destroyed) onToast?.(err?.message || "Injection failed", "error");
       } finally {
         if (!destroyed) renderBackdropCompanion();
       }
@@ -3213,7 +3213,7 @@ export function createThemeStudio({
           res?.ok ? "success" : "info"
         );
       } catch (err) {
-        if (!destroyed) onToast?.(err?.message || "还原失败", "error");
+        if (!destroyed) onToast?.(err?.message || "Restore failed", "error");
       } finally {
         if (!destroyed) renderBackdropCompanion();
       }

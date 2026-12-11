@@ -19,66 +19,66 @@ export const BOOST_ITEMS = Object.freeze([
     key: "contextOpt",
     tier: "recommended",
     defaultEnabled: true,
-    title: "上下文优化",
-    shortDesc: "跑测极简过滤、读文件返差量、实证账本防幻觉",
+    title: "Context Optimizer",
+    shortDesc: "Slim test logs, diff-only reads, evidence ledger",
     intro:
-      "聚焦削减输入 Token 与防压缩幻觉：跑测全绿压成 3 行、报错仅留堆栈与日志指针；同文件重读返差量、搜索语义提纯防落盘；实证账本钉死未核实边界，进度钩子瘦身去重。",
+      "Cuts input tokens and prevents compaction hallucinations: condenses passing test runs to 3 lines, keeps only stack traces + log pointers on failure, returns diffs on file re-reads, and enforces an evidence ledger.",
     imageAssetId: "context-benchmark",
-    imageAlt: "上下文优化实测收益：132 轮真实长会话净砍约 226KB（88K–90K tokens），排除系统底噪后净省 26%–27%",
-    imageCaption: "实测回放（132 轮真实开发长窗）：净省约 226KB（88K–90K tokens），动态上下文降 26%–27%，点击可放大",
+    imageAlt: "Context Optimizer benchmark: saved ~226KB (88K–90K tokens) over 132 real turns (26%–27% net reduction)",
+    imageCaption: "Benchmark (132 real dev turns): saved ~226KB (88K–90K tokens), -26%–27% dynamic context (click to zoom)",
     runtimeMode: "outputSlim",
   }),
   Object.freeze({
     key: "sessionHandoff",
     tier: "recommended",
     defaultEnabled: true,
-    title: "跨窗接力",
-    shortDesc: "发言带会话 ID 自动拉清洗摘要，换窗不断记忆",
+    title: "Session Handoff",
+    shortDesc: "Auto-pull clean summary via session ID across windows",
     intro:
-      "启用后提供 boost_read_session 工具与本地识别钩子：新对话提到历史会话 ID 自动拉取保活锚点与去噪摘要，换新窗秒接盘不卡顿、防幻觉。",
+      "Provides the boost_read_session tool and local hook: mentioning a prior session ID in a new chat automatically pulls a clean, denoised summary and anchors so you can switch windows seamlessly.",
     imageAssetId: "handoff-benchmark",
-    imageAlt: "跨窗接力三方实测对比：单次接力额度省 81.1%（5.3 倍）、上下文轻 5.5 倍、耗时减半且 12 天全史覆盖 ~90%",
-    imageCaption: "实测对比（56.4MB / 391 轮主会话）：耗时减半、接力额度省 81.1%（5.3×）、上下文轻 5.5×，点击可放大",
+    imageAlt: "Session Handoff benchmark: 81.1% less quota (5.3x), 5.5x lighter context, 2x faster with ~90% history coverage",
+    imageCaption: "Benchmark (56.4MB / 391-turn session): 2x faster, 81.1% quota saved (5.3x), 5.5x lighter context (click to zoom)",
     runtimeMode: "sessionHandoff",
   }),
   Object.freeze({
     key: "ttftBoost",
     tier: "recommended",
     defaultEnabled: true,
-    title: "首字优化",
-    shortDesc: "图视音轻量化，粘贴附件自动无感压缩减卡顿",
+    title: "TTFT Optimizer",
+    shortDesc: "Auto-compress pasted images/media to reduce TTFT",
     intro:
-      "启用后对图/视频/音频自动轻量化：不仅工具读本地媒体自动压小，直接粘贴或拖入输入框的图片、录屏与音频也在发送前零注入自动同格式压缩，大幅削减重传耗时与首字卡顿。",
+      "Automatically downsizes images, video, and audio—including pasted/dropped screenshots and recordings before upload—dramatically reducing upload latency and TTFT.",
     imageAssetId: "ttft-benchmark",
-    imageAlt: "首字优化实测对比：4 张 2560×1600 截图带图 3 轮平均 TTFT 从 9.76s 降至 5.65s（-42.1%）",
-    imageCaption: "实测对比（同模型 4 张 2560×1600 截图）：带图平均首字 9.76s → 5.65s（-42.1%），点击可放大",
+    imageAlt: "TTFT Optimizer benchmark: avg TTFT with 4× 2560×1600 screenshots dropped from 9.76s to 5.65s (-42.1%)",
+    imageCaption: "Benchmark (4× 2560×1600 screenshots): avg TTFT 9.76s → 5.65s (-42.1%, click to zoom)",
   }),
   Object.freeze({
     key: "batchOps",
     tier: "recommended",
     defaultEnabled: true,
-    title: "打包合并做",
-    shortDesc: "批量搜代码、看大纲、改文件并顺手跑测",
+    title: "Batch Execution",
+    shortDesc: "Batch searches, outlines, edits, and inline checks",
     intro:
-      "启用后为 AI 提供批量搜索、文件结构大纲定位、多文件原子编辑与并发检查工具。一次调用查多处代码、改多个文件并顺手校验，少起 shell 少走轮次。",
+      "Gives the AI batch search, file outline lookup, multi-file atomic edits, and parallel check tools to inspect, edit, and verify in fewer turns.",
   }),
   Object.freeze({
     key: "nativeFastIo",
     tier: "recommended",
     defaultEnabled: true,
-    title: "原生少回合",
-    shortDesc: "先定位再精读、子代理自动降档，少走回合",
+    title: "Fewer Turns",
+    shortDesc: "Locate before reading, auto-downgrade subagent models",
     intro:
-      "零 MCP、零 Hook 纯规则提速：引导 AI 大文件先定位行号再精读、广域调研子代理显式降档 flash、合并邻近修改并直给结论，减少卡顿与上下文膨胀。",
+      "Zero-MCP, zero-hook rule optimization: locates line ranges before reading large files, routes broad research subagents to flash, and batches nearby edits.",
   }),
   Object.freeze({
     key: "codeDiscipline",
     tier: "recommended",
     defaultEnabled: true,
-    title: "工程纪律",
-    shortDesc: "先读后改、连错熔断防盲改、标出改后未测",
+    title: "Code Discipline",
+    shortDesc: "Read before edit, error circuit-breaker, untested badge",
     intro:
-      "规则与本地轻钩子联动（零外依、全防封）：强制先读后改、实证跑测；同命令连错 ≥2 次自动熔断提醒查根因，并在「掌握」页标出改后未测。",
+      "Combines rules with lightweight local hooks: enforces read-before-edit, trips a circuit breaker after ≥2 consecutive identical test/build failures, and flags untested edits in Mastery.",
     runtimeMode: "codeDiscipline",
   }),
   // ── 按需开启（默认关闭 · 按实际作用降序）──
@@ -86,60 +86,60 @@ export const BOOST_ITEMS = Object.freeze([
     key: "dangerGuard",
     tier: "optional",
     defaultEnabled: false,
-    title: "防误删护栏",
-    shortDesc: "拦截高危删库强推与提交前密钥误推",
+    title: "Danger Guard",
+    shortDesc: "Block destructive commands & pre-commit secret leaks",
     intro:
-      "纯本地 PreToolUse 钩子，零 Token 消耗：拦截删库强推与外传凭证，并在 git commit/push 前扫描明文密钥弹窗确认（不拦读 .env）。",
+      "Pure local PreToolUse hook (zero token cost): blocks destructive deletes/force-pushes and scans for plaintext secrets before git commit/push.",
     runtimeMode: "dangerGuard",
   }),
   Object.freeze({
     key: "auditSaver",
     tier: "optional",
     defaultEnabled: false,
-    title: "防审省额度",
-    shortDesc: "顺应白名单减少误审，监测隐性消耗",
+    title: "Review-Safe Quota Saver",
+    shortDesc: "Align with allowlist to cut review overhead",
     intro:
-      "启用后引导 AI 顺应官方白名单：常规读文件直走原生工具、少拼复杂管道命令、避开高敏规则误报，并监测后台三级外审消耗与 429 限流。",
+      "Guides the AI to stay on allowlisted native tools, avoid noisy shell pipelines, and monitor background 3-tier safety review overhead and 429 throttles.",
     hasLiveAudit: true,
   }),
   Object.freeze({
     key: "quotaAutoResume",
     tier: "optional",
     defaultEnabled: false,
-    title: "额度重置续跑",
-    shortDesc: "撞墙暂停后等额度恢复自动唤醒续跑",
+    title: "Quota Auto-Resume",
+    shortDesc: "Auto-resume paused sessions when quota resets",
     intro:
-      "单账号跑长任务撞 5h/周额度上限暂停后，静默盯着重置倒计时；窗口一恢复且确认有余量，自动唤醒原会话继续干活。仅读本地状态与官方配额，零切号零封号风险。",
+      "Watches the 5h/weekly quota reset timer when a long task pauses on quota exhaustion, and automatically wakes the session once quota recovers. Zero account switching or ban risk.",
     runtimeMode: "quotaResume",
   }),
   Object.freeze({
     key: "sandboxMemory",
     tier: "optional",
     defaultEnabled: false,
-    title: "沙盒防撞墙",
-    shortDesc: "记住沙盒与低权限报错命令，防重复撞墙",
+    title: "Sandbox Memory",
+    shortDesc: "Remember sandbox/permission errors to avoid retries",
     intro:
-      "纯本地官方钩子（零侵入、全防封可用）：自动捕获 Windows 0xC0000142、adb/Qt 与 EPERM 沙盒报错命令并记忆，后续直接提醒改用中等权限工具或提权，告别反复撞墙。",
+      "Pure local hook: remembers commands that failed with 0xC0000142 or EPERM sandbox errors and reminds the AI to use safer alternatives instead of retrying.",
     runtimeMode: "sandboxMemory",
   }),
   Object.freeze({
     key: "nestedRules",
     tier: "optional",
     defaultEnabled: false,
-    title: "子目录规则",
-    shortDesc: "读写子目录时按需加载对应 AGENTS.md",
+    title: "Nested Rules",
+    shortDesc: "Load subdirectory AGENTS.md on demand",
     intro:
-      "纯本地官方钩子（零侵入、全防封可用）：专治 Monorepo 多模块项目，读写深层目录时自动按需注入工作区根以下 AGENTS.md/GEMINI.md，每会话仅注入一次，绝不重复载根目录。",
+      "Pure local hook for monorepos: injects subdirectory AGENTS.md/GEMINI.md on demand once per session when reading/writing nested paths.",
     runtimeMode: "nestedRules",
   }),
   Object.freeze({
     key: "shellSnapshot",
     tier: "optional",
     defaultEnabled: false,
-    title: "命令快照回滚",
-    shortDesc: "改写命令前留快照，掌握页可对比撤回",
+    title: "Shell Snapshots",
+    shortDesc: "Snapshot files before shell edits for easy rollback",
     intro:
-      "纯本地官方钩子（全防封零侵入）：在 Git 仓库运行改写类命令前自动无感留底（不污染 stash 列表），补齐原生撤回盲区；「掌握」页对应命令旁可直接对比或一键安全撤回。",
+      "Pure local hook: silently snapshots tracked files before mutating shell commands in Git repos (without polluting stash), enabling 1-click diff & rollback in Mastery.",
     runtimeMode: "shellSnapshot",
   }),
   Object.freeze({
@@ -147,10 +147,10 @@ export const BOOST_ITEMS = Object.freeze([
     tier: "optional",
     defaultEnabled: false,
     requiresHostInject: true,
-    title: "对话快捷交互",
-    shortDesc: "公式洁净复制、一键继续与双击 Esc 停止",
+    title: "Quick Chat Actions",
+    shortDesc: "Clean formula copy, one-click continue, double-Esc stop",
     intro:
-      "宿主 DOM 交互增强（中危注入，需防封调至「仅禁高危」或关闭）：复制 KaTeX 公式自动还原干净 $/$$ 源码；底部栏空闲提供「继续 ▶」一键续跑；500ms 内双击 Esc 停止生成。",
+      "Host DOM enhancement (medium-risk injection): copies clean $/$$ source from KaTeX formulas, adds a one-click Continue button, and stops generation on double-Esc.",
   }),
 ]);
 
@@ -350,36 +350,36 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
 
     if (state.pendingConfirm) {
       const ctxK = Math.round((Number(state.pendingConfirm.session?.contextTokens) || 0) / 1000);
-      msgSpan.textContent = `🛡 活跃长会话（约 ${ctxK}K tokens）：立即改规则/MCP 会击穿前缀缓存。`;
+      msgSpan.textContent = `🛡 Active long session (~${ctxK}K tokens): applying rules/MCP now will bust the prefix cache.`;
       const pending = state.pendingConfirm;
       btnWrap.appendChild(
-        mkBtn("暂存，空闲生效", true, () => {
+        mkBtn("Stage for Idle", true, () => {
           state.pendingConfirm = null;
-          void commitBoostPatch({ ...pending.payload, defer: true }, "已暂存增强变更，待长会话空闲后自动生效");
+          void commitBoostPatch({ ...pending.payload, defer: true }, "Staged boost changes; will apply when session is idle");
         })
       );
       btnWrap.appendChild(
-        mkBtn("立即应用", false, () => {
+        mkBtn("Apply Now", false, () => {
           state.pendingConfirm = null;
           void commitBoostPatch(pending.payload, pending.toastMessage);
         })
       );
       btnWrap.appendChild(
-        mkBtn("取消", false, () => {
+        mkBtn("Cancel", false, () => {
           state.pendingConfirm = null;
           render();
         })
       );
     } else if (state.pendingBoost) {
-      msgSpan.textContent = "⏳ 增强变更已暂存，当前长会话空闲（>3m）或换窗后自动生效。";
+      msgSpan.textContent = "⏳ Boost changes staged; will apply once session is idle (>3m) or switched.";
       btnWrap.appendChild(
-        mkBtn("立即应用", true, () => {
-          void commitBoostPatch({ flushDeferred: true }, "已立即应用暂存的增强变更");
+        mkBtn("Apply Now", true, () => {
+          void commitBoostPatch({ flushDeferred: true }, "Applied staged boost changes");
         })
       );
       btnWrap.appendChild(
-        mkBtn("取消暂存", false, () => {
-          void commitBoostPatch({ cancelDeferred: true }, "已取消暂存的增强变更");
+        mkBtn("Discard Staged", false, () => {
+          void commitBoostPatch({ cancelDeferred: true }, "Discarded staged boost changes");
         })
       );
     }
@@ -436,7 +436,7 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
           if (locked) {
             row.setAttribute(
               "data-antiban-lock-tip",
-              "当前防封等级已禁用宿主 DOM 注入，请前往「其他」页调低防封模式至「仅禁高危」或关闭后才可启用「对话快捷交互」。"
+              "Host DOM injection is blocked by current anti-ban tier. Lower anti-ban level in the Other tab to enable Quick Chat Actions."
             );
           } else {
             row.removeAttribute("data-antiban-lock-tip");
@@ -453,39 +453,39 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
 
   function formatAuditChars(chars) {
     const n = Number(chars) || 0;
-    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M 字符`;
-    if (n >= 1000) return `${Math.round(n / 1000)}K 字符`;
-    return `${n} 字符`;
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M chars`;
+    if (n >= 1000) return `${Math.round(n / 1000)}K chars`;
+    return `${n} chars`;
   }
 
   function renderAuditData(data) {
     if (!auditPanelEl || !data || typeof data !== "object") return;
     const lvl = data.level === "danger" ? "danger" : data.level === "warn" ? "warn" : "ok";
     if (auditBadgeEl) {
-      auditBadgeEl.textContent = lvl === "danger" ? "高风险" : lvl === "warn" ? "有隐性消耗" : "状态良好";
+      auditBadgeEl.textContent = lvl === "danger" ? "High Risk" : lvl === "warn" ? "Hidden Overhead" : "Healthy";
       auditBadgeEl.className = `other-status-pill ${lvl === "danger" ? "is-off" : lvl === "warn" ? "is-warn" : "is-on"}`;
     }
     if (auditS1ValEl) {
       const s1 = data.stage1 || {};
-      auditS1ValEl.textContent = s1.total > 0 ? `${s1.allowed}/${s1.total} (${s1.allowPct}%)` : "暂无记录";
+      auditS1ValEl.textContent = s1.total > 0 ? `${s1.allowed}/${s1.total} (${s1.allowPct}%)` : "No records";
     }
     if (auditS2ValEl) {
       const s2 = data.stage2 || {};
-      auditS2ValEl.textContent = `${s2.calls || 0} 次 · ${s2.triggered || 0} 次报风险`;
+      auditS2ValEl.textContent = `${s2.calls || 0} calls · ${s2.triggered || 0} flagged`;
     }
     if (auditS3ValEl) {
       const s3 = data.stage3 || {};
       auditS3ValEl.textContent =
         (s3.calls || 0) > 0
-          ? `${s3.calls} 次 (${formatAuditChars(s3.totalChars)})`
-          : "0 次 (0 消耗)";
+          ? `${s3.calls} calls (${formatAuditChars(s3.totalChars)})`
+          : "0 calls (0 cost)";
     }
     if (audit429ValEl) {
       const rl = Number(data.stage2?.rateLimited429 || 0);
-      audit429ValEl.textContent = rl > 0 ? `${rl} 次限流` : "0 次 (正常)";
+      audit429ValEl.textContent = rl > 0 ? `${rl} throttled` : "0 (OK)";
     }
     if (auditSummaryEl) {
-      auditSummaryEl.textContent = data.summary || "只读监测完成";
+      auditSummaryEl.textContent = data.summary || "Read-only audit complete";
     }
   }
 
@@ -494,7 +494,7 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
     const seq = ++auditReqSeq;
     if (auditRefreshBtn) auditRefreshBtn.disabled = true;
     if (auditBadgeEl) {
-      auditBadgeEl.textContent = "检测中";
+      auditBadgeEl.textContent = "Checking";
       auditBadgeEl.className = "other-status-pill is-muted";
     }
     try {
@@ -504,11 +504,11 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
       if (res?.ok && data?.ok) {
         renderAuditData(data);
       } else if (auditSummaryEl) {
-        auditSummaryEl.textContent = data?.error || "暂无法读取本机审查日志";
+        auditSummaryEl.textContent = data?.error || "Unable to read local audit logs";
       }
     } catch {
       if (destroyed || seq !== auditReqSeq || state.modalKey !== "auditSaver") return;
-      if (auditSummaryEl) auditSummaryEl.textContent = "暂无法读取本机审查日志";
+      if (auditSummaryEl) auditSummaryEl.textContent = "Unable to read local audit logs";
     } finally {
       if (auditRefreshBtn && seq === auditReqSeq) auditRefreshBtn.disabled = false;
     }
@@ -516,247 +516,247 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
 
   function formatCountdownMs(ms) {
     const totalSec = Math.max(0, Math.ceil((Number(ms) || 0) / 1000));
-    if (totalSec <= 0) return "即将检测";
+    if (totalSec <= 0) return "Checking soon";
     const h = Math.floor(totalSec / 3600);
     const m = Math.floor((totalSec % 3600) / 60);
     const s = totalSec % 60;
-    if (h > 0) return `${h}h ${m}m 后`;
-    if (m > 0) return `${m}m ${s}s 后`;
-    return `${s}s 后`;
+    if (h > 0) return `in ${h}h ${m}m`;
+    if (m > 0) return `in ${m}m ${s}s`;
+    return `in ${s}s`;
   }
 
   function renderRuntimeData(mode, data) {
     if (!runtimePanelEl || !data || typeof data !== "object") return;
     if (mode === "quotaResume") {
-      if (runtimeTitleEl) runtimeTitleEl.textContent = "自动续跑队列状态";
+      if (runtimeTitleEl) runtimeTitleEl.textContent = "Auto-Resume Queue Status";
       const pendingCount = Number(data.pendingCount || 0);
       const resumedTotal = Number(data.resumedTotal || 0);
       const supersededTotal = Number(data.supersededTotal || 0);
       const on = Boolean(data.enabled);
       if (runtimeBadgeEl) {
-        runtimeBadgeEl.textContent = !on ? "已关闭" : pendingCount > 0 ? "等待重置" : "值守中";
+        runtimeBadgeEl.textContent = !on ? "Off" : pendingCount > 0 ? "Waiting Reset" : "Watching";
         runtimeBadgeEl.className = `other-status-pill ${!on ? "is-muted" : pendingCount > 0 ? "is-warn" : "is-on"}`;
       }
-      if (runtimeLabel1El) runtimeLabel1El.textContent = "待唤醒会话";
+      if (runtimeLabel1El) runtimeLabel1El.textContent = "Queued Sessions";
       if (runtimeVal1El) {
         runtimeVal1El.textContent =
           pendingCount > 0
-            ? `${pendingCount} 个 · ${formatCountdownMs(data.nextWakeInMs)}`
-            : "0 个";
+            ? `${pendingCount} · ${formatCountdownMs(data.nextWakeInMs)}`
+            : "0";
       }
-      if (runtimeLabel2El) runtimeLabel2El.textContent = "累计自动续跑";
+      if (runtimeLabel2El) runtimeLabel2El.textContent = "Total Resumed";
       if (runtimeVal2El) {
         runtimeVal2El.textContent =
           supersededTotal > 0
-            ? `${resumedTotal} 次 (人工接管 ${supersededTotal})`
-            : `${resumedTotal} 次`;
+            ? `${resumedTotal}x (manual ${supersededTotal})`
+            : `${resumedTotal}x`;
       }
       if (runtimeSummaryEl) {
         if (pendingCount > 0 && Array.isArray(data.pending) && data.pending[0]) {
           const top = data.pending[0];
           const label = top.title || top.convId.slice(0, 8);
-          runtimeSummaryEl.textContent = `已锁定「${label}」，将在额度重置后自动唤醒继续执行。`;
+          runtimeSummaryEl.textContent = `Locked "${label}"; will auto-resume after quota resets.`;
         } else if (data.lastResumed) {
           const label = data.lastResumed.title || String(data.lastResumed.convId || "").slice(0, 8);
           runtimeSummaryEl.textContent = data.lastResumed.ok
-            ? `最近已自动唤醒「${label}」继续干活。`
-            : `最近尝试唤醒「${label}」失败：${data.lastResumed.error || "未知原因"}`;
+            ? `Recently auto-resumed "${label}".`
+            : `Failed to resume "${label}": ${data.lastResumed.error || "Unknown error"}`;
         } else {
           runtimeSummaryEl.textContent = on
-            ? "当前无撞墙暂停会话；遇到 5h/周额度耗尽报错后会自动登记值守。"
-            : "尚未启用；开启后将在后台静默监听额度耗尽并在重置时自动续跑。";
+            ? "No paused sessions; will auto-queue when 5h/weekly quota is exhausted."
+            : "Disabled; enable to watch for quota exhaustion and auto-resume on reset.";
         }
       }
       return;
     }
 
     if (mode === "dangerGuard") {
-      if (runtimeTitleEl) runtimeTitleEl.textContent = "本地防误删护栏状态";
+      if (runtimeTitleEl) runtimeTitleEl.textContent = "Local Danger Guard Status";
       const on = Boolean(data.enabled);
       const hookReady = Boolean(data.hookEnabledInFile);
       const blockedCount = Number(data.blockedCount || 0);
       const askedCount = Number(data.askedCount || 0);
       if (runtimeBadgeEl) {
-        runtimeBadgeEl.textContent = !on ? "已关闭" : hookReady ? "护栏生效中" : "已开启";
+        runtimeBadgeEl.textContent = !on ? "Off" : hookReady ? "Active" : "Enabled";
         runtimeBadgeEl.className = `other-status-pill ${on ? "is-on" : "is-muted"}`;
       }
-      if (runtimeLabel1El) runtimeLabel1El.textContent = "硬拦截 (deny)";
-      if (runtimeVal1El) runtimeVal1El.textContent = `${blockedCount} 次`;
-      if (runtimeLabel2El) runtimeLabel2El.textContent = "强确认 (force_ask)";
-      if (runtimeVal2El) runtimeVal2El.textContent = `${askedCount} 次`;
+      if (runtimeLabel1El) runtimeLabel1El.textContent = "Blocked (deny)";
+      if (runtimeVal1El) runtimeVal1El.textContent = `${blockedCount}x`;
+      if (runtimeLabel2El) runtimeLabel2El.textContent = "Prompted (force_ask)";
+      if (runtimeVal2El) runtimeVal2El.textContent = `${askedCount}x`;
       if (runtimeSummaryEl) {
         const latest = Array.isArray(data.recent) && data.recent[0] ? data.recent[0] : null;
         if (latest) {
-          runtimeSummaryEl.textContent = `最近命中：${latest.summary || latest.ruleId}（${latest.commandPreview || ""}）`;
+          runtimeSummaryEl.textContent = `Latest hit: ${latest.summary || latest.ruleId} (${latest.commandPreview || ""})`;
         } else {
           runtimeSummaryEl.textContent = on
-            ? "护栏待命中；普通命令直接放行，高危删改强制确认，毁灭性命令直接拦截。"
-            : "尚未启用；开启后在每次 run_command 前毫秒级本机校验，零 Token 消耗。";
+            ? "Guard ready; safe commands pass, risky ones prompt, destructive ones are blocked."
+            : "Disabled; enable for local pre-command safety checks with zero token cost.";
         }
       }
       return;
     }
 
     if (mode === "sessionHandoff") {
-      if (runtimeTitleEl) runtimeTitleEl.textContent = "跨窗接力识别状态";
+      if (runtimeTitleEl) runtimeTitleEl.textContent = "Session Handoff Hook Status";
       const on = Boolean(data.enabled);
       const hookReady = Boolean(data.hookEnabledInFile);
       const hintCount = Number(data.hintCount || 0);
       const latest = Array.isArray(data.recent) && data.recent[0] ? data.recent[0] : null;
       if (runtimeBadgeEl) {
-        runtimeBadgeEl.textContent = !on ? "已关闭" : hookReady ? "识别生效中" : "已开启";
+        runtimeBadgeEl.textContent = !on ? "Off" : hookReady ? "Active" : "Enabled";
         runtimeBadgeEl.className = `other-status-pill ${on ? "is-on" : "is-muted"}`;
       }
-      if (runtimeLabel1El) runtimeLabel1El.textContent = "自动提醒拉取";
-      if (runtimeVal1El) runtimeVal1El.textContent = `${hintCount} 次`;
-      if (runtimeLabel2El) runtimeLabel2El.textContent = "最近接力会话";
+      if (runtimeLabel1El) runtimeLabel1El.textContent = "Auto Hints";
+      if (runtimeVal1El) runtimeVal1El.textContent = `${hintCount}x`;
+      if (runtimeLabel2El) runtimeLabel2El.textContent = "Latest Handoff";
       if (runtimeVal2El) {
         const lastId = latest?.mentionedIds?.[0] ? String(latest.mentionedIds[0]).slice(0, 8) : "--";
         runtimeVal2El.textContent = lastId;
       }
       if (runtimeSummaryEl) {
         if (latest?.mentionedIds?.length) {
-          runtimeSummaryEl.textContent = `最近识别到历史会话 ${latest.mentionedIds.map((x) => String(x).slice(0, 8)).join("、")}，已提示 AI 优先拉取清洗摘要。`;
+          runtimeSummaryEl.textContent = `Detected prior session(s) ${latest.mentionedIds.map((x) => String(x).slice(0, 8)).join(", ")}; prompted AI to pull clean summary.`;
         } else {
           runtimeSummaryEl.textContent = on
-            ? "待命中；在任意新对话中贴入本机历史会话 ID（可在通用页一键复制），即自动引导 AI 拉取精华摘要。"
-            : "尚未启用；开启后暴露 boost_read_session 工具并在发言含本机会话 ID 时自动提醒调用。";
+            ? "Ready; paste any local session ID in a new chat to auto-pull its clean summary."
+            : "Disabled; enable to expose boost_read_session and detect session IDs in prompts.";
         }
       }
       return;
     }
 
     if (mode === "sandboxMemory") {
-      if (runtimeTitleEl) runtimeTitleEl.textContent = "沙盒防撞墙记忆状态";
+      if (runtimeTitleEl) runtimeTitleEl.textContent = "Sandbox Memory Status";
       const on = Boolean(data.enabled);
       const hookReady = Boolean(data.hookEnabledInFile);
       const entryCount = Number(data.entryCount || 0);
       const captureCount = Number(data.captureCount || 0);
       const hintCount = Number(data.hintCount || 0);
       if (runtimeBadgeEl) {
-        runtimeBadgeEl.textContent = !on ? "已关闭" : hookReady ? "记忆生效中" : "已开启";
+        runtimeBadgeEl.textContent = !on ? "Off" : hookReady ? "Active" : "Enabled";
         runtimeBadgeEl.className = `other-status-pill ${on ? "is-on" : "is-muted"}`;
       }
-      if (runtimeLabel1El) runtimeLabel1El.textContent = "已记受限命令";
-      if (runtimeVal1El) runtimeVal1El.textContent = `${entryCount} 条 (捕获 ${captureCount} 次)`;
-      if (runtimeLabel2El) runtimeLabel2El.textContent = "防撞提醒次数";
-      if (runtimeVal2El) runtimeVal2El.textContent = `${hintCount} 次`;
+      if (runtimeLabel1El) runtimeLabel1El.textContent = "Recorded Failures";
+      if (runtimeVal1El) runtimeVal1El.textContent = `${entryCount} (${captureCount} captured)`;
+      if (runtimeLabel2El) runtimeLabel2El.textContent = "Hints Shown";
+      if (runtimeVal2El) runtimeVal2El.textContent = `${hintCount}x`;
       if (runtimeSummaryEl) {
         const top = Array.isArray(data.entries) && data.entries[0] ? data.entries[0] : null;
         if (top && top.signature) {
           const others = data.entries.slice(1, 3).map((e) => e.signature).filter(Boolean);
           const listStr = [top.signature, ...others].join("、");
-          runtimeSummaryEl.textContent = `已记忆：${listStr}（最近原因：${top.reasonLabel || top.reasonCode}），后续对话将自动提醒避免重复撞墙。`;
+          runtimeSummaryEl.textContent = `Remembered: ${listStr} (latest: ${top.reasonLabel || top.reasonCode}); future turns will avoid retrying.`;
         } else {
           runtimeSummaryEl.textContent = on
-            ? "待命中；当 run_command 触发 0xC0000142 或沙盒权限报错时自动记录，零侵入全防封可用。"
-            : "尚未启用；开启后自动记住沙盒受限命令并提醒 AI 改用中等权限工具或请求提权。";
+            ? "Ready; records 0xC0000142 and EPERM sandbox errors automatically."
+            : "Disabled; enable to remember sandbox-blocked commands and suggest safer alternatives.";
         }
       }
       return;
     }
 
     if (mode === "nestedRules") {
-      if (runtimeTitleEl) runtimeTitleEl.textContent = "子目录规则按需加载状态";
+      if (runtimeTitleEl) runtimeTitleEl.textContent = "Nested Rules Loader Status";
       const on = Boolean(data.enabled);
       const hookReady = Boolean(data.hookEnabledInFile);
       const injectCount = Number(data.injectCount || 0);
       const activeConvs = Number(data.activeConversations || 0);
       if (runtimeBadgeEl) {
-        runtimeBadgeEl.textContent = !on ? "已关闭" : hookReady ? "按需生效中" : "已开启";
+        runtimeBadgeEl.textContent = !on ? "Off" : hookReady ? "Active" : "Enabled";
         runtimeBadgeEl.className = `other-status-pill ${on ? "is-on" : "is-muted"}`;
       }
-      if (runtimeLabel1El) runtimeLabel1El.textContent = "累计按需注入";
-      if (runtimeVal1El) runtimeVal1El.textContent = `${injectCount} 次`;
-      if (runtimeLabel2El) runtimeLabel2El.textContent = "已去重会话数";
-      if (runtimeVal2El) runtimeVal2El.textContent = `${activeConvs} 个`;
+      if (runtimeLabel1El) runtimeLabel1El.textContent = "Injected";
+      if (runtimeVal1El) runtimeVal1El.textContent = `${injectCount}x`;
+      if (runtimeLabel2El) runtimeLabel2El.textContent = "Deduplicated Sessions";
+      if (runtimeVal2El) runtimeVal2El.textContent = `${activeConvs}`;
       if (runtimeSummaryEl) {
         const latest = Array.isArray(data.recent) && data.recent[0] ? data.recent[0] : null;
         if (latest && latest.relPath) {
           runtimeSummaryEl.textContent = latest.blocked
-            ? `已拦截疑似提示词越权的子目录规则：${latest.relPath}`
-            : `最近加载：${latest.relPath}（约 ${latest.bytes || 0} 字节），同会话自动去重不击穿缓存。`;
+            ? `Blocked suspicious nested rule file: ${latest.relPath}`
+            : `Latest loaded: ${latest.relPath} (~${latest.bytes || 0} bytes), deduplicated per session.`;
         } else {
           runtimeSummaryEl.textContent = on
-            ? "待命中；读写包含专属 AGENTS.md/GEMINI.md 的子目录时自动按需注入一次（自动排除根目录防重复）。"
-            : "尚未启用；适合 Monorepo 多模块项目，按需加载子目录规范且不拖累普通对话。";
+            ? "Ready; loads nested AGENTS.md/GEMINI.md once per session when touching subdirectories."
+            : "Disabled; ideal for monorepos to load subdirectory rules on demand.";
         }
       }
       return;
     }
 
     if (mode === "shellSnapshot") {
-      if (runtimeTitleEl) runtimeTitleEl.textContent = "命令改文件快照留底状态";
+      if (runtimeTitleEl) runtimeTitleEl.textContent = "Shell Snapshots Status";
       const on = Boolean(data.enabled);
       const hookReady = Boolean(data.hookEnabledInFile);
       const count = Number(data.count || 0);
       if (runtimeBadgeEl) {
-        runtimeBadgeEl.textContent = !on ? "已关闭" : hookReady ? "留底中" : "已开启";
+        runtimeBadgeEl.textContent = !on ? "Off" : hookReady ? "Active" : "Enabled";
         runtimeBadgeEl.className = `other-status-pill ${on ? "is-on" : "is-muted"}`;
       }
-      if (runtimeLabel1El) runtimeLabel1El.textContent = "已存快照数";
-      if (runtimeVal1El) runtimeVal1El.textContent = `${count} / ${data.maxEntries || 60} 条`;
-      if (runtimeLabel2El) runtimeLabel2El.textContent = "自动留存期";
-      if (runtimeVal2El) runtimeVal2El.textContent = `${data.ttlDays || 14} 天`;
+      if (runtimeLabel1El) runtimeLabel1El.textContent = "Snapshots";
+      if (runtimeVal1El) runtimeVal1El.textContent = `${count} / ${data.maxEntries || 60}`;
+      if (runtimeLabel2El) runtimeLabel2El.textContent = "Retention";
+      if (runtimeVal2El) runtimeVal2El.textContent = `${data.ttlDays || 14}d`;
       if (runtimeSummaryEl) {
         const top = Array.isArray(data.recent) && data.recent[0] ? data.recent[0] : null;
         if (top && top.command) {
-          runtimeSummaryEl.textContent = `最近快照 [${top.snapshotSha}]：${top.command}（可在「掌握」页对应命令旁直接对比或撤回）。`;
+          runtimeSummaryEl.textContent = `Latest [${top.snapshotSha}]: ${top.command} (diff or rollback in Mastery).`;
         } else {
           runtimeSummaryEl.textContent = on
-            ? "待命中；当模型在 Git 仓库运行改写类 Shell 命令前自动无感留底，不污染工作区与 stash 列表。"
-            : "尚未启用；开启后在「掌握」页的命令记录旁提供「对比」与「撤回」按钮。";
+            ? "Ready; silently snapshots tracked files before mutating shell commands in Git repos."
+            : "Disabled; enable to add Diff & Rollback buttons next to shell commands in Mastery.";
         }
       }
       return;
     }
 
     if (mode === "outputSlim") {
-      if (runtimeTitleEl) runtimeTitleEl.textContent = "原生命令大日志自动瘦身（已内置）";
+      if (runtimeTitleEl) runtimeTitleEl.textContent = "Large Output Slimmer (Built-in)";
       const on = Boolean(data.enabled);
       const hookReady = Boolean(data.hookEnabledInFile);
       const slimmed = Number(data.totalSlimmed || 0);
       const savedKb = (Number(data.totalSavedBytes || 0) / 1024).toFixed(1);
       const savedTok = Number(data.estSavedTokens || 0).toLocaleString("en-US");
       if (runtimeBadgeEl) {
-        runtimeBadgeEl.textContent = !on ? "已关闭" : hookReady ? "自动护航中" : "已开启";
+        runtimeBadgeEl.textContent = !on ? "Off" : hookReady ? "Active" : "Enabled";
         runtimeBadgeEl.className = `other-status-pill ${on ? "is-on" : "is-muted"}`;
       }
-      if (runtimeLabel1El) runtimeLabel1El.textContent = "累计瘦身次数";
-      if (runtimeVal1El) runtimeVal1El.textContent = `${slimmed} 次（接管 ${Number(data.totalIntercepted || 0)} 次）`;
-      if (runtimeLabel2El) runtimeLabel2El.textContent = "累计削减输出";
+      if (runtimeLabel1El) runtimeLabel1El.textContent = "Slimmed Runs";
+      if (runtimeVal1El) runtimeVal1El.textContent = `${slimmed}x (${Number(data.totalIntercepted || 0)} intercepted)`;
+      if (runtimeLabel2El) runtimeLabel2El.textContent = "Output Saved";
       if (runtimeVal2El) runtimeVal2El.textContent = `${savedKb} KB（≈${savedTok} tok）`;
       if (runtimeSummaryEl) {
         const latest = Array.isArray(data.recent) && data.recent[0] ? data.recent[0] : null;
         runtimeSummaryEl.textContent = latest
-          ? `最近瘦身：${latest.command}（${(latest.origBytes / 1024).toFixed(1)}KB → ${(latest.slimBytes / 1024).toFixed(1)}KB，完整日志已落盘可查）。`
-          : "超过 8.5KB 的测试/构建/日志原生命令输出会自动折叠保留头尾与报错行，防止触发 10KB 溢盘重读。";
+          ? `Latest: ${latest.command} (${(latest.origBytes / 1024).toFixed(1)}KB → ${(latest.slimBytes / 1024).toFixed(1)}KB; full log saved).`
+          : "Outputs >8.5KB are folded to keep head, tail, and error lines, avoiding 10KB spill re-reads.";
       }
       return;
     }
 
     if (mode === "codeDiscipline") {
-      if (runtimeTitleEl) runtimeTitleEl.textContent = "连错熔断与工程纪律状态";
+      if (runtimeTitleEl) runtimeTitleEl.textContent = "Code Discipline & Circuit Breaker";
       const on = Boolean(data.enabled);
       const hookReady = Boolean(data.hookEnabledInFile);
       const breakerCount = Number(data.breakerCount || 0);
       const activeStreaks = Number(data.activeStreaks || 0);
       if (runtimeBadgeEl) {
-        runtimeBadgeEl.textContent = !on ? "已关闭" : hookReady ? "护航中" : "已开启";
+        runtimeBadgeEl.textContent = !on ? "Off" : hookReady ? "Active" : "Enabled";
         runtimeBadgeEl.className = `other-status-pill ${on ? "is-on" : "is-muted"}`;
       }
-      if (runtimeLabel1El) runtimeLabel1El.textContent = "累计连错熔断";
-      if (runtimeVal1El) runtimeVal1El.textContent = `${breakerCount} 次`;
-      if (runtimeLabel2El) runtimeLabel2El.textContent = "当前连错会话";
-      if (runtimeVal2El) runtimeVal2El.textContent = `${activeStreaks} 个`;
+      if (runtimeLabel1El) runtimeLabel1El.textContent = "Breaker Trips";
+      if (runtimeVal1El) runtimeVal1El.textContent = `${breakerCount}x`;
+      if (runtimeLabel2El) runtimeLabel2El.textContent = "Active Streaks";
+      if (runtimeVal2El) runtimeVal2El.textContent = `${activeStreaks}`;
       if (runtimeSummaryEl) {
         const latest = Array.isArray(data.recent) && data.recent[0] ? data.recent[0] : null;
         if (latest && latest.signature) {
-          runtimeSummaryEl.textContent = `最近熔断：「${latest.signature}」连续失败 ${latest.streak || 2} 次，已自动提醒停手定位根因。`;
+          runtimeSummaryEl.textContent = `Latest trip: "${latest.signature}" failed ${latest.streak || 2}x in a row; prompted root-cause check.`;
         } else {
           runtimeSummaryEl.textContent = on
-            ? "待命中；同一测试/构建命令连续失败 ≥2 次时自动提醒停止盲改、先做根因定位；改后未测状态同步在「掌握」页显示。"
-            : "尚未启用；开启后将启用先读后改规则、连错 ≥2 次自动熔断与改后未测联动提示。";
+            ? "Ready; trips after ≥2 consecutive identical failures and tracks untested edits in Mastery."
+            : "Disabled; enable for read-before-edit rules, error circuit breaker, and untested-edit badges.";
         }
       }
     }
@@ -786,7 +786,7 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
     const seq = ++runtimeReqSeq;
     if (runtimeRefreshBtn) runtimeRefreshBtn.disabled = true;
     if (runtimeBadgeEl) {
-      runtimeBadgeEl.textContent = "检测中";
+      runtimeBadgeEl.textContent = "Checking";
       runtimeBadgeEl.className = "other-status-pill is-muted";
     }
     try {
@@ -796,11 +796,11 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
       if (res?.ok && data?.ok) {
         renderRuntimeData(mode, data);
       } else if (runtimeSummaryEl) {
-        runtimeSummaryEl.textContent = data?.error || "暂无法读取本机状态";
+        runtimeSummaryEl.textContent = data?.error || "Unable to read local status";
       }
     } catch {
       if (destroyed || seq !== runtimeReqSeq || state.modalKey !== expectedKey) return;
-      if (runtimeSummaryEl) runtimeSummaryEl.textContent = "暂无法读取本机状态";
+      if (runtimeSummaryEl) runtimeSummaryEl.textContent = "Unable to read local status";
     } finally {
       if (runtimeRefreshBtn && seq === runtimeReqSeq) runtimeRefreshBtn.disabled = false;
     }
@@ -843,16 +843,16 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
     }
     if (modalStatusEl) {
       if (locked) {
-        modalStatusEl.textContent = "防封禁用";
+        modalStatusEl.textContent = "Blocked (Anti-Ban)";
         modalStatusEl.className = "other-status-pill is-off";
       } else {
-        modalStatusEl.textContent = on ? "已启用" : "已关闭";
+        modalStatusEl.textContent = on ? "Enabled" : "Off";
         modalStatusEl.className = `other-status-pill ${on ? "is-on" : "is-muted"}`;
       }
     }
     if (modalToggleBtn) {
       modalToggleBtn.disabled = state.busy || locked;
-      modalToggleBtn.textContent = locked ? "当前防封等级不可用" : on ? "关闭此功能" : "立即启用";
+      modalToggleBtn.textContent = locked ? "Unavailable in Anti-Ban Tier" : on ? "Disable" : "Enable Now";
       modalToggleBtn.classList.toggle("is-primary", !locked && !on);
     }
   }
@@ -976,7 +976,7 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
     } catch (err) {
       if (destroyed) return;
       state.boost = prev;
-      onToast?.(err?.message || "保存增强设置失败", "error");
+      onToast?.(err?.message || "Failed to save boost settings", "error");
     } finally {
       state.busy = false;
       render();
@@ -1008,8 +1008,8 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
       const unlocked = countUnlocked();
       const msg =
         unlocked < BOOST_ITEMS.length
-          ? `已启用全部 ${unlocked} 项零侵入增强（中危 DOM 注入项受当前防封等级锁定）`
-          : `已启用全部 ${BOOST_ITEMS.length} 项增强功能`;
+          ? `Enabled all ${unlocked} non-invasive boosts (DOM injection locked by anti-ban tier)`
+          : `Enabled all ${BOOST_ITEMS.length} boost features`;
       void applyBoostPatch({ all: true }, msg);
     };
     enableAllBtn.addEventListener("click", onEnableAll);
@@ -1017,7 +1017,7 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
   }
 
   if (disableAllBtn) {
-    const onDisableAll = () => void applyBoostPatch({ all: false }, "已关闭全部增强功能");
+    const onDisableAll = () => void applyBoostPatch({ all: false }, "Disabled all boost features");
     disableAllBtn.addEventListener("click", onDisableAll);
     cleanups.push(() => disableAllBtn.removeEventListener("click", onDisableAll));
   }
@@ -1029,13 +1029,13 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
       const onChange = () => {
         if (isItemLocked(item)) {
           input.checked = false;
-          onToast?.("当前防封等级已禁用宿主 DOM 注入，请先在「其他」页调低防封等级", "error");
+          onToast?.("Host DOM injection blocked by current anti-ban tier; lower it in the Other tab", "error");
           return;
         }
         const nextVal = Boolean(input.checked);
         void applyBoostPatch(
           { [key]: nextVal },
-          nextVal ? `已开启「${item?.title || key}」` : `已关闭「${item?.title || key}」`
+          nextVal ? `Enabled "${item?.title || key}"` : `Disabled "${item?.title || key}"`
         );
       };
       input.addEventListener("change", onChange);
@@ -1127,13 +1127,13 @@ export function createBoostHub({ apiFetch, onBoostChange, onToast } = {}) {
       const key = state.modalKey;
       const item = BOOST_ITEM_BY_KEY.get(key);
       if (isItemLocked(item)) {
-        onToast?.("当前防封等级已禁用宿主 DOM 注入，请先在「其他」页调低防封等级", "error");
+        onToast?.("Host DOM injection blocked by current anti-ban tier; lower it in the Other tab", "error");
         return;
       }
       const nextVal = !state.boost[key];
       void applyBoostPatch(
         { [key]: nextVal },
-        nextVal ? `已开启「${item?.title || key}」` : `已关闭「${item?.title || key}」`
+        nextVal ? `Enabled "${item?.title || key}"` : `Disabled "${item?.title || key}"`
       );
     };
     modalToggleBtn.addEventListener("click", onModalToggle);

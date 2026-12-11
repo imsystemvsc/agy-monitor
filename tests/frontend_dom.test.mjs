@@ -734,14 +734,14 @@ test('mountMonitorApp E2E DOM behavior: Follow Latest, force=1, honest no_baseli
   assert.equal(controller.state.followLatest, true);
   assert.equal(controller.state.lockedConvId, '');
 
-  // First snapshot had no_baseline => badge says 未设对照 (NOT misleading 一致)
-  assert.equal(document.getElementById('telemetryUpstreamBadge').textContent, '未设对照');
+  // First snapshot had no_baseline => badge says No Baseline (NOT misleading Match)
+  assert.equal(document.getElementById('telemetryUpstreamBadge').textContent, 'No Baseline');
 
   // Second poll in Follow Latest still requests convId="" (not frozen to 'conv-latest-1')
   await controller.refreshSnapshot({ force: false });
   const snapReqs = requests.filter((r) => r.url.startsWith('/api/snapshot'));
   assert.equal(new URL(`http://local${snapReqs[1].url}`).searchParams.get('convId'), '');
-  assert.equal(document.getElementById('telemetryUpstreamBadge').textContent, '一致');
+  assert.equal(document.getElementById('telemetryUpstreamBadge').textContent, 'Match');
 
   // 2. Manual refresh button triggers force=1 and refreshes models from snapshot
   document.getElementById('manualRefreshBtn').click();
@@ -796,8 +796,8 @@ test('mountMonitorApp E2E DOM behavior: Follow Latest, force=1, honest no_baseli
     assert.equal(img.getAttribute('onerror'), null);
     assert.notEqual(img.getAttribute('src'), 'x');
   }
-  assert.ok(tokenModelsEl.textContent.includes('历史未记录模型'));
-  assert.ok(tokenModelsEl.textContent.includes('未定价参考'));
+  assert.ok(tokenModelsEl.textContent.includes('Unrecorded Model (pre-v2.33)'));
+  assert.ok(tokenModelsEl.textContent.includes('Unpriced'));
 
   // 6b. Interface style lossless toggle (极简新版 minimal <-> 经典旧版 classic) persists via /api/theme/save
   const uiStyleSelector = document.getElementById('uiStyleSelector');
@@ -830,7 +830,7 @@ test('mountMonitorApp E2E DOM behavior: Follow Latest, force=1, honest no_baseli
   assert.ok(quotaStripEl.textContent.includes('92%'));
   assert.ok(quotaStripEl.textContent.includes('61%'));
   assert.ok(quotaStripEl.textContent.includes('27%'));
-  assert.ok(quotaStripEl.textContent.includes('满额可用'));
+  assert.ok(quotaStripEl.textContent.includes('Full'));
   assert.equal(quotaStripEl.querySelectorAll('svg').length, 4);
   quotaStripEl.children[0].click();
   await new Promise((r) => setTimeout(r, 15));
@@ -848,19 +848,19 @@ test('mountMonitorApp E2E DOM behavior: Follow Latest, force=1, honest no_baseli
   const btn120 = changelogModal.querySelector('[data-changelog-action-version="1.2.0"]');
   const btn111 = changelogModal.querySelector('[data-changelog-action-version="1.1.1"]');
   const btn110 = changelogModal.querySelector('[data-changelog-action-version="1.1.0"]');
-  assert.equal(btn120?.textContent, '更新');
-  assert.equal(btn111?.textContent, '当前版本');
+  assert.equal(btn120?.textContent, 'Update');
+  assert.equal(btn111?.textContent, 'Current');
   assert.equal(btn111?.disabled, true);
-  assert.equal(btn110?.textContent, '回退');
+  assert.equal(btn110?.textContent, 'Rollback');
 
-  // Clicking 回退 on v1.1.0 posts targetVersion='1.1.0' and immediately flips v1.1.0 -> 当前版本 & v1.1.1 -> 更新
+  // Clicking Rollback on v1.1.0 posts targetVersion='1.1.0' and immediately flips v1.1.0 -> Current & v1.1.1 -> Update
   btn110.click();
   await new Promise((r) => setTimeout(r, 25));
   const applyReq = requests.find((r) => r.url === '/api/update/apply');
   assert.ok(applyReq);
   assert.equal(JSON.parse(String(applyReq.body)).targetVersion, '1.1.0');
-  assert.equal(changelogModal.querySelector('[data-changelog-action-version="1.1.0"]')?.textContent, '当前版本');
-  assert.equal(changelogModal.querySelector('[data-changelog-action-version="1.1.1"]')?.textContent, '更新');
+  assert.equal(changelogModal.querySelector('[data-changelog-action-version="1.1.0"]')?.textContent, 'Current');
+  assert.equal(changelogModal.querySelector('[data-changelog-action-version="1.1.1"]')?.textContent, 'Update');
 });
 
 test('buildFrontendBundle compiles valid non-module classic script and mounts cleanly', async () => {
@@ -1849,7 +1849,7 @@ test('Accounts Hub weighted quota summary (Ultra 20x=2000%, Ultra 5x=500%, Plus=
   await hub.refresh({ silent: true });
 
   // Total pool capacity = 2000% + 500% + 100% = 2600%
-  assert.equal(document.getElementById('accSummaryHint').textContent, '可用总容量 2600%');
+  assert.equal(document.getElementById('accSummaryHint').textContent, 'Total Capacity 2600%');
   // Gemini 5h = 50*20 + 80*5 + 100*1 = 1000 + 400 + 100 = 1500/2600%
   // Gemini weekly = 100*20 + 60*5 + 100*1 = 2000 + 300 + 100 = 2400/2600%
   const summaryText = document.getElementById('accSummaryGrid').textContent;
@@ -1867,7 +1867,7 @@ test('Accounts Hub weighted quota summary (Ultra 20x=2000%, Ultra 5x=500%, Plus=
 
   assert.equal(tierPosts.length, 1);
   assert.deepEqual(tierPosts[0], { accountId: 'acc-plus', tier: 'ultra_5x' });
-  assert.equal(document.getElementById('accSummaryHint').textContent, '可用总容量 3000%');
+  assert.equal(document.getElementById('accSummaryHint').textContent, 'Total Capacity 3000%');
   assert.ok(document.getElementById('accSummaryGrid').textContent.includes('1900/3000%'));
 });
 
@@ -2000,7 +2000,7 @@ test('frontend DOM: Anti-Ban downgrade ToS confirmation modal, locked hover tool
   const accGoBtn = document.getElementById('accGoToOtherAntiBanBtn');
   accTabBtn.click();
   assert.equal(accBanner.hidden, false);
-  assert.ok(accBanner.textContent.includes('关闭防封模式才可使用'));
+  assert.ok(accBanner.textContent.includes('disable Anti-Ban Mode'));
   accGoBtn.click();
   assert.equal(otherPanel.hidden, false);
 
@@ -2009,10 +2009,10 @@ test('frontend DOM: Anti-Ban downgrade ToS confirmation modal, locked hover tool
   const lockTipText = document.getElementById('antiBanLockTooltipText');
   const proxyCard = document.getElementById('otherProxyCard');
   assert.equal(proxyCard.classList.contains('is-antiban-locked'), true);
-  assert.ok(proxyCard.getAttribute('data-antiban-lock-tip').includes('其他'));
+  assert.ok(proxyCard.getAttribute('data-antiban-lock-tip').includes('Other'));
   document.dispatchEvent({ type: 'mouseover', target: proxyCard, clientX: 80, clientY: 120 });
   assert.equal(lockTip.hidden, false);
-  assert.ok(lockTipText.textContent.includes('其他'));
+  assert.ok(lockTipText.textContent.includes('Other'));
   document.dispatchEvent({ type: 'mousemove', target: document.getElementById('otherAntiBanCard'), clientX: 10, clientY: 10 });
   assert.equal(lockTip.hidden, true);
 
@@ -2020,10 +2020,10 @@ test('frontend DOM: Anti-Ban downgrade ToS confirmation modal, locked hover tool
   const themeModeGroup = document.getElementById('hostThemeModeGroup');
   const themeInjectBtn = document.querySelector('[data-host-mode="inject"]');
   assert.equal(themeInjectBtn.disabled, true);
-  assert.ok(themeInjectBtn.getAttribute('data-antiban-lock-tip').includes('其他'));
+  assert.ok(themeInjectBtn.getAttribute('data-antiban-lock-tip').includes('Other'));
   document.dispatchEvent({ type: 'mousemove', target: themeModeGroup, clientX: 60, clientY: 40 });
   assert.equal(lockTip.hidden, false);
-  assert.ok(lockTipText.textContent.includes('其他'));
+  assert.ok(lockTipText.textContent.includes('Other'));
   document.dispatchEvent({ type: 'mousemove', target: document.getElementById('otherAntiBanCard'), clientX: 10, clientY: 10 });
   assert.equal(lockTip.hidden, true);
 
@@ -2043,8 +2043,8 @@ test('frontend DOM: Anti-Ban downgrade ToS confirmation modal, locked hover tool
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(confirmModal.hidden, false);
   assert.equal(antiBanPosts.length, 1, 'Must NOT call /api/preferences/anti-ban before user confirms');
-  assert.ok(clausesEl.textContent.includes('条款 6(b)'), 'Must list Clause 6(b) for host injection/proxy unlock');
-  assert.ok(confirmModal.textContent.includes('免责声明'));
+  assert.ok(clausesEl.textContent.includes('Clause 6(b)'), 'Must list Clause 6(b) for host injection/proxy unlock');
+  assert.ok(confirmModal.textContent.includes('Disclaimer'));
 
   // Cancelling keeps level at strict with zero extra requests
   confirmCancelBtn.click();
@@ -2059,9 +2059,9 @@ test('frontend DOM: Anti-Ban downgrade ToS confirmation modal, locked hover tool
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(confirmModal.hidden, false);
   assert.equal(abToggle.checked, true, 'Toggle must revert visually until user confirms');
-  assert.ok(clausesEl.textContent.includes('条款 6(a)'));
-  assert.ok(clausesEl.textContent.includes('条款 6(c)'));
-  assert.ok(clausesEl.textContent.includes('条款 6(b)'));
+  assert.ok(clausesEl.textContent.includes('Clause 6(a)'));
+  assert.ok(clausesEl.textContent.includes('Clause 6(c)'));
+  assert.ok(clausesEl.textContent.includes('Clause 6(b)'));
   assert.equal(antiBanPosts.length, 1);
 
   // Confirming proceeds and calls POST /api/preferences/anti-ban with 'off'
@@ -2900,14 +2900,14 @@ test('createTokenUsage renders Option B per-model safety-* rows without pollutin
   assert.equal(auditItems[0].querySelector('.model-item-cost').textContent, '估算');
   const sonarRows = [...auditItems[0].querySelectorAll('.model-detail-row')];
   assert.equal(sonarRows.length, 3);
-  assert.match(sonarRows[0].textContent, /1 次 · 降级 1/);
+  assert.match(sonarRows[0].textContent, /1x · Fallback 1/);
   assert.match(sonarRows[1].textContent, /~60,000/);
   assert.match(sonarRows[2].textContent, /~400/);
 
   assert.equal(auditItems[1].querySelector('.model-item-name').textContent, 'safety-flash-lite');
   const flRows = [...auditItems[1].querySelectorAll('.model-detail-row')];
-  assert.match(flRows[0].textContent, /4 次 · 升级 1/);
-  assert.match(flRows[2].textContent, /异常 1/);
+  assert.match(flRows[0].textContent, /4x · Escalated 1/);
+  assert.match(flRows[2].textContent, /Err 1/);
 });
 
 test('contextPie: header style toggle switches between new ring and classic pie with persistence', async () => {

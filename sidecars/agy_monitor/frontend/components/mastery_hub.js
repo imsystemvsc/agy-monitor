@@ -14,7 +14,7 @@ const COMPOSER_DRAFT_MAX_SESSIONS = 12;
 const PROTOCOL_PRESETS = {
   openai: {
     name: "OpenAI",
-    hint: "兼容 OpenAI / DeepSeek / 中转站 / 本地 Ollama",
+    hint: "Compatible with OpenAI / DeepSeek / Proxies / Local Ollama",
     urlPlaceholder: "https://api.openai.com/v1",
     keyPlaceholder: "sk-...",
     models: [
@@ -28,7 +28,7 @@ const PROTOCOL_PRESETS = {
   },
   anthropic: {
     name: "Anthropic",
-    hint: "兼容 Anthropic Messages / Claude 官方及代理中转",
+    hint: "Compatible with Anthropic Messages / Claude Official & Proxies",
     urlPlaceholder: "https://api.anthropic.com/v1",
     keyPlaceholder: "sk-ant-...",
     models: [
@@ -278,7 +278,7 @@ function createLocalPathChip(label, rawTarget, ctx, { isCode = true, isImage = f
   const txt = document.createElement("span");
   txt.textContent = label || extractFileUriLabel(rawTarget);
   el.appendChild(txt);
-  el.title = ctx?.onOpenPath ? `点击打开目录：${displayPath}` : displayPath;
+  el.title = ctx?.onOpenPath ? `Click to open folder: ${displayPath}` : displayPath;
   if (ctx?.onOpenPath) {
     el.addEventListener("click", (e) => {
       e.preventDefault();
@@ -303,8 +303,8 @@ function createInlineImageChip(label, rawTarget, ctx) {
   txt.textContent = cleanLabel;
   el.appendChild(txt);
   el.title = typeof ctx?.loadLocalImage === "function"
-    ? `${cleanLabel}（点击放大预览）`
-    : (ctx?.onOpenPath ? `点击打开目录：${displayPath}` : displayPath);
+    ? `${cleanLabel} (click to zoom)`
+    : (ctx?.onOpenPath ? `Click to open folder: ${displayPath}` : displayPath);
   if (clickable) {
     el.addEventListener("click", (e) => {
       e.preventDefault();
@@ -342,7 +342,7 @@ function createLocalImagePreview(label, rawTarget, ctx, { removeOnFail = false }
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "mad-md-img-card";
-  btn.title = `${cleanLabel}（点击放大预览）`;
+  btn.title = `${cleanLabel} (click to zoom)`;
 
   const img = document.createElement("img");
   img.className = "mad-md-img-el";
@@ -652,11 +652,11 @@ function parseTableAlignments(line) {
 }
 
 const ALERT_LABEL_MAP = {
-  NOTE: { cls: "is-note", label: "说明" },
-  TIP: { cls: "is-tip", label: "提示" },
-  IMPORTANT: { cls: "is-important", label: "重要" },
-  WARNING: { cls: "is-warning", label: "注意" },
-  CAUTION: { cls: "is-caution", label: "警示" },
+  NOTE: { cls: "is-note", label: "Note" },
+  TIP: { cls: "is-tip", label: "Tip" },
+  IMPORTANT: { cls: "is-important", label: "Important" },
+  WARNING: { cls: "is-warning", label: "Warning" },
+  CAUTION: { cls: "is-caution", label: "Caution" },
 };
 
 function hasNonImageProse(node) {
@@ -979,7 +979,7 @@ function createProgressRing(progress, status, size = 15) {
 
   const wrap = document.createElement("span");
   wrap.className = "mv-f-ring";
-  wrap.title = isActive ? `主 Agent 进度 ${pct}%` : isDone ? "任务结束（已读）100%" : "任务结束未读 100%";
+  wrap.title = isActive ? `Primary Agent progress ${pct}%` : isDone ? "Done (Read) 100%" : "Done (Unread) 100%";
 
   const svg = makeSvgEl("svg", {
     width: size,
@@ -1190,17 +1190,17 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       name: "swarm",
       category: "builtin",
       badge: "Swarm",
-      description: "(Preview & Quota Heavy) 启动多 Agent 协作集群并行处理任务",
+      description: "(Preview & Quota Heavy) Launch multi-agent swarm to collaborate in parallel",
     },
-    { name: "plan", category: "builtin", badge: "官方", description: "先勘查代码与上下文，制定分步实现计划" },
-    { name: "goal", category: "builtin", badge: "官方", description: "围绕单一目标持续深度推进并严格验收" },
-    { name: "boost", category: "builtin", badge: "官方", description: "开启深度思考、多视角审视与严格校验模式" },
-    { name: "grill-me", category: "builtin", badge: "官方", description: "通过交互式追问逐步对齐设计决策" },
-    { name: "teamwork", category: "builtin", badge: "官方", description: "将大型项目拆分为多角色协作团队并行推进" },
-    { name: "compact", category: "builtin", badge: "官方", description: "总结压缩上下文要点，释放窗口空间" },
-    { name: "schedule", category: "builtin", badge: "官方", description: "在当前会话中设置定时或倒计时任务" },
-    { name: "browser", category: "builtin", badge: "官方", description: "委派内置浏览器子 Agent 访问与交互网页" },
-    { name: "learn", category: "builtin", badge: "官方", description: "总结经验教训并沉淀为后续规则偏好" },
+    { name: "plan", category: "builtin", badge: "Built-in", description: "Explore code & context first, then create a step-by-step plan" },
+    { name: "goal", category: "builtin", badge: "Built-in", description: "Pursue a single goal thoroughly until verified" },
+    { name: "boost", category: "builtin", badge: "Built-in", description: "Enable deep thinking, multi-angle review, and strict verification" },
+    { name: "grill-me", category: "builtin", badge: "Built-in", description: "Align on design decisions via interactive interview" },
+    { name: "teamwork", category: "builtin", badge: "Built-in", description: "Split large projects across a collaborative agent team" },
+    { name: "compact", category: "builtin", badge: "Built-in", description: "Summarize and compact context to free window space" },
+    { name: "schedule", category: "builtin", badge: "Built-in", description: "Schedule a timer or recurring task in this session" },
+    { name: "browser", category: "builtin", badge: "Built-in", description: "Delegate web browsing/interaction to browser subagent" },
+    { name: "learn", category: "builtin", badge: "Built-in", description: "Capture lessons learned into persistent rules/preferences" },
   ];
   const COMPOSER_ALLOWED_MIMES = new Set([
     "image/png",
@@ -1331,7 +1331,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     madComposerCmdChip.hidden = false;
     madComposerCmdChip.classList.toggle("is-swarm", cmdName === "swarm");
     madComposerCmdChip.textContent = cmdName === "swarm" ? "⚡ /swarm" : `/${known ? known.name : m[1]}`;
-    madComposerCmdChip.title = known?.description || `斜杠命令 /${m[1]}`;
+    madComposerCmdChip.title = known?.description || `Slash command /${m[1]}`;
   };
 
   const updateComposerSendState = () => {
@@ -1363,21 +1363,21 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       const thumbBtn = document.createElement("button");
       thumbBtn.type = "button";
       thumbBtn.className = "mad-attach-thumb-btn";
-      thumbBtn.title = `点击大图预览：${att.name}`;
+      thumbBtn.title = `Click to preview: ${att.name}`;
       const img = document.createElement("img");
       img.className = "mad-attach-thumb";
       img.src = getAttachmentDataUrl(att);
-      img.alt = att.name || "附件图片";
+      img.alt = att.name || "Attached image";
       thumbBtn.appendChild(img);
       thumbBtn.addEventListener("click", () => {
-        openWebviewLightbox({ url: getAttachmentDataUrl(att), label: att.name || `图片 ${idx + 1}` });
+        openWebviewLightbox({ url: getAttachmentDataUrl(att), label: att.name || `Image ${idx + 1}` });
       });
 
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
       removeBtn.className = "mad-attach-remove";
-      removeBtn.setAttribute("aria-label", `移除图片 ${att.name || idx + 1}`);
-      removeBtn.title = "移除图片";
+      removeBtn.setAttribute("aria-label", `Remove image ${att.name || idx + 1}`);
+      removeBtn.title = "Remove image";
       removeBtn.textContent = "×";
       removeBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -1443,7 +1443,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       const badgeMod =
         cmd.name === "swarm" ? " is-swarm" : cmd.category === "skill" ? " is-skill" : "";
       badge.className = `mad-slash-badge${badgeMod}`;
-      badge.textContent = cmd.badge || (cmd.category === "skill" ? "技能" : "官方");
+      badge.textContent = cmd.badge || (cmd.category === "skill" ? "Skill" : "Built-in");
 
       const name = document.createElement("span");
       name.className = "mad-slash-name";
@@ -1525,22 +1525,22 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
 
     const remaining = COMPOSER_MAX_IMAGES - composerAttachments.length;
     if (remaining <= 0) {
-      onToast?.(`单次最多附加 ${COMPOSER_MAX_IMAGES} 张图片`, "error");
+      onToast?.(`Up to ${COMPOSER_MAX_IMAGES} images per message`, "error");
       return;
     }
     const accepted = files.slice(0, remaining);
     if (files.length > remaining) {
-      onToast?.(`单次最多附加 ${COMPOSER_MAX_IMAGES} 张图片，已截取前 ${remaining} 张`, "info");
+      onToast?.(`Up to ${COMPOSER_MAX_IMAGES} images; kept first ${remaining}`, "info");
     }
 
     accepted.forEach((file, idx) => {
       const mime = resolveComposerImageMime(file);
       if (!mime) {
-        onToast?.("仅支持粘贴或上传 PNG / JPEG / WEBP / GIF 位图图片", "error");
+        onToast?.("Only PNG / JPEG / WEBP / GIF images are supported", "error");
         return;
       }
       if (Number(file.size || 0) > COMPOSER_MAX_IMAGE_BYTES) {
-        onToast?.("单张图片请勿超过 8 MB", "error");
+        onToast?.("Each image must be <= 8 MB", "error");
         return;
       }
       const reader = new FileReader();
@@ -1562,7 +1562,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         renderComposerAttachments();
       };
       reader.onerror = () => {
-        if (!destroyed) onToast?.("读取图片附件失败", "error");
+        if (!destroyed) onToast?.("Failed to read image attachment", "error");
       };
       reader.readAsDataURL(file);
     });
@@ -1643,12 +1643,12 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       const cmdTag = res?.matchedCommand ? `/${res.matchedCommand}` : "";
       onToast?.(
         cmdTag === "/swarm"
-          ? "已向主 Agent 发送 /swarm 协作指令"
+          ? "Sent /swarm command to Primary Agent"
           : cmdTag
-            ? `已向主 Agent 发送 ${cmdTag} 指令`
+            ? `Sent ${cmdTag} command to Primary Agent`
             : payloadImages.length > 0
-              ? `已发送消息与 ${payloadImages.length} 张图片给主 Agent`
-              : "已发送指令给主 Agent",
+              ? `Sent message with ${payloadImages.length} image(s) to Primary Agent`
+              : "Sent message to Primary Agent",
         "success"
       );
 
@@ -1661,7 +1661,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       }, 1200);
     } catch (err) {
       if (destroyed) return;
-      onToast?.(err?.message || "发送消息失败，请稍后重试", "error");
+      onToast?.(err?.message || "Failed to send message; please retry", "error");
     } finally {
       composerSending = false;
       if (!destroyed) {
@@ -1671,7 +1671,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
   };
 
   const GOLDFISH_REVIEW_PROMPT =
-    "请按 fresh-diff-review 技能对当前工作区所有未提交改动（含已暂存与未跟踪代码文件）执行一次零历史「金鱼复审」：派独立只读子代理仅核对 Diff 与关联源码，按逻辑回归、边界竞态、安全密钥、过度设计 4 项硬清单输出带文件行号的问题清单与最小修复建议（先汇报清单，待我确认后再修改）。";
+    "Follow the fresh-diff-review skill to run a zero-history Goldfish review on all uncommitted workspace changes (staged and untracked): dispatch an independent read-only subagent to inspect only the diff and related source, and report issues with file/line numbers and minimal fixes across 4 checks (logic regressions, edge/race conditions, secrets, over-engineering). Report the list first and wait for confirmation before editing.";
   let goldfishSending = false;
 
   const setGoldfishButtonsBusy = (busy) => {
@@ -1685,8 +1685,8 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
   const formatUnverifiedTooltip = (session) => {
     const count = Number(session?.unverifiedFileCount || 0);
     const files = Array.isArray(session?.unverifiedFiles) ? session.unverifiedFiles : [];
-    const listText = files.length > 0 ? `：${files.join("、")}${count > files.length ? " 等" : ""}` : "";
-    return `本轮已改动 ${count || "若干"} 个代码文件${listText}，但最后一次修改后尚未运行测试或校验命令`;
+    const listText = files.length > 0 ? `: ${files.join(", ")}${count > files.length ? " etc." : ""}` : "";
+    return `Modified ${count || "some"} code file(s)${listText} in this turn, but no tests or checks have run since the last edit`;
   };
 
   const triggerGoldfishReview = async (session) => {
@@ -1706,7 +1706,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         }),
       });
       if (destroyed) return;
-      onToast?.("已向主 Agent 派发「金鱼复审」，将启动零历史子代理检查未提交 Diff", "success");
+      onToast?.("Dispatched Goldfish Review to Primary Agent", "success");
       void refreshMastery({ force: true });
       clearTimeout(composerRefreshTimer);
       composerRefreshTimer = setTimeout(() => {
@@ -1716,7 +1716,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       }, 1200);
     } catch (err) {
       if (destroyed) return;
-      onToast?.(err?.message || "派发金鱼复审失败，请确认目标会话处于可接收状态", "error");
+      onToast?.(err?.message || "Failed to dispatch Goldfish Review; ensure session is ready", "error");
     } finally {
       goldfishSending = false;
       if (!destroyed) setGoldfishButtonsBusy(false);
@@ -1728,7 +1728,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     if (!targetId) return;
     const title = String(session?.name || session?.title || targetId.slice(0, 8));
     const workspace =
-      session?.project && session.project !== "全局" ? String(session.project) : "";
+      session?.project && session.project !== "全局" && session.project !== "Global" ? String(session.project) : "";
 
     if (typeof apiFetch === "function") {
       void callJson(apiFetch, "/api/sessions/focus", {
@@ -1750,7 +1750,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     }
 
     onSelectConversation?.({ id: targetId, title, workspace });
-    onToast?.(`已跳转到会话：${title}`, "success");
+    onToast?.(`Jumped to session: ${title}`, "success");
   };
 
   const openLocalPath = async (rawTarget, { mode = "folder" } = {}) => {
@@ -1761,7 +1761,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         body: JSON.stringify({ targetPath: String(rawTarget), mode: mode === "file" ? "file" : "folder" }),
       });
     } catch (err) {
-      onToast?.(err?.message || (mode === "file" ? "无法打开目标文件" : "无法打开目标目录"), "error");
+      onToast?.(err?.message || (mode === "file" ? "Cannot open target file" : "Cannot open target folder"), "error");
     }
   };
 
@@ -1802,25 +1802,25 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     rollbackBusy = true;
     if (shellDiffRollbackBtn) {
       shellDiffRollbackBtn.disabled = true;
-      shellDiffRollbackBtn.textContent = "正在撤回…";
+      shellDiffRollbackBtn.textContent = "Rolling back…";
     }
     try {
       const res = await callJson(apiFetch, "/api/shell-snapshots/rollback", {
         method: "POST",
         body: JSON.stringify({ id: snapshotId }),
       });
-      if (!res?.ok) throw new Error(res?.error || "回滚失败");
-      const backupSuffix = res.safetyBackupSha ? `（已留应急备份 ${res.safetyBackupSha}）` : "";
-      onToast?.(`${res.message || "已安全撤回修改"}${backupSuffix}`, "success");
+      if (!res?.ok) throw new Error(res?.error || "Rollback failed");
+      const backupSuffix = res.safetyBackupSha ? ` (backup ${res.safetyBackupSha})` : "";
+      onToast?.(`${res.message || "Changes safely rolled back"}${backupSuffix}`, "success");
       closeShellDiffModal();
       void pollMastery?.({ force: true });
     } catch (err) {
-      onToast?.(err?.message || "安全撤回失败", "error");
+      onToast?.(err?.message || "Safe rollback failed", "error");
     } finally {
       rollbackBusy = false;
       if (shellDiffRollbackBtn) {
         shellDiffRollbackBtn.disabled = false;
-        shellDiffRollbackBtn.textContent = "安全撤回这些改动";
+        shellDiffRollbackBtn.textContent = "Safely Rollback Changes";
       }
     }
   };
@@ -1828,7 +1828,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
   const confirmAndRollbackSnapshot = async (snapshotId) => {
     if (!snapshotId) return;
     if (typeof window !== "undefined" && typeof window.confirm === "function") {
-      const ok = window.confirm("确认将该命令之后对工作区已跟踪文件的修改撤回到命令执行前？\n（撤回前会自动保留一份应急备份快照，不会删除未跟踪新文件）");
+      const ok = window.confirm("Roll back tracked workspace changes made after this command?\n(A safety backup snapshot is saved automatically; untracked files are kept.)");
       if (!ok) return;
     }
     await executeRollbackSnapshot(snapshotId);
@@ -1848,14 +1848,14 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     if (!snapshotId || !shellDiffModalEl || typeof apiFetch !== "function") return;
     activeDiffSnapshotId = snapshotId;
     shellDiffModalEl.hidden = false;
-    if (shellDiffCmdMetaEl) shellDiffCmdMetaEl.textContent = "正在计算文件差异…";
+    if (shellDiffCmdMetaEl) shellDiffCmdMetaEl.textContent = "Computing file diff…";
     if (shellDiffFilesEl) shellDiffFilesEl.textContent = "";
-    if (shellDiffCodeEl) shellDiffCodeEl.textContent = "加载中…";
+    if (shellDiffCodeEl) shellDiffCodeEl.textContent = "Loading…";
     if (shellDiffRollbackBtn) shellDiffRollbackBtn.hidden = true;
 
     try {
       const res = await callJson(apiFetch, `/api/shell-snapshots/diff?id=${encodeURIComponent(snapshotId)}`);
-      if (!res?.ok) throw new Error(res?.error || "读取快照差异失败");
+      if (!res?.ok) throw new Error(res?.error || "Failed to read snapshot diff");
       if (shellDiffCmdMetaEl) {
         shellDiffCmdMetaEl.textContent = `[${res.snapshot?.snapshotSha || ""}] ${res.snapshot?.command || ""}`;
       }
@@ -1865,7 +1865,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         if (files.length === 0) {
           const emptyChip = document.createElement("span");
           emptyChip.className = "shell-diff-file-chip is-empty";
-          emptyChip.textContent = "工作区已跟踪文件与执行前完全一致";
+          emptyChip.textContent = "Tracked workspace files match pre-command state";
           shellDiffFilesEl.appendChild(emptyChip);
         } else {
           files.forEach((f) => {
@@ -1879,18 +1879,18 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         if (untracked.length > 0) {
           const uChip = document.createElement("span");
           uChip.className = "shell-diff-file-chip is-untracked";
-          uChip.textContent = `新增未跟踪文件 ${untracked.length} 个（撤回时默认保留防误删）`;
+          uChip.textContent = `${untracked.length} new untracked file(s) (preserved on rollback)`;
           shellDiffFilesEl.appendChild(uChip);
         }
       }
       if (shellDiffCodeEl) {
-        shellDiffCodeEl.textContent = res.diff ? res.diff : "（无已跟踪文本差异）";
+        shellDiffCodeEl.textContent = res.diff ? res.diff : "(No tracked text diff)";
       }
       if (shellDiffRollbackBtn) {
         shellDiffRollbackBtn.hidden = !(Array.isArray(res.files) && res.files.length > 0);
       }
     } catch (err) {
-      if (shellDiffCodeEl) shellDiffCodeEl.textContent = err?.message || "无法读取快照差异";
+      if (shellDiffCodeEl) shellDiffCodeEl.textContent = err?.message || "Unable to load snapshot diff";
     }
   };
 
@@ -2178,22 +2178,22 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       msmThirdPartyBtn.classList.toggle("is-active", tpActive);
       msmThirdPartyBtn.setAttribute("aria-checked", String(tpActive));
       msmThirdPartyBtn.title = isThirdParty
-        ? `${isEnabled ? "已启用" : "已配置（当前关闭）"} ${protoPreset.name}：${tpModel}（点击修改）`
-        : "自定义第三方总结模型（OpenAI / Anthropic 协议）";
+        ? `${isEnabled ? "Enabled" : "Configured (Off)"} ${protoPreset.name}: ${tpModel} (click to edit)`
+        : "Custom 3rd-party summary model (OpenAI / Anthropic protocol)";
     }
     if (msmThirdPartyLabel) {
-      msmThirdPartyLabel.textContent = isThirdParty ? `第三方 · ${tpModel}` : "第三方模型";
+      msmThirdPartyLabel.textContent = isThirdParty ? `3rd-Party · ${tpModel}` : "3rd-Party";
     }
 
     if (msmSourceTag) {
       if (!isEnabled) {
-        msmSourceTag.textContent = "已关闭";
+        msmSourceTag.textContent = "Off";
         msmSourceTag.className = "msm-source-tag is-off";
       } else if (isThirdParty) {
-        msmSourceTag.textContent = `第三方 · ${protoPreset.name}`;
+        msmSourceTag.textContent = `3rd-Party · ${protoPreset.name}`;
         msmSourceTag.className = "msm-source-tag is-thirdparty";
       } else {
-        msmSourceTag.textContent = "自身模型";
+        msmSourceTag.textContent = "Self Model";
         msmSourceTag.className = "msm-source-tag";
       }
     }
@@ -2207,8 +2207,8 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     if (msmThinkGroup) {
       msmThinkGroup.classList.toggle("is-self-note", !isThirdParty);
       msmThinkGroup.title = isThirdParty
-        ? "设置第三方总结模型的思维推理强度"
-        : "使用 Agent 自身模型时沿用当前会话档位；切换第三方模型后可独立控制";
+        ? "Set reasoning effort for 3rd-party summary model"
+        : "Uses current session tier when on Self Model; configurable when using 3rd-Party";
     }
     thinkBtns.forEach((btn) => {
       const active = btn.getAttribute("data-msm-think") === configState.thinking;
@@ -2235,7 +2235,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       }
       return res?.config || null;
     } catch (err) {
-      onToast?.(err?.message || "保存总结模型配置失败", "error");
+      onToast?.(err?.message || "Failed to save summary model config", "error");
       if (reqSeq === configMutationSeq) {
         void refreshMastery();
       }
@@ -2417,7 +2417,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     const steps =
       Array.isArray(journey.steps) && journey.steps.length > 0
         ? journey.steps
-        : [{ type: "msg", text: agent.task || "等待下一步输出…" }];
+        : [{ type: "msg", text: agent.task || "Waiting for next output…" }];
 
     const timelineKey = `${session.id}:${agent.id}`;
     const lastStep = steps[steps.length - 1];
@@ -2464,16 +2464,16 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     }
 
     if (madRoleBadgeEl) {
-      madRoleBadgeEl.textContent = isMaster ? "主 Agent" : "次 Agent";
+      madRoleBadgeEl.textContent = isMaster ? "Primary" : "Subagent";
       madRoleBadgeEl.className = `mad-role-badge${isMaster ? "" : " is-sub"}`;
     }
-    if (madAgentNameEl) madAgentNameEl.textContent = agent.name || (isMaster ? "主 Agent" : "子 Agent");
+    if (madAgentNameEl) madAgentNameEl.textContent = agent.name || (isMaster ? "Primary Agent" : "Subagent");
     if (madStateSlotEl) {
       madStateSlotEl.textContent = "";
       madStateSlotEl.appendChild(createStatePill(agent.stateKind, agent.stateLabel));
     }
     if (madSessionCrumbEl) {
-      madSessionCrumbEl.textContent = `所属会话：[${session.project}] ${session.name}`;
+      madSessionCrumbEl.textContent = `Session: [${session.project}] ${session.name}`;
       madSessionCrumbEl.title = `${session.project} / ${session.name}`;
     }
     const showMadUnverified = isMaster && session.status !== "active" && Boolean(session.unverifiedEdits);
@@ -2485,14 +2485,14 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     }
     if (madGoldfishBtn) {
       madGoldfishBtn.hidden = !isMaster || !session.id;
-      madGoldfishBtn.title = `派零历史「金鱼」子代理复审 [${session.project}] 未提交改动`;
+      madGoldfishBtn.title = `Dispatch zero-history Goldfish subagent to review [${session.project}] uncommitted changes`;
     }
     if (madJumpSessionBtn) {
       madJumpSessionBtn.hidden = !session.id;
-      madJumpSessionBtn.title = `跳转到所属会话：[${session.project}] ${session.name}`;
+      madJumpSessionBtn.title = `Jump to session: [${session.project}] ${session.name}`;
     }
     if (madDurationEl) {
-      madDurationEl.textContent = `${journey.duration || ""} · 进度 ${agent.progress}%`;
+      madDurationEl.textContent = `${journey.duration || ""} · ${agent.progress}%`;
     }
 
     const prevScrollTop = Number(madTimelineEl.scrollTop || 0);
@@ -2510,7 +2510,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       brief.className = "mad-brief";
       const briefLabel = document.createElement("span");
       briefLabel.className = "mad-brief-label";
-      briefLabel.textContent = journey.briefFrom || (isMaster ? "用户布置任务" : "来自「主 Agent」派单");
+      briefLabel.textContent = journey.briefFrom || (isMaster ? "User Task" : "Dispatched by Primary Agent");
       const briefText = document.createElement("div");
       briefText.textContent = journey.brief;
       brief.appendChild(briefLabel);
@@ -2532,7 +2532,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         const briefLabel = document.createElement("span");
         briefLabel.className = "mad-brief-label";
         briefLabel.textContent =
-          step.label || (step.isFollowup ? "用户补充" : isMaster ? "用户布置任务" : "来自「主 Agent」派单");
+          step.label || (step.isFollowup ? "User Follow-up" : isMaster ? "User Task" : "Dispatched by Primary Agent");
         brief.appendChild(briefLabel);
         if (step.text) {
           const briefText = document.createElement("div");
@@ -2578,7 +2578,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
 
           const title = document.createElement("span");
           title.className = "mad-progress-title";
-          title.textContent = statusTag || (isComplete ? "阶段完成" : "阶段推进");
+          title.textContent = statusTag || (isComplete ? "Phase Complete" : "Phase Progress");
 
           const pctPill = document.createElement("span");
           pctPill.className = "mad-progress-pct";
@@ -2623,11 +2623,11 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         iconSpan.appendChild(buildActionIconSvg(step.icon));
 
         const labelSpan = document.createElement("span");
-        labelSpan.textContent = step.label || "运行了命令";
+        labelSpan.textContent = step.label || "Ran command";
 
         const countSpan = document.createElement("span");
         countSpan.className = "mad-action-count";
-        countSpan.textContent = `${(step.items || []).length} 项`;
+        countSpan.textContent = `${(step.items || []).length} items`;
 
         const chevron = document.createElement("span");
         chevron.className = "mad-action-chevron";
@@ -2656,7 +2656,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
           const text = document.createElement("span");
           text.className = "mad-item-text";
           text.textContent = item.text || "";
-          text.title = hasOpenableFile ? `点击打开所在目录：${item.filePath}` : item.text || "";
+          text.title = hasOpenableFile ? `Click to open folder: ${item.filePath}` : item.text || "";
 
           row.appendChild(glyph);
           row.appendChild(text);
@@ -2694,8 +2694,8 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
             const diffBtn = document.createElement("button");
             diffBtn.type = "button";
             diffBtn.className = "mad-snap-btn";
-            diffBtn.textContent = "对比";
-            diffBtn.title = `查看执行该命令前快照 [${item.snapshotSha || ""}] 与当前工作区的文件差异`;
+            diffBtn.textContent = "Diff";
+            diffBtn.title = `View diff between pre-command snapshot [${item.snapshotSha || ""}] and workspace`;
             diffBtn.addEventListener("click", (e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -2705,8 +2705,8 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
             const rbBtn = document.createElement("button");
             rbBtn.type = "button";
             rbBtn.className = `mad-snap-btn is-rollback${item.snapshotRolledBack ? " is-done" : ""}`;
-            rbBtn.textContent = item.snapshotRolledBack ? "已撤回" : "撤回";
-            rbBtn.title = "撤回该命令造成的工作区文件修改（撤回前会自动再留一份应急备份）";
+            rbBtn.textContent = item.snapshotRolledBack ? "Rolled Back" : "Rollback";
+            rbBtn.title = "Roll back workspace changes from this command (auto-saves a safety backup)";
             rbBtn.addEventListener("click", (e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -2772,9 +2772,9 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     if (agent.stateKind === "unread" && !agent.isRead) {
       agent.isRead = true;
       agent.stateKind = "done";
-      agent.stateLabel = "任务结束";
+      agent.stateLabel = "Done";
       if (agent.journey) {
-        agent.journey.foot = "本角色任务已结束 · 你已查阅";
+        agent.journey.foot = "Agent task finished · Read";
       }
       const allCompletedRead =
         (!session.master || session.master.stateKind !== "unread") &&
@@ -2783,12 +2783,12 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       if (shouldMarkSessionRead && session.status !== "active") {
         session.isRead = true;
         session.status = "done";
-        session.tag = "任务结束";
+        session.tag = "Done";
         const row = (lastSnapshot?.sessions || []).find((r) => r.id === session.id);
         if (row) {
           row.isRead = true;
           row.status = "done";
-          row.tag = "任务结束";
+          row.tag = "Done";
         }
       }
       if (typeof apiFetch === "function") {
@@ -2828,7 +2828,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
 
   const bindNodeInteraction = (btn, agent, isMaster, session) => {
     const agentId = agent.id;
-    btn.title = `点击查看「${agent.name}」的执行历程`;
+    btn.title = `Click to view timeline for ${agent.name}`;
     btn.addEventListener("click", () => {
       const liveSession = activeDetailSession || session;
       const liveAgent = isMaster
@@ -2857,7 +2857,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     top.className = "mg-master-top";
     const badge = document.createElement("span");
     badge.className = "mg-tier-badge is-master";
-    badge.textContent = "主 Agent";
+    badge.textContent = "Primary";
     const pct = document.createElement("span");
     pct.className = "mg-master-pct";
     pct.textContent = `${master.progress}%`;
@@ -2903,7 +2903,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     idWrap.className = "mg-sub-id";
     const badge = document.createElement("span");
     badge.className = "mg-tier-badge is-sub";
-    badge.textContent = "次";
+    badge.textContent = "Sub";
     const name = document.createElement("span");
     name.className = "mg-sub-name";
     name.textContent = sub.name;
@@ -3002,7 +3002,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         onFavoritesChanged?.([...favoriteIdsState]);
         const displayName = session?.name || id.slice(0, 8);
         onToast?.(
-          willFavorite ? `已设为常用会话并置顶：${displayName}` : `已取消常用会话：${displayName}`,
+          willFavorite ? `Pinned favorite session: ${displayName}` : `Unpinned favorite: ${displayName}`,
           "info"
         );
       }
@@ -3010,7 +3010,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       if (destroyed) return;
       if (reqFavSeq === favoriteMutationSeq) {
         favoriteIdsState = prevIds;
-        onToast?.("同步常用会话失败", "error");
+        onToast?.("Failed to sync favorite sessions", "error");
       }
     } finally {
       favoriteSaveInFlight = Math.max(0, favoriteSaveInFlight - 1);
@@ -3071,12 +3071,12 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         if (favCount > 0) {
           summaryEl.textContent =
             activeCount > 0 || unreadCount > 0
-              ? `${favCount} 常用置顶 · ${activeCount} 运行中 · ${unreadCount} 任务结束未读`
-              : `${favCount} 常用置顶 · 无运行中/未读`;
+              ? `${favCount} pinned · ${activeCount} running · ${unreadCount} unread`
+              : `${favCount} pinned · none running/unread`;
         } else {
           summaryEl.textContent = snap.isFallbackRecent
-            ? `当前无活动/未读 · 显示最近 ${sessions.length} 条会话`
-            : `${activeCount} 运行中 · ${unreadCount} 任务结束未读`;
+            ? `No active/unread · showing ${sessions.length} recent`
+            : `${activeCount} running · ${unreadCount} unread`;
         }
       }
 
@@ -3085,7 +3085,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         if (sessions.length === 0) {
           const empty = document.createElement("div");
           empty.className = "mastery-empty-tip";
-          empty.textContent = "暂无可追踪会话，发起任意对话后将自动显示";
+          empty.textContent = "No trackable sessions yet; start a chat to see it here";
           listEl.appendChild(empty);
         } else {
           const hasNonFav = sessions.some((item) => !item.isFavorite);
@@ -3108,7 +3108,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
             row.setAttribute("role", "option");
             row.setAttribute("tabindex", "0");
             row.setAttribute("aria-selected", String(isSelected));
-            row.title = `${isFav ? "★ 常用置顶 · " : ""}${s.project} / ${s.name} · ${s.tag} (主 Agent 进度 ${s.progress}%)`;
+            row.title = `${isFav ? "★ Pinned · " : ""}${s.project} / ${s.name} · ${s.tag} (Primary ${s.progress}%)`;
 
             const lamp = document.createElement("span");
             lamp.className = `mv-f-lamp ${rowMod}`;
@@ -3116,9 +3116,9 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
             const favBtn = document.createElement("button");
             favBtn.type = "button";
             favBtn.className = `mv-f-fav-btn${isFav ? " is-favorited" : ""}`;
-            favBtn.setAttribute("aria-label", isFav ? "取消常用会话" : "设为常用会话并置顶");
+            favBtn.setAttribute("aria-label", isFav ? "Unpin favorite" : "Pin favorite");
             favBtn.setAttribute("aria-pressed", String(isFav));
-            favBtn.title = isFav ? "点击取消常用会话" : "点击设为常用会话（始终置顶）";
+            favBtn.title = isFav ? "Click to unpin favorite" : "Click to pin favorite";
             favBtn.appendChild(buildStarIconSvg(isFav));
             favBtn.addEventListener("click", (e) => {
               e.stopPropagation();
@@ -3130,8 +3130,8 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
             subCount.textContent = String(s.subAgentCount || 0);
             subCount.title =
               s.subAgentCount > 0
-                ? `当前运行中子 Agent：${s.subAgentCount} 个`
-                : "当前无运行中的子 Agent";
+                ? `Running subagents: ${s.subAgentCount}`
+                : "No running subagents";
 
             const proj = document.createElement("span");
             proj.className = "mv-f-proj";
@@ -3159,7 +3159,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
             if (rowStatus !== "active" && s.unverifiedEdits) {
               const unverifiedChip = document.createElement("span");
               unverifiedChip.className = "mv-f-unverified";
-              unverifiedChip.textContent = "未测";
+              unverifiedChip.textContent = "Untested";
               unverifiedChip.title = formatUnverifiedTooltip(s);
               row.appendChild(unverifiedChip);
             }
@@ -3201,7 +3201,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         lastRenderedGraphSig = nextGraphSig;
         if (overviewPctEl) overviewPctEl.textContent = "0%";
         if (overviewUnverifiedBadge) overviewUnverifiedBadge.hidden = true;
-        if (overviewSummaryEl) overviewSummaryEl.textContent = "等待活动会话";
+        if (overviewSummaryEl) overviewSummaryEl.textContent = "Waiting for active session";
         if (overviewGoldfishBtn) overviewGoldfishBtn.hidden = true;
         if (overviewJumpBtn) overviewJumpBtn.hidden = true;
         if (madUnverifiedBadge) madUnverifiedBadge.hidden = true;
@@ -3240,11 +3240,11 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       }
       if (overviewGoldfishBtn) {
         overviewGoldfishBtn.hidden = !session.id;
-        overviewGoldfishBtn.title = `派零历史「金鱼」子代理复审 [${session.project}] 未提交改动`;
+        overviewGoldfishBtn.title = `Dispatch zero-history Goldfish subagent to review [${session.project}] uncommitted changes`;
       }
       if (overviewJumpBtn) {
         overviewJumpBtn.hidden = !session.id;
-        overviewJumpBtn.title = `在 Antigravity 中跳转到会话：[${session.project}] ${session.name}`;
+        overviewJumpBtn.title = `Jump to session: [${session.project}] ${session.name}`;
       }
       if (totalFillBarEl) {
         totalFillBarEl.style.width = `${masterProgress}%`;
@@ -3252,7 +3252,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         totalFillBarEl.classList.toggle("is-done", isDone);
       }
       if (overviewGoalEl) {
-        overviewGoalEl.textContent = `当前目标：${session.goal || session.name}`;
+        overviewGoalEl.textContent = `Goal: ${session.goal || session.name}`;
         overviewGoalEl.title = session.goal || session.name;
       }
 
@@ -3269,7 +3269,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
         if (subs.length === 0) {
           const solo = document.createElement("div");
           solo.className = "mastery-solo-note";
-          solo.textContent = "当前为单 Agent 独立执行（无派生子 Agent），点击左侧「主 Agent」查看完整类 Codex 历程";
+          solo.textContent = "Single-agent execution (no subagents spawned). Click Primary Agent on the left to view full timeline.";
           colSubsEl.appendChild(solo);
         } else {
           subs.forEach((sub) => colSubsEl.appendChild(createSubNodeEl(sub, session)));
@@ -3376,7 +3376,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     }
     if (tpKeyInput) {
       tpKeyInput.placeholder = configState.thirdParty?.hasApiKey
-        ? `已保存 (${configState.thirdParty.apiKeyMasked || "****"})，留空则沿用`
+        ? `Saved (${configState.thirdParty.apiKeyMasked || "****"}), leave blank to keep`
         : preset.keyPlaceholder;
     }
   };
@@ -3397,13 +3397,13 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       tpKeyInput.value = "";
       tpKeyInput.type = "password";
     }
-    if (tpToggleKeyBtn) tpToggleKeyBtn.textContent = "显示";
+    if (tpToggleKeyBtn) tpToggleKeyBtn.textContent = "Show";
 
     applyProtocolUi(draftProto, false);
     populateModelSelect(draftModels, tp.selectedModel);
 
     if (tpFetchStatus) {
-      tpFetchStatus.textContent = `当前列表 ${draftModels.length} 个模型，点击右侧拉取最新列表`;
+      tpFetchStatus.textContent = `${draftModels.length} model(s) loaded; click Fetch Models to refresh`;
       tpFetchStatus.className = "tp-fetch-status";
     }
     if (tpTestResult) {
@@ -3683,9 +3683,9 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       {
         toastText: nextEnabled
           ? isTp
-            ? "已开启第三方总结模型"
-            : "已开启自身模型总结（下一轮对话起生效）"
-          : "已关闭总结模型（后续回复将停止输出进度汇报）",
+            ? "3rd-party summary model enabled"
+            : "Self-model summary enabled (applies next turn)"
+          : "Summary model disabled",
         toastType: nextEnabled ? "success" : "info",
         refreshAfter: true,
       }
@@ -3698,7 +3698,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     renderConfigRow();
     void saveConfigPatch(
       { enabled: true, source: "self" },
-      { toastText: "已启用自身模型自总结（保留原会话缓存命中）" }
+      { toastText: "Self-model summary enabled (preserves session cache hits)" }
     );
   });
 
@@ -3738,7 +3738,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       draftModels = [...(PROTOCOL_PRESETS[nextProto] || PROTOCOL_PRESETS.openai).models];
       populateModelSelect(draftModels, draftModels[0]);
       if (tpFetchStatus) {
-        tpFetchStatus.textContent = `已切换至 ${PROTOCOL_PRESETS[draftProto].name} 协议，可点击获取模型`;
+        tpFetchStatus.textContent = `Switched to ${PROTOCOL_PRESETS[draftProto].name}; click Fetch Models`;
         tpFetchStatus.className = "tp-fetch-status";
       }
       if (tpTestResult) {
@@ -3752,7 +3752,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     if (!tpKeyInput) return;
     const showing = tpKeyInput.type === "text";
     tpKeyInput.type = showing ? "password" : "text";
-    tpToggleKeyBtn.textContent = showing ? "显示" : "隐藏";
+    tpToggleKeyBtn.textContent = showing ? "Show" : "Hide";
   });
 
   on(tpFetchBtn, "click", async () => {
@@ -3762,9 +3762,9 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     const baseUrl = tpUrlInput ? tpUrlInput.value.trim() : "";
     const apiKey = tpKeyInput ? tpKeyInput.value.trim() : "";
     tpFetchBtn.disabled = true;
-    tpFetchBtn.textContent = "获取中...";
+    tpFetchBtn.textContent = "Fetching...";
     if (tpFetchStatus) {
-      tpFetchStatus.textContent = "正在通过本机后端请求 /models ...";
+      tpFetchStatus.textContent = "Requesting /models via local backend...";
       tpFetchStatus.className = "tp-fetch-status";
     }
     try {
@@ -3779,20 +3779,20 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
           prevSelected && draftModels.includes(prevSelected) ? prevSelected : draftModels[0];
         populateModelSelect(draftModels, preferredModel);
         if (tpFetchStatus) {
-          tpFetchStatus.textContent = `✓ 已实时拉取 ${draftModels.length} 个模型 (${res.latencyMs || 0}ms)`;
+          tpFetchStatus.textContent = `✓ Fetched ${draftModels.length} model(s) (${res.latencyMs || 0}ms)`;
           tpFetchStatus.className = "tp-fetch-status is-ok";
         }
       }
     } catch (err) {
       if (destroyed || reqSeq !== tpModalSeq) return;
       if (tpFetchStatus) {
-        tpFetchStatus.textContent = err?.message || "拉取模型失败，已保留当前列表";
+        tpFetchStatus.textContent = err?.message || "Failed to fetch models; kept current list";
         tpFetchStatus.className = "tp-fetch-status is-warn";
       }
     } finally {
       if (!destroyed) {
         tpFetchBtn.disabled = false;
-        tpFetchBtn.textContent = "获取模型";
+        tpFetchBtn.textContent = "Fetch Models";
       }
     }
   });
@@ -3805,15 +3805,15 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
     const model = tpModelSelect ? tpModelSelect.value : "";
     if (!baseUrl) {
       if (tpTestResult) {
-        tpTestResult.textContent = "请先填写接口地址";
+        tpTestResult.textContent = "Please enter Base URL first";
         tpTestResult.className = "tp-test-result is-err";
       }
       return;
     }
     tpTestConnBtn.disabled = true;
-    tpTestConnBtn.textContent = "测试中...";
+    tpTestConnBtn.textContent = "Testing...";
     if (tpTestResult) {
-      tpTestResult.textContent = "正在检测接口连通性...";
+      tpTestResult.textContent = "Testing endpoint connectivity...";
       tpTestResult.className = "tp-test-result";
     }
     try {
@@ -3829,19 +3829,19 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
       });
       if (destroyed || reqSeq !== tpModalSeq) return;
       if (tpTestResult) {
-        tpTestResult.textContent = `✓ ${(PROTOCOL_PRESETS[reqProto] || PROTOCOL_PRESETS.openai).name} 连通正常 · ${model} (${res.latencyMs}ms)`;
+        tpTestResult.textContent = `✓ ${(PROTOCOL_PRESETS[reqProto] || PROTOCOL_PRESETS.openai).name} connected · ${model} (${res.latencyMs}ms)`;
         tpTestResult.className = "tp-test-result is-ok";
       }
     } catch (err) {
       if (destroyed || reqSeq !== tpModalSeq) return;
       if (tpTestResult) {
-        tpTestResult.textContent = err?.message || "连通测试失败";
+        tpTestResult.textContent = err?.message || "Connection test failed";
         tpTestResult.className = "tp-test-result is-err";
       }
     } finally {
       if (!destroyed) {
         tpTestConnBtn.disabled = false;
-        tpTestConnBtn.textContent = "测试连通";
+        tpTestConnBtn.textContent = "Test Connection";
       }
     }
   });
@@ -3868,7 +3868,7 @@ export function createMasteryHub({ apiFetch, onSelectConversation, onFavoritesCh
             selectedModel,
           },
         },
-        { toastText: `已保存并启用第三方总结模型：${selectedModel}` }
+        { toastText: `Saved & enabled 3rd-party summary model: ${selectedModel}` }
       );
       if (saved && !destroyed) {
         closeThirdPartyModal();

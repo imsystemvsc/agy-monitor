@@ -669,7 +669,7 @@ async function requestChangelogJson(apiFetch, url, options = {}) {
         ? window.sidecar.fetch
         : null;
   if (!fetcher) {
-    throw new Error("请求通道暂不可用");
+    throw new Error("Request channel unavailable");
   }
   const res = await fetcher(url, options);
   if (res && typeof res.json === "function") {
@@ -727,7 +727,7 @@ export function createChangelogModal({
       if (!ver || byVer.has(ver)) continue;
       const title = String(rel?.title || `v${ver}`)
         .replace(/^v?\d+\.\d+\.\d+\s*[-—–:]?\s*/i, "")
-        .trim() || `版本 v${ver}`;
+        .trim() || `Version v${ver}`;
       byVer.set(ver, {
         version: ver,
         date: String(rel?.date || "").slice(0, 10) || "",
@@ -774,8 +774,9 @@ export function createChangelogModal({
     applyingAction = isRollback ? "rollback" : "update";
     render();
 
-    const verb = isRollback ? "回退" : "更新";
-    onToast?.(`正在从 GitHub 下载并${verb}至 v${cleanTarget}…`, "info");
+    const verb = isRollback ? "rollback" : "update";
+    const verbPast = isRollback ? "Rolled back" : "Updated";
+    onToast?.(`Downloading from GitHub (${verb}) to v${cleanTarget}…`, "info");
 
     try {
       const res = await requestChangelogJson(apiFetch, "/api/update/apply", {
@@ -791,21 +792,21 @@ export function createChangelogModal({
         render();
         onVersionApplied?.(res);
         onToast?.(
-          `已${verb}至 v${installedVer}！已保留全部配置，请重载插件或重启 Antigravity 生效`,
+          `${verbPast} to v${installedVer}! Configs preserved; reload plugin or restart Antigravity to apply`,
           "success"
         );
       } else {
         applyingVersion = "";
         applyingAction = "";
         render();
-        onToast?.(res?.error || `${verb}至 v${cleanTarget} 失败，请稍后重试`, "error");
+        onToast?.(res?.error || `Failed to ${verb} to v${cleanTarget}; please retry`, "error");
       }
     } catch (err) {
       if (destroyed) return;
       applyingVersion = "";
       applyingAction = "";
       render();
-      onToast?.(err?.message || `${verb}至 v${cleanTarget} 失败，请检查网络连接`, "error");
+      onToast?.(err?.message || `Failed to ${verb} to v${cleanTarget}; check network`, "error");
     }
   }
 
@@ -862,7 +863,7 @@ export function createChangelogModal({
         actionBtn.disabled = true;
         actionBtn.setAttribute("data-changelog-action", "current");
         actionBtn.textContent = tr("changelog.currentBadge", "当前版本");
-        actionBtn.title = `当前已安装 v${entry.version}`;
+        actionBtn.title = `Currently installed: v${entry.version}`;
       } else if (isUpgrade) {
         actionBtn.className = `changelog-ver-action-btn is-upgrade${isApplyingThis ? " is-busy" : ""}`;
         actionBtn.disabled = Boolean(applyingVersion);
@@ -870,7 +871,7 @@ export function createChangelogModal({
         actionBtn.textContent = isApplyingThis
           ? tr("changelog.actionUpgrading", "更新中…")
           : tr("changelog.actionUpgrade", "更新");
-        actionBtn.title = `点击下载并更新至 v${entry.version}（保留个人配置与规则）`;
+        actionBtn.title = `Click to download and update to v${entry.version} (preserves settings & rules)`;
         actionBtn.addEventListener("click", () => void handleVersionAction(entry.version, false));
       } else if (isRollback) {
         actionBtn.className = `changelog-ver-action-btn is-rollback${isApplyingThis ? " is-busy" : ""}`;
@@ -879,7 +880,7 @@ export function createChangelogModal({
         actionBtn.textContent = isApplyingThis
           ? tr("changelog.actionRollingBack", "回退中…")
           : tr("changelog.actionRollback", "回退");
-        actionBtn.title = `点击下载并回退至历史版本 v${entry.version}（保留个人配置与规则）`;
+        actionBtn.title = `Click to download and roll back to v${entry.version} (preserves settings & rules)`;
         actionBtn.addEventListener("click", () => void handleVersionAction(entry.version, true));
       }
 

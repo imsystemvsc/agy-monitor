@@ -609,7 +609,7 @@ test('anti-ban mode: frontend DOM elements and compiled bundle wire Anti-Ban swi
   assert.ok(html.includes('data-antiban-level="strict"'));
   assert.ok(html.includes('id="themeAntiBanBanner"'));
   assert.ok(html.includes('id="accAntiBanBanner"'));
-  assert.ok(html.includes('关闭防封模式才可使用'));
+  assert.ok(html.includes('Disable Anti-Ban Mode to Use'));
   assert.ok(html.includes('id="accGoToOtherAntiBanBtn"'));
   assert.ok(html.includes('id="antiBanConfirmModal"'));
   assert.ok(html.includes('id="antiBanConfirmOkBtn"'));

@@ -3,7 +3,7 @@
   "version": "1.6.1",
   "type": "module",
   "license": "MIT",
-  "description": "AGY Console (AGY 控制台): Antigravity context telemetry, token usage, multi-agent Mastery tracker, and theme/backdrop studio.",
+  "description": "AGY Console: Antigravity context telemetry, token usage, multi-agent Mastery tracker, and theme/backdrop studio.",
   "homepage": "https://github.com/aishadiaodeqishui/agy-monitor#readme",
   "repository": {
     "type": "git",

@@ -191,7 +191,7 @@ export function mountMonitorApp() {
   const otherAboutIssueBtn = document.getElementById("otherAboutIssueBtn");
   const toastBanner = document.getElementById("toastBanner");
 
-  let translator = createTranslator("zh-CN");
+  let translator = createTranslator("en");
   let toastTimer = null;
   let updateCheckTimer = null;
   let pollTimer = null;
@@ -216,7 +216,7 @@ export function mountMonitorApp() {
   };
 
   const state = {
-    language: "zh-CN",
+    language: "en",
     followLatest: true,
     lockedConvId: "",
     autoLockedForSwitch: false,
@@ -1119,8 +1119,8 @@ export function mountMonitorApp() {
         subnav.syncGlider();
       }
     },
-    onLanguageChange: () => {
-      // Language selector switches Antigravity host UI only; AGY Console stays fixed in Simplified Chinese.
+    onLanguageChange: (nextLang) => {
+      if (nextLang) applyLanguage(nextLang);
     },
     onToast: showToast,
   });
@@ -1761,6 +1761,7 @@ export function mountMonitorApp() {
   }
 
   // Initial load & start polling
+  applyLanguage("en");
   if (typeof window !== "undefined") {
     window.__agyMonitorMounted = true;
   }

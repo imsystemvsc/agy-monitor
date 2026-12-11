@@ -1,12 +1,12 @@
 {
   "name": "agy-monitor",
-  "displayName": "AGY 控制台",
+  "displayName": "AGY Console",
   "version": "1.6.1",
-  "description": "Antigravity 全功能侧边控制台：实时上下文与 Token 遥测、官方 5h 与周配额实时看板、多 Agent 协作网与类 Codex 历程追踪（掌握）、多账号安全管理与自动切号（账号）、撞色主题与整机壁纸美化（美化）、可插拔 AI 桌宠工作室（桌宠）。",
+  "description": "All-in-one Antigravity sidecar console: real-time context & token telemetry, official 5h & weekly quota dashboard, multi-agent Mastery tracker, multi-account management & auto-switching, color-clash themes & system-wide wallpapers, and pluggable AI desktop pets.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "帮我看看当前会话的上下文占用和模型消耗",
-    "在掌握分页追踪当前主次 Agent 的协作进度",
-    "切换 AGY 控制台的主题配色或壁纸方案"
+    "Show me the current session context usage and model token consumption",
+    "Track primary and sub-agent collaboration progress in the Mastery tab",
+    "Switch the AGY Console theme palette or wallpaper preset"
   ]
 }

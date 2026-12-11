@@ -60,7 +60,7 @@ function formatResetCountdown(resetTimeMs, nowMs, tr) {
         ? tr("quota.resetDaysHours", "{d}天{h}时重置", { d: days, h: hours })
         : tr("quota.resetDaysOnly", "{d}天后重置", { d: days });
     const long =
-      hours > 0 ? `${days}天${hours}小时后` : `${days}天后`;
+      hours > 0 ? `in ${days}d ${hours}h` : `in ${days}d`;
     return { short, long };
   }
   if (hours >= 1) {
@@ -69,12 +69,12 @@ function formatResetCountdown(resetTimeMs, nowMs, tr) {
         ? tr("quota.resetHoursMins", "{h}时{m}分重置", { h: hours, m: mins })
         : tr("quota.resetHoursOnly", "{h}小时重置", { h: hours });
     const long =
-      mins > 0 ? `${hours}小时${mins}分钟后` : `${hours}小时后`;
+      mins > 0 ? `in ${hours}h ${mins}m` : `in ${hours}h`;
     return { short, long };
   }
   if (mins >= 1) {
     const short = tr("quota.resetMinsOnly", "{m}分钟重置", { m: mins });
-    return { short, long: `${mins}分钟后` };
+    return { short, long: `in ${mins}m` };
   }
   return {
     short: tr("quota.resettingSoon", "即将重置"),
@@ -356,15 +356,15 @@ export function createQuotaCards({ apiFetch, t, onQuotaUpdate, initialEnabled = 
     const code = String(err?.data?.errorCode || "").trim();
     if (status === 404) return tr("quota.familyNeedRestart", "需重启插件");
     const byCode = {
-      unsupported_state_version: ["quota.familyErrUnsupportedVersion", "本地状态版本过高，已保留原文件"],
-      corrupt_state_file: ["quota.familyErrCorruptState", "本地状态文件异常，已保留原文件"],
-      lock_lost: ["quota.familyErrLockConflict", "写入冲突，请重试"],
-      lock_timeout: ["quota.familyErrLockConflict", "写入冲突，请重试"],
-      account_changed: ["quota.familyErrAccountChanged", "账号已切换，请刷新"],
-      missing_account: ["quota.familyErrMissingAccount", "尚未识别当前账号"],
-      invalid_member_count: ["quota.familyErrInvalidMembers", "人数需为 1~12 整数"],
-      invalid_cap: ["quota.familyInvalidInput", "请输入 1~100 整数"],
-      invalid_payload: ["quota.familyInvalidInput", "请输入 1~100 整数"],
+      unsupported_state_version: ["quota.familyErrUnsupportedVersion", "Local state version is too new; original file preserved"],
+      corrupt_state_file: ["quota.familyErrCorruptState", "Local state file is invalid; original file preserved"],
+      lock_lost: ["quota.familyErrLockConflict", "Write conflict, please retry"],
+      lock_timeout: ["quota.familyErrLockConflict", "Write conflict, please retry"],
+      account_changed: ["quota.familyErrAccountChanged", "Account changed, please refresh"],
+      missing_account: ["quota.familyErrMissingAccount", "Current account not yet identified"],
+      invalid_member_count: ["quota.familyErrInvalidMembers", "Member count must be an integer from 1 to 12"],
+      invalid_cap: ["quota.familyInvalidInput", "Enter an integer from 1 to 100"],
+      invalid_payload: ["quota.familyInvalidInput", "Enter an integer from 1 to 100"],
     };
     if (byCode[code]) return tr(byCode[code][0], byCode[code][1]);
     if (status === 409) return tr("quota.familyErrAccountChanged", "账号已切换，请刷新");
@@ -697,7 +697,7 @@ export function createQuotaCards({ apiFetch, t, onQuotaUpdate, initialEnabled = 
       metrics.className = "quota-pool-metrics is-mono";
       const leftTxt = document.createElement("span");
       const resetStr = b5 && !b5.isFull && b5.resetTimeMs ? ` (${formatResetCountdown(b5.resetTimeMs, nowMs, tr).short})` : "";
-      leftTxt.textContent = `5h ${pct5 !== null ? `${pct5}%` : "—"}${resetStr} · 周 ${pctW !== null ? `${pctW}%` : "—"}`;
+      leftTxt.textContent = `5h ${pct5 !== null ? `${pct5}%` : "—"}${resetStr} · Wk ${pctW !== null ? `${pctW}%` : "—"}`;
       const rightTxt = document.createElement("span");
       const rwText = formatRunwayBrief(pool.runway);
       rightTxt.className = "quota-pool-runway";
@@ -735,8 +735,8 @@ export function createQuotaCards({ apiFetch, t, onQuotaUpdate, initialEnabled = 
 
       const foot = document.createElement("div");
       foot.className = "quota-pool-foot";
-      const shareStr = pool.isSharedPool && pool.shareOfParent5hPct > 0 ? ` · 占主池 ${pool.shareOfParent5hPct}%` : "";
-      const burnStr = pool.tokens1h > 0 ? `近1h ${formatCompactTok(pool.tokens1h)} tok` : "近1h 无消耗";
+      const shareStr = pool.isSharedPool && pool.shareOfParent5hPct > 0 ? ` · ${pool.shareOfParent5hPct}% of parent pool` : "";
+      const burnStr = pool.tokens1h > 0 ? `1h ${formatCompactTok(pool.tokens1h)} tok` : "1h idle";
       foot.textContent = `5h ${formatCompactTok(pool.tokens5h)} tok${shareStr} · ${burnStr}`;
       card.appendChild(foot);
 
@@ -1080,7 +1080,7 @@ export function createQuotaCards({ apiFetch, t, onQuotaUpdate, initialEnabled = 
 
       const partW = document.createElement("span");
       partW.className = "quota-minimal-pair";
-      partW.textContent = "周 ";
+      partW.textContent = "Wk ";
       const strongW = document.createElement("strong");
       strongW.textContent = pctW !== null ? `${pctW}%` : "—";
       partW.appendChild(strongW);

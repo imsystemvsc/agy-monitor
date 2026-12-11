@@ -297,7 +297,7 @@ export function createRuntimeBar({ t, onToast } = {}) {
     const onHandoffClick = async () => {
       const convId = String(lastTelemetry?.idleCacheGuard?.convId || lastContext?.activeConvId || "").trim();
       if (!convId) return;
-      const prompt = `请用 boost_read_session 接力会话 ${convId}，继续未完成任务。`;
+      const prompt = `Use boost_read_session to hand off session ${convId} and continue the unfinished task.`;
       const ok = await copyTextFallback(prompt);
       onToast?.(
         ok

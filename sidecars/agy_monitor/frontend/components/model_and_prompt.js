@@ -717,7 +717,7 @@ export function createModelAndPrompt({
       empty.className = "prompt-manage-empty";
       empty.textContent = tr(
         "promptManage.empty",
-        "暂无已导入的自定义规则预设，点击上方「导入 .md」即可添加。"
+        "No custom rule presets imported yet. Click 'Import .md' above to add one."
       );
       promptManageList.appendChild(empty);
       return;
@@ -944,7 +944,7 @@ export function createModelAndPrompt({
       if (byteLen > RULES_MAX_BYTES) {
         const msg = tr(
           "prompt.importTooLarge",
-          "文件超出单文件 24,000 字节 (UTF-8) 上限，请精简后再导入"
+          "File exceeds the 24,000-byte (UTF-8) single-file limit; please trim before importing"
         );
         showInlineStatus(msg, "error");
         onToast?.(msg, "error");
