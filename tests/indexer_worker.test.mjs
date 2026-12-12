@@ -1277,7 +1277,7 @@ test('safety_audit_ledger: Option B per-model rows, non-polluting USD total, con
   assert.equal(sonarOnlyLogs.items[0].auditSeverity, 85);
   assert.equal(sonarOnlyLogs.items[0].auditConfidence, 92);
   assert.equal(sonarOnlyLogs.items[0].auditTriggerRule, 'shell_command_check');
-  assert.equal(sonarOnlyLogs.items[0].statusLabel, '降级放行');
+  assert.equal(sonarOnlyLogs.items[0].statusLabel, 'Fallback Allowed');
 
   const legacyAllAuditLogs = queryRequestLogs(cacheDbPath, {
     scope: 'current',
@@ -1291,9 +1291,9 @@ test('safety_audit_ledger: Option B per-model rows, non-polluting USD total, con
   assert.equal(legacyAllAuditLogs.summary.avgCacheHitPct, null);
   assert.equal(legacyAllAuditLogs.summary.estimatedCostUsd, 0);
   const statusLabels = new Set(legacyAllAuditLogs.items.map((r) => r.statusLabel));
-  assert.equal(statusLabels.has('放行'), true);
-  assert.equal(statusLabels.has('升级复审'), true);
-  assert.equal(statusLabels.has('429 限流'), true);
+  assert.equal(statusLabels.has('Allowed'), true);
+  assert.equal(statusLabels.has('Escalated'), true);
+  assert.equal(statusLabels.has('429 Rate Limit'), true);
 
   // 53-week heatmap: includes concrete safety-* models, filters cleanly, and doesn't pollute USD total
   const hmAll = queryUsageHeatmap(cacheDbPath, { weeks: 4, nowMs: baseMs + 60_000 });

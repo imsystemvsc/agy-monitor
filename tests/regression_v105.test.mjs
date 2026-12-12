@@ -161,7 +161,7 @@ test('v1.0.5 mastery: thinking tags never leak prose or discard visible content,
       ReplacementContent: 'const a = 1;\nconst b = 3;\nconst c = 4;',
     },
   });
-  assert.equal(editItem.categoryLabel, '编辑了文件');
+  assert.equal(editItem.categoryLabel, 'Edited files');
   assert.equal(editItem.add, '+3');
   assert.equal(editItem.del, '-2');
 
@@ -175,7 +175,7 @@ test('v1.0.5 mastery: thinking tags never leak prose or discard visible content,
       ],
     },
   });
-  assert.equal(multiItem.categoryLabel, '编辑了文件');
+  assert.equal(multiItem.categoryLabel, 'Edited files');
   assert.equal(multiItem.add, '+3');
   assert.equal(multiItem.del, '-3');
 });

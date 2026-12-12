@@ -593,7 +593,7 @@ export function createBoostMcpDispatcher({ corePaths, getBoostConfig } = {}) {
                 type: 'text',
                 text: JSON.stringify({
                   ok: false,
-                  error: `功能未开启：请在 AGY 控制台「增强」分页启用 ${spec.feature} 后重试。`,
+                  error: `Feature disabled: enable ${spec.feature} in the AGY Console "Boost" tab and retry.`,
                 }),
               },
             ],

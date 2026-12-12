@@ -67,18 +67,18 @@ const POLLUTED_NODE_NAME_RE =
 export function classifyExitGeo(rawLoc) {
   const loc = String(rawLoc || '').trim().toUpperCase();
   if (!/^[A-Z]{2}$/.test(loc)) {
-    return { loc: '', risk: 'unknown', label: '未识别', severity: 'muted' };
+    return { loc: '', risk: 'unknown', label: 'Unknown', severity: 'muted' };
   }
   if (POLLUTED_GEO_CODES.has(loc)) {
-    return { loc, risk: 'polluted', label: `${loc} · 疑似送中/不支持`, severity: 'warn' };
+    return { loc, risk: 'polluted', label: `${loc} · Restricted / Unsupported`, severity: 'warn' };
   }
   if (RESTRICTED_GEO_CODES.has(loc)) {
-    return { loc, risk: 'restricted', label: `${loc} · 受限地区`, severity: 'warn' };
+    return { loc, risk: 'restricted', label: `${loc} · Restricted Region`, severity: 'warn' };
   }
   if (CLEAN_GEO_CODES.has(loc)) {
-    return { loc, risk: 'clean', label: `${loc} · 洁净可用`, severity: 'good' };
+    return { loc, risk: 'clean', label: `${loc} · Clean`, severity: 'good' };
   }
-  return { loc, risk: 'other', label: `${loc} · 非主力区`, severity: 'tip' };
+  return { loc, risk: 'other', label: `${loc} · Non-Primary Region`, severity: 'tip' };
 }
 
 export function isPollutedGeoNodeName(nodeName) {
@@ -186,7 +186,7 @@ export async function probeExitGeo({
       colo: '',
       warp: '',
       risk: 'unknown',
-      label: '检测失败',
+      label: 'Check Failed',
       severity: 'muted',
       error: err?.message || 'geo_probe_failed',
       latencyMs: Number((performance.now() - tStart).toFixed(1)),
@@ -1213,7 +1213,7 @@ export async function switchClashGroupNode({
   requestFn = clashApiRequest,
 } = {}) {
   if (!isIsolatedAiGroupName(groupName)) {
-    return { ok: false, error: '安全拦截：仅允许切换独立 AI/Gemini 分流组，禁止修改前台主节点组' };
+    return { ok: false, error: 'Blocked: only isolated AI/Gemini policy groups can be switched; foreground proxy groups cannot be modified' };
   }
   const resp = await requestFn(controllerUrl, `/proxies/${encodeURIComponent(groupName)}`, {
     method: 'PUT',
@@ -1371,11 +1371,11 @@ export async function runGeminiNetworkCheckup({
           ok: false,
           loc: '',
           risk: 'unknown',
-          label: '检测失败',
+          label: 'Check Failed',
           severity: 'muted',
           error: err?.message || 'geo_probe_failed',
         }))
-      : Promise.resolve({ ok: false, loc: '', risk: 'unknown', label: '未检测', severity: 'muted' }),
+      : Promise.resolve({ ok: false, loc: '', risk: 'unknown', label: 'Not Checked', severity: 'muted' }),
   ]);
 
   const secondaryEndpoint = secondaryRaw
@@ -1391,7 +1391,7 @@ export async function runGeminiNetworkCheckup({
         error: secondaryRaw.ok ? '' : String(secondaryRaw.error || 'probe_failed'),
       }
     : null;
-  const exitGeo = exitGeoRaw && typeof exitGeoRaw === 'object' ? exitGeoRaw : { ok: false, loc: '', risk: 'unknown', label: '未检测', severity: 'muted' };
+  const exitGeo = exitGeoRaw && typeof exitGeoRaw === 'object' ? exitGeoRaw : { ok: false, loc: '', risk: 'unknown', label: 'Not Checked', severity: 'muted' };
 
   let warmPoolSamples = [];
   if (warmKeeper && typeof warmKeeper.probeWarmHead === 'function' && warmKeeper.getStatus?.().active) {
@@ -1416,34 +1416,34 @@ export async function runGeminiNetworkCheckup({
     recommendations.push({
       level: 'warn',
       code: 'geo_polluted',
-      text: `检测到出口地区为 ${exitGeo.loc}（疑似送中/非支持区），即使延迟低也易触发 403、降级或限流，建议改用 US/JP/SG/TW 洁净节点。`,
+      text: `Exit region detected as ${exitGeo.loc} (unsupported/restricted); even with low latency this often triggers 403s, downgrades, or rate limits. Switch to a clean US/JP/SG/TW node.`,
     });
   } else if (exitGeo.risk === 'restricted') {
     recommendations.push({
       level: 'warn',
       code: 'geo_restricted',
-      text: `检测到出口地区为 ${exitGeo.loc}（Google AI 受限地区），建议切换至 US/JP/SG 等支持地区节点。`,
+      text: `Exit region detected as ${exitGeo.loc} (Google AI restricted region); switch to a supported US/JP/SG node.`,
     });
   }
   if (secondaryEndpoint && !secondaryEndpoint.ok) {
     recommendations.push({
       level: 'warn',
       code: 'secondary_endpoint_unreachable',
-      text: `双端点校验异常：${secondaryEndpoint.host} 不可达（${secondaryEndpoint.error || '超时'}），疑似分流遗漏或线路污染，可复制下方专属分流覆写。`,
+      text: `Dual-endpoint check failed: ${secondaryEndpoint.host} unreachable (${secondaryEndpoint.error || 'timeout'}). Possible routing leak or polluted route; copy the routing override below.`,
     });
   }
   if (doubleProxyRisk) {
     recommendations.push({
       level: 'warn',
       code: 'double_proxy_tun',
-      text: `检测到虚拟网卡（${tunIfaces[0]}）与系统代理同时开启，建议关闭其一避免双重套娃降速。`,
+      text: `Detected virtual TUN adapter (${tunIfaces[0]}) running alongside system proxy; disable one to avoid double-proxying overhead.`,
     });
   }
   if (!netCfg.disableQuic) {
     recommendations.push({
       level: 'tip',
       code: 'enable_disable_quic',
-      text: '建议开启「禁用 QUIC」，避免国内运营商 UDP QoS 导致 1–3s 黑洞回退。',
+      text: 'Consider enabling "Disable QUIC" to avoid ISP UDP QoS blackholes causing 1–3s fallback delays.',
     });
   }
   if (
@@ -1457,7 +1457,7 @@ export async function runGeminiNetworkCheckup({
     recommendations.push({
       level: 'tip',
       code: 'prefer_http1',
-      text: `实测 HTTP/1.1（${h1.coldTtfb.mean}ms）比 HTTP/2（${h2.coldTtfb.mean ?? '失败'}ms）更稳更快，可考虑开启「强制 HTTP/1.1」。`,
+      text: `Measured HTTP/1.1 (${h1.coldTtfb.mean}ms) is faster/more stable than HTTP/2 (${h2.coldTtfb.mean ?? 'failed'}ms); consider enabling "Force HTTP/1.1".`,
     });
   }
   if (h2.coldTtfb.mean !== null && h2.warmTtfb.mean !== null && h2.coldTtfb.mean > h2.warmTtfb.mean * 1.8) {
@@ -1466,20 +1466,20 @@ export async function runGeminiNetworkCheckup({
     recommendations.push({
       level: 'ok',
       code: 'warm_keepalive_gain',
-      text: `热连接复用（${h2.warmTtfb.mean}ms）比冷建连（${h2.coldTtfb.mean}ms）快 ${saved}ms（-${pct}%），保持隧道预热可显著减少首包毛刺。`,
+      text: `Warm connection reuse (${h2.warmTtfb.mean}ms) is ${saved}ms (-${pct}%) faster than cold connect (${h2.coldTtfb.mean}ms); keep Tunnel Keep-Alive enabled to reduce first-packet jitter.`,
     });
   }
   if (clash.detected && !clash.authorized) {
     recommendations.push({
       level: 'tip',
       code: 'clash_needs_secret',
-      text: `已发现本机 Clash/Mihomo（${clash.url}），如需独立 AI 组测速，请填入控制密钥 Secret（当前「跟随设置」无需密钥）。`,
+      text: `Detected local Clash/Mihomo (${clash.url}); enter the controller Secret to benchmark isolated AI groups (no Secret needed in "Follow" mode).`,
     });
   } else if (clash.detected && clash.authorized && clash.isolatedGroups.length === 0) {
     recommendations.push({
       level: 'tip',
       code: 'no_isolated_ai_group',
-      text: '未检测到独立 AI/Gemini 策略组；为保护前台节点，可点击下方复制 Mihomo 专属分流覆写。',
+      text: 'No isolated AI/Gemini policy group detected; copy the Mihomo routing override below to avoid affecting foreground nodes.',
     });
   }
 

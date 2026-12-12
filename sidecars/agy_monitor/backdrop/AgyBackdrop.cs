@@ -141,7 +141,7 @@ namespace AgyBackdropCompanion
         {
             if (isFull || resetTimeMs <= 0L) return "";
             long diff = resetTimeMs - nowMs;
-            if (diff <= 0L) return "即将重置";
+            if (diff <= 0L) return "Resetting";
             long mins = (long)Math.Ceiling(diff / 60000.0);
             if (mins < 60L) return mins.ToString(CultureInfo.InvariantCulture) + "m";
             double hours = diff / 3600000.0;
@@ -186,7 +186,7 @@ namespace AgyBackdropCompanion
             out HudQuotaBucket fiveHour,
             out HudQuotaBucket weekly)
         {
-            groupLabel = "账号";
+            groupLabel = "Account";
             fiveHour = null;
             weekly = null;
             if (data == null) return;
@@ -1443,7 +1443,7 @@ namespace AgyBackdropCompanion
             closeBtn.HorizontalAlignment = System.Windows.HorizontalAlignment.Right;
             closeBtn.VerticalAlignment = VerticalAlignment.Top;
             closeBtn.Margin = new Thickness(0, 18, 18, 0);
-            closeBtn.ToolTip = "关闭预览 (Esc)";
+            closeBtn.ToolTip = "Close Preview (Esc)";
             closeBtn.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs e)
             {
                 e.Handled = true;
@@ -1486,7 +1486,7 @@ namespace AgyBackdropCompanion
             );
             zoomOutBtn.Width = 24;
             zoomOutBtn.Height = 22;
-            zoomOutBtn.ToolTip = "缩小 (-)";
+            zoomOutBtn.ToolTip = "Zoom Out (-)";
             zoomOutBtn.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs e)
             {
                 e.Handled = true;
@@ -1510,7 +1510,7 @@ namespace AgyBackdropCompanion
                 CornerRadius = new CornerRadius(6),
                 Background = System.Windows.Media.Brushes.Transparent,
                 Cursor = System.Windows.Input.Cursors.Hand,
-                ToolTip = "还原 100% (0)",
+                ToolTip = "Reset 100% (0)",
                 Child = _zoomPctText
             };
             zoomResetBtn.MouseEnter += delegate { zoomResetBtn.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(220, 56, 62, 82)); };
@@ -1535,7 +1535,7 @@ namespace AgyBackdropCompanion
             );
             zoomInBtn.Width = 24;
             zoomInBtn.Height = 22;
-            zoomInBtn.ToolTip = "放大 (+)";
+            zoomInBtn.ToolTip = "Zoom In (+)";
             zoomInBtn.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs e)
             {
                 e.Handled = true;
@@ -1563,7 +1563,7 @@ namespace AgyBackdropCompanion
             };
 
             var openFileBtn = MakePillButton(
-                "打开文件",
+                "Open File",
                 uiFont,
                 11.5,
                 FontWeights.Medium,
@@ -1574,7 +1574,7 @@ namespace AgyBackdropCompanion
                 12,
                 new Thickness(11, 4, 11, 4)
             );
-            openFileBtn.ToolTip = "使用系统默认程序打开图片";
+            openFileBtn.ToolTip = "Open image with default system app";
             openFileBtn.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs e)
             {
                 e.Handled = true;
@@ -1582,7 +1582,7 @@ namespace AgyBackdropCompanion
             };
 
             var openFolderBtn = MakePillButton(
-                "打开所在位置 ↗",
+                "Reveal in Folder ↗",
                 uiFont,
                 11.5,
                 FontWeights.SemiBold,
@@ -1594,7 +1594,7 @@ namespace AgyBackdropCompanion
                 new Thickness(12, 4, 12, 4)
             );
             openFolderBtn.Margin = new Thickness(7, 0, 0, 0);
-            openFolderBtn.ToolTip = "在文件管理器中定位并选中该文件";
+            openFolderBtn.ToolTip = "Locate and select this file in File Explorer";
             openFolderBtn.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs e)
             {
                 e.Handled = true;
@@ -2136,7 +2136,7 @@ namespace AgyBackdropCompanion
                 BorderBrush = _ringBorderBrush,
                 VerticalAlignment = VerticalAlignment.Center,
                 Cursor = System.Windows.Input.Cursors.Hand,
-                ToolTip = "点击选择底部显示项",
+                ToolTip = "Click to choose bottom HUD items",
                 Child = ringInner
             };
 
@@ -2170,7 +2170,7 @@ namespace AgyBackdropCompanion
                 FontSize = 11.0,
                 Foreground = new SolidColorBrush(System.Windows.Media.Color.FromArgb(110, 255, 255, 255))
             };
-            _cacheLblRun = new Run("缓存 ")
+            _cacheLblRun = new Run("Cache ")
             {
                 FontFamily = uiFont,
                 FontSize = 10.0,
@@ -2222,7 +2222,7 @@ namespace AgyBackdropCompanion
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
                 Cursor = System.Windows.Input.Cursors.Hand,
-                ToolTip = "点击选择底部显示项",
+                ToolTip = "Click to choose bottom HUD items",
                 Child = _metaText
             };
             _metaWrap = new Border
@@ -2374,7 +2374,7 @@ namespace AgyBackdropCompanion
                 BorderBrush = _quotaBorderBrush,
                 VerticalAlignment = VerticalAlignment.Center,
                 Cursor = System.Windows.Input.Cursors.Hand,
-                ToolTip = "账号剩余额度（左 5h · 右周）· 点击选择底部显示项",
+                ToolTip = "Account Remaining Quota (Left 5h · Right Weekly) · Click to choose bottom HUD items",
                 Child = quotaInner
             };
 
@@ -2414,7 +2414,7 @@ namespace AgyBackdropCompanion
                 BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(44, 255, 255, 255)),
                 VerticalAlignment = VerticalAlignment.Center,
                 Cursor = System.Windows.Input.Cursors.Hand,
-                ToolTip = "点击选择底部显示项",
+                ToolTip = "Click to choose bottom HUD items",
                 Visibility = Visibility.Collapsed,
                 Child = emptyGlyph
             };
@@ -2651,7 +2651,7 @@ namespace AgyBackdropCompanion
                 string pctLabel = string.Format("{0}%", pct);
                 _pctText.Text = pctLabel;
                 _pctTextDipW = Math.Ceiling(MeasureTextDipWidth(pctLabel, 11.0) + 10.0);
-                _ringPill.ToolTip = string.Format("上下文占用 {0}% · 点击选择底部显示项", pct);
+                _ringPill.ToolTip = string.Format("Context {0}% · Click to choose bottom HUD items", pct);
 
                 System.Windows.Media.Color arcColor;
                 if (pct >= 90)
@@ -2716,7 +2716,7 @@ namespace AgyBackdropCompanion
             {
                 _cacheValStr = nextCacheValStr;
                 _cacheValRun.Text = _cacheValStr;
-                _cacheDipW = MeasureTextDipWidth("缓存 " + _cacheValStr, 11.0);
+                _cacheDipW = MeasureTextDipWidth("Cache " + _cacheValStr, 11.0);
                 widthsChanged = true;
             }
             if (!string.Equals(nextModelStr, _modelStr, StringComparison.Ordinal))
@@ -2785,7 +2785,7 @@ namespace AgyBackdropCompanion
                 _quotaShortDipW = 55.0 + _q5hShortDipW + _qWkShortDipW;
                 _lastQuotaDisplayMode = -1;
                 _quotaPill.ToolTip = string.Format(
-                    "{0} 剩余额度 · 5h {1} · 周 {2} · 点击选择底部显示项",
+                    "{0} Remaining · 5h {1} · Weekly {2} · Click to choose bottom HUD items",
                     qLabel,
                     _q5hStr,
                     _qWkStr
@@ -3160,7 +3160,7 @@ namespace AgyBackdropCompanion
             var uiFont = new System.Windows.Media.FontFamily("Segoe UI, Microsoft YaHei UI");
             var caption = new TextBlock
             {
-                Text = "打开方式：右上角 Plugins → AGY 控制台",
+                Text = "How to open: Top-right Plugins → AGY Console",
                 FontFamily = uiFont,
                 FontSize = 11,
                 FontWeight = FontWeights.SemiBold,
@@ -3396,7 +3396,7 @@ namespace AgyBackdropCompanion
 
             var titleText = new TextBlock
             {
-                Text = "底部状态栏显示",
+                Text = "Bottom Status Bar",
                 FontFamily = uiFont,
                 FontSize = 11.5,
                 FontWeight = FontWeights.SemiBold,
@@ -3433,27 +3433,27 @@ namespace AgyBackdropCompanion
                 Margin = new Thickness(4, 0, 4, 4)
             };
 
-            Border speedBorder = CreateToggleRow("生成速率", uiFont, monoFont, out _speedRow, delegate
+            Border speedBorder = CreateToggleRow("Speed", uiFont, monoFont, out _speedRow, delegate
             {
                 _display.showSpeed = !_display.showSpeed;
                 EmitDisplayChanged();
             });
-            Border cacheBorder = CreateToggleRow("缓存命中", uiFont, monoFont, out _cacheRow, delegate
+            Border cacheBorder = CreateToggleRow("Cache Hit", uiFont, monoFont, out _cacheRow, delegate
             {
                 _display.showCacheHit = !_display.showCacheHit;
                 EmitDisplayChanged();
             });
-            Border modelBorder = CreateToggleRow("上游模型", uiFont, monoFont, out _modelRow, delegate
+            Border modelBorder = CreateToggleRow("Upstream Model", uiFont, monoFont, out _modelRow, delegate
             {
                 _display.showModel = !_display.showModel;
                 EmitDisplayChanged();
             });
-            Border contextBorder = CreateToggleRow("上下文占用", uiFont, monoFont, out _contextRow, delegate
+            Border contextBorder = CreateToggleRow("Context Usage", uiFont, monoFont, out _contextRow, delegate
             {
                 _display.showContext = !_display.showContext;
                 EmitDisplayChanged();
             });
-            _quotaRowBorder = CreateToggleRow("账号剩余额度", uiFont, monoFont, out _quotaRow, delegate
+            _quotaRowBorder = CreateToggleRow("Remaining Quota", uiFont, monoFont, out _quotaRow, delegate
             {
                 _display.showQuota = !_display.showQuota;
                 EmitDisplayChanged();
@@ -3486,7 +3486,7 @@ namespace AgyBackdropCompanion
             };
             var guideLabel = new TextBlock
             {
-                Text = "如何打开 AGY 控制台",
+                Text = "How to open AGY Console",
                 FontFamily = uiFont,
                 FontSize = 11.5,
                 Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(186, 194, 214)),
@@ -5682,25 +5682,25 @@ namespace AgyBackdropCompanion
 
             _trayMenu = new ContextMenuStrip();
             var menu = _trayMenu;
-            _statusMenuItem = new ToolStripMenuItem("AGY 桌面伴侣");
+            _statusMenuItem = new ToolStripMenuItem("AGY Companion");
             _statusMenuItem.Enabled = false;
             menu.Items.Add(_statusMenuItem);
             menu.Items.Add(new ToolStripSeparator());
 
-            _pauseMenuItem = new ToolStripMenuItem("暂停贴背壁纸");
+            _pauseMenuItem = new ToolStripMenuItem("Pause Backdrop");
             _pauseMenuItem.Click += delegate
             {
                 _dispatcher.BeginInvoke(new Action(delegate
                 {
                     _pausedByTray = !_pausedByTray;
-                    _pauseMenuItem.Text = _pausedByTray ? "恢复贴背壁纸" : "暂停贴背壁纸";
+                    _pauseMenuItem.Text = _pausedByTray ? "Resume Backdrop" : "Pause Backdrop";
                     SyncAllWindows(true);
                     WriteStatusFile(true);
                 }));
             };
             menu.Items.Add(_pauseMenuItem);
 
-            _hudMenuItem = new ToolStripMenuItem("显示输入框状态胶囊 (HUD)");
+            _hudMenuItem = new ToolStripMenuItem("Show Composer HUD Pill");
             _hudMenuItem.Checked = _hudEnabledByTray;
             _hudMenuItem.Click += delegate
             {
@@ -5717,7 +5717,7 @@ namespace AgyBackdropCompanion
             };
             menu.Items.Add(_hudMenuItem);
 
-            var reloadItem = new ToolStripMenuItem("立即刷新配置");
+            var reloadItem = new ToolStripMenuItem("Reload Config Now");
             reloadItem.Click += delegate
             {
                 _dispatcher.BeginInvoke(new Action(delegate
@@ -5730,7 +5730,7 @@ namespace AgyBackdropCompanion
             };
             menu.Items.Add(reloadItem);
 
-            var trimItem = new ToolStripMenuItem("立即释放内存");
+            var trimItem = new ToolStripMenuItem("Free Memory Now");
             trimItem.Click += delegate
             {
                 ThreadPool.QueueUserWorkItem(delegate
@@ -5741,7 +5741,7 @@ namespace AgyBackdropCompanion
             menu.Items.Add(trimItem);
 
             menu.Items.Add(new ToolStripSeparator());
-            var exitItem = new ToolStripMenuItem("退出并还原主窗不透明");
+            var exitItem = new ToolStripMenuItem("Exit & Restore Window Opacity");
             exitItem.Click += delegate
             {
                 _dispatcher.BeginInvoke(new Action(ShutdownGracefully));
@@ -5751,7 +5751,7 @@ namespace AgyBackdropCompanion
             _trayIcon = new NotifyIcon
             {
                 Icon = _trayIconGlyph,
-                Text = "AGY 桌面伴侣（壁纸 + 输入框 HUD）",
+                Text = "AGY Companion (Backdrop + Composer HUD)",
                 ContextMenuStrip = _trayMenu,
                 Visible = true
             };
@@ -8690,8 +8690,8 @@ namespace AgyBackdropCompanion
 
                 if (_statusMenuItem != null)
                 {
-                    string stateDesc = _pausedByTray ? "已暂停" : activeEffect ? "壁纸运行中" : "待机";
-                    _statusMenuItem.Text = string.Format("AGY 桌面伴侣 · {0} ({1} 窗)", stateDesc, _tracked.Count);
+                    string stateDesc = _pausedByTray ? "Paused" : activeEffect ? "Wallpaper Active" : "Idle";
+                    _statusMenuItem.Text = string.Format("AGY Companion · {0} ({1} win)", stateDesc, _tracked.Count);
                 }
             }
             finally

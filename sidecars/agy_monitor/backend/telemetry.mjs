@@ -1144,17 +1144,17 @@ function classifyRequestStatus(stepType, rawStatus, errorText) {
   const err = typeof errorText === 'string' ? errorText.trim() : '';
   if (stepType === 'ERROR_MESSAGE' || upper === 'ERROR') {
     if (/stream\s+was\s+interrupted/i.test(err)) {
-      return { status: 'error', statusLabel: '流中断' };
+      return { status: 'error', statusLabel: 'Stream Interrupted' };
     }
     if (/\battempt\s+\d+/i.test(err)) {
-      return { status: 'error', statusLabel: '重试失败' };
+      return { status: 'error', statusLabel: 'Retry Failed' };
     }
-    return { status: 'error', statusLabel: '失败' };
+    return { status: 'error', statusLabel: 'Failed' };
   }
   if (upper === 'RUNNING') {
-    return { status: 'running', statusLabel: '进行中' };
+    return { status: 'running', statusLabel: 'Running' };
   }
-  return { status: 'ok', statusLabel: '成功' };
+  return { status: 'ok', statusLabel: 'OK' };
 }
 
 /**
@@ -1586,17 +1586,17 @@ export function queryRequestLogs(cacheDbPath, opts = {}) {
       const errText = typeof r.error_text === 'string' ? r.error_text.trim() : '';
 
       let rowStatus = 'ok';
-      let statusLabel = '放行';
+      let statusLabel = 'Allowed';
       if (rawStatus === 'rate_limited' || /(?:^|\b)429(?:\b|$)|resource_exhausted/i.test(errText)) {
         rowStatus = 'error';
-        statusLabel = '429 限流';
+        statusLabel = '429 Rate Limit';
       } else if (rawStatus !== 'ok') {
         rowStatus = 'error';
-        statusLabel = '失败';
+        statusLabel = 'Failed';
       } else if (triggered) {
-        statusLabel = stage === 3 ? '拦截' : '升级复审';
+        statusLabel = stage === 3 ? 'Blocked' : 'Escalated';
       } else if (fallback) {
-        statusLabel = '降级放行';
+        statusLabel = 'Fallback Allowed';
       }
 
       const auditRefCostUsd =
@@ -1844,31 +1844,31 @@ export function queryRequestLogs(cacheDbPath, opts = {}) {
 
       if (prevEffModel !== curEffModel) {
         cur.cacheDropReason = 'model_switch';
-        cur.cacheDropDetail = `切换模型导致缓存重建（${prevEffModel || '未知'} → ${curEffModel || '未知'}）`;
+        cur.cacheDropDetail = `Model switch rebuilt cache (${prevEffModel || 'unknown'} → ${curEffModel || 'unknown'})`;
       } else if (hasBetweenCheckpoint) {
         cur.cacheDropReason = 'compact_reset';
-        cur.cacheDropDetail = `上下文压缩（/compact）重建前缀（${fmtK(prev.totalInput)} → ${fmtK(cur.totalInput)}）`;
+        cur.cacheDropDetail = `Context compaction (/compact) rebuilt prefix (${fmtK(prev.totalInput)} → ${fmtK(cur.totalInput)})`;
       } else if (prevTier && curTier && prevTier !== curTier) {
         cur.cacheDropReason = 'tier_switch';
-        cur.cacheDropDetail = `同模型切换思考档位，缓存池不互通（${prevTier} → ${curTier}）`;
+        cur.cacheDropDetail = `Thinking tier switched on same model; separate cache pools (${prevTier} → ${curTier})`;
       } else if (cur.status === 'error') {
         cur.cacheDropReason = 'error_retry';
-        cur.cacheDropDetail = `本次请求异常或被拦截，未命中缓存`;
+        cur.cacheDropDetail = 'Request failed or was blocked; cache missed';
       } else if (gapMs > 5 * 60_000) {
         cur.cacheDropReason = 'idle_ttl';
-        cur.cacheDropDetail = `空闲 ${gapMin}m 超过服务端缓存保活期`;
+        cur.cacheDropDetail = `Idle ${gapMin}m exceeded server cache TTL`;
       } else if (prev.status === 'error' || hasBetweenError) {
         cur.cacheDropReason = 'error_retry';
-        cur.cacheDropDetail = `上轮异常报错后重试，导致缓存失效`;
+        cur.cacheDropDetail = 'Retry after previous error invalidated cache';
       } else if (cur.totalInput < prev.totalInput * 0.55) {
         cur.cacheDropReason = 'host_restart';
-        cur.cacheDropDetail = `上下文骤降（${fmtK(prev.totalInput)} → ${fmtK(cur.totalInput)}），疑似回溯或宿主重建`;
+        cur.cacheDropDetail = `Context dropped sharply (${fmtK(prev.totalInput)} → ${fmtK(cur.totalInput)}); likely rewind or host rebuild`;
       } else if (cur.cacheRead > 0) {
         cur.cacheDropReason = 'prefix_break';
-        cur.cacheDropDetail = `仅命中前 ${fmtK(cur.cacheRead)}（${cur.cacheHitPct}%），后续历史前缀失效或分片被驱逐`;
+        cur.cacheDropDetail = `Matched only first ${fmtK(cur.cacheRead)} (${cur.cacheHitPct}%); trailing history invalidated or evicted`;
       } else {
         cur.cacheDropReason = 'cache_evict';
-        cur.cacheDropDetail = `活跃期内缓存归零（多为服务端切节点/KV驱逐，偶见规则或工具变更）`;
+        cur.cacheDropDetail = 'Cache dropped to zero while active (likely server routing/KV eviction, or rule/tool change)';
       }
       cacheDropCount += 1;
     }
@@ -2767,15 +2767,15 @@ function parseHotspotsFromTranscript(filePath, limit = 5) {
       const label =
         kind === 'tool'
           ? toolName
-            ? `工具输出 · ${toolName}`
-            : `工具输出 #${stepIdx}`
+            ? `Tool Output · ${toolName}`
+            : `Tool Output #${stepIdx}`
           : kind === 'user'
-            ? `用户输入 #${stepIdx}`
+            ? `User Input #${stepIdx}`
             : kind === 'thinking'
-              ? `模型思考 #${stepIdx}`
+              ? `Model Thinking #${stepIdx}`
               : kind === 'system'
-                ? `系统注入 #${stepIdx}`
-                : `模型回复 #${stepIdx}`;
+                ? `System Inject #${stepIdx}`
+                : `Model Reply #${stepIdx}`;
 
       entries.push({
         stepIndex: stepIdx,
@@ -2870,11 +2870,11 @@ function queryContextHotspotsFromDb(db, { convId, totalUsed = 0, appDataDir = ''
           toolName: '',
           label:
             deltaIn > outTok * 1.8
-              ? `第 #${stepIndex} 步上下文增量（工具/附件）`
+              ? `Step #${stepIndex} context delta (tools/attachments)`
               : hasTools
-                ? `第 #${stepIndex} 步回复与工具调用`
-                : `第 #${stepIndex} 步模型回复`,
-          preview: `${String(r.model || '').trim() || '模型'} · 新增约 ${estTokens.toLocaleString('en-US')} tok`,
+                ? `Step #${stepIndex} reply & tool calls`
+                : `Step #${stepIndex} model reply`,
+          preview: `${String(r.model || '').trim() || 'Model'} · +${estTokens.toLocaleString('en-US')} tok est.`,
           estTokens,
           chars,
           createdAtMs,
@@ -2885,8 +2885,8 @@ function queryContextHotspotsFromDb(db, { convId, totalUsed = 0, appDataDir = ''
           stepIndex,
           kind: stType === 'USER_INPUT' ? 'user' : 'tool',
           toolName: '',
-          label: stType === 'USER_INPUT' ? `用户输入 #${stepIndex}` : `工具输出 #${stepIndex}`,
-          preview: `约 ${chars.toLocaleString('en-US')} 字符`,
+          label: stType === 'USER_INPUT' ? `User Input #${stepIndex}` : `Tool Output #${stepIndex}`,
+          preview: `~${chars.toLocaleString('en-US')} chars`,
           estTokens,
           chars,
           createdAtMs,
@@ -2943,14 +2943,14 @@ function escapeCsvCell(val) {
 }
 
 const DROP_REASON_ZH = {
-  model_switch: '切换模型',
-  tier_switch: '切换档位',
-  compact_reset: '对话压缩',
-  idle_ttl: '空闲超时',
-  error_retry: '异常重试',
-  host_restart: '宿主重建',
-  prefix_break: '部分失效',
-  cache_evict: '节点穿透',
+  model_switch: 'Model Switch',
+  tier_switch: 'Tier Switch',
+  compact_reset: 'Compaction',
+  idle_ttl: 'Idle Timeout',
+  error_retry: 'Error Retry',
+  host_restart: 'Host Rebuild',
+  prefix_break: 'Partial Miss',
+  cache_evict: 'Cache Eviction',
 };
 
 /**
@@ -2976,16 +2976,16 @@ export async function buildUsageExportCsv(cacheDbPath, opts = {}) {
     const models = Array.isArray(snap?.tokenUsage?.models) ? snap.tokenUsage.models : [];
     lines.push(
       [
-        '模型',
-        '请求次数',
-        '总Token',
-        '未命中输入',
-        '缓存命中',
-        '输出Token',
-        '缓存命中率(%)',
-        '估算费用(USD)',
-        '占比(%)',
-        '类型',
+        'Model',
+        'Requests',
+        'Total Tokens',
+        'Uncached Input',
+        'Cache Read',
+        'Output Tokens',
+        'Cache Hit (%)',
+        'Est. Cost (USD)',
+        'Share (%)',
+        'Type',
       ]
         .map(escapeCsvCell)
         .join(',')
@@ -3002,7 +3002,7 @@ export async function buildUsageExportCsv(cacheDbPath, opts = {}) {
           m.cacheHitPct ?? '',
           m.isSafetyAudit ? (m.auditMeta?.estimatedRefCostUsd ?? '') : (m.estimatedCostUsd ?? ''),
           m.sharePct ?? 0,
-          m.isSafetyAudit ? '安全审查(估算)' : '常规调用',
+          m.isSafetyAudit ? 'Safety Audit (est.)' : 'Standard',
         ]
           .map(escapeCsvCell)
           .join(',')
@@ -3041,25 +3041,25 @@ export async function buildUsageExportCsv(cacheDbPath, opts = {}) {
 
     lines.push(
       [
-        '时间',
-        '会话标题',
-        '工作区',
-        '步骤',
-        '模型',
-        '请求模型',
-        '总输入',
-        '缓存命中',
-        '未命中输入',
-        '输出',
-        '思考Token',
-        '缓存命中率(%)',
-        '缓存失效原因',
+        'Time',
+        'Session Title',
+        'Workspace',
+        'Step',
+        'Model',
+        'Requested Model',
+        'Total Input',
+        'Cache Read',
+        'Uncached Input',
+        'Output',
+        'Thinking Tokens',
+        'Cache Hit (%)',
+        'Cache Drop Reason',
         'TTFT(ms)',
-        '耗时(ms)',
-        '速度(tok/s)',
-        '估算费用(USD)',
-        '状态',
-        '错误/备注',
+        'Duration (ms)',
+        'Speed (tok/s)',
+        'Est. Cost (USD)',
+        'Status',
+        'Error / Note',
       ]
         .map(escapeCsvCell)
         .join(',')

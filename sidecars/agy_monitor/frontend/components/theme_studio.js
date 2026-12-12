@@ -798,17 +798,17 @@ export function createThemeStudio({
     if (palette.builtin || BUILTIN_PALETTE_IDS.has(palette.id)) {
       const builtin = BUILTIN_PALETTES.find((p) => p.id === palette.id);
       if (builtin) {
-        return builtin.nameZh;
+        return builtin.nameEn || builtin.nameZh;
       }
     }
-    return palette.name || palette.nameZh || palette.nameEn || palette.id;
+    return palette.name || palette.nameEn || palette.nameZh || palette.id;
   };
 
   const getWallpaperDisplayName = (wpId) => {
     if (!wpId) return tr("theme.wallpaperNone", "未启用壁纸", "No wallpaper active");
     const builtin = BUILTIN_WALLPAPERS.find((w) => w.id === wpId);
     if (builtin) {
-      return builtin.nameZh;
+      return builtin.nameEn || builtin.nameZh;
     }
     const custom = state.customWallpapers.find((w) => w.id === wpId);
     if (custom) {
@@ -2499,7 +2499,7 @@ export function createThemeStudio({
       wallpaperThumbsRow.innerHTML = "";
       BUILTIN_WALLPAPERS.forEach((wp) => {
         const isCurrent = state.activeWallpaperId === wp.id;
-        const label = wp.nameZh;
+        const label = wp.nameEn || wp.nameZh;
 
         const btn = document.createElement("button");
         btn.type = "button";

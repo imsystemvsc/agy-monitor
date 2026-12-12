@@ -823,8 +823,8 @@ export function createAlertNotifier({
       channel: notify.webhookChannel,
       webhookUrl: notify.webhookUrl,
       webhookSecret: notify.webhookSecret,
-      title: '[AGY 控制台] 推送通道测试成功',
-      body: `这是一条来自 AGY 控制台的测试消息（通道：${notify.webhookChannel}，时间：${new Date(nowMs).toLocaleTimeString('zh-CN', { hour12: false })}）。后续将在任务完成、等待审批或异常烧额时提醒你。`,
+      title: '[AGY Console] Webhook Test Succeeded',
+      body: `Test message from AGY Console (channel: ${notify.webhookChannel}, time: ${new Date(nowMs).toLocaleTimeString('en-US', { hour12: false })}). Alerts will be sent here on task completion, approval requests, or abnormal burn.`,
       eventType: 'test',
       nowMs,
     });

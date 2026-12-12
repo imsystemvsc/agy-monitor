@@ -265,17 +265,17 @@ test('parseProgressTag, classifyToolCall, and buildMasterySnapshot align total p
   assert.equal(parsed.narrative, '我已经定位到刷新令牌没有排队锁，正加锁并跑测试。');
 
   // Tool classifications
-  assert.equal(classifyToolCall({ name: 'run_command', args: { CommandLine: 'npm test' } }).categoryLabel, '运行了命令');
+  assert.equal(classifyToolCall({ name: 'run_command', args: { CommandLine: 'npm test' } }).categoryLabel, 'Ran command');
   const editCls = classifyToolCall({
     name: 'edit_file',
     args: { Path: 'd:/repo/src/auth.js', Target: 'a\nb', Replacement: 'a\nb\nc\nd' },
   });
-  assert.equal(editCls.categoryLabel, '编辑了文件');
+  assert.equal(editCls.categoryLabel, 'Edited files');
   assert.equal(editCls.add, '+4');
   assert.equal(editCls.del, '-2');
   assert.equal(
     classifyToolCall({ name: 'read_file', args: { Path: 'd:/repo/src/auth.js', StartLine: 1, EndLine: 20 } }).categoryLabel,
-    '读取了文件',
+    'Read files',
   );
 
   // Synthetic master + subagent transcript & swarm board
@@ -361,8 +361,8 @@ test('parseProgressTag, classifyToolCall, and buildMasterySnapshot align total p
   });
   assert.equal(journey.progress, 72);
   assert.equal(journey.shortStatus, '加好排队锁复测');
-  assert.ok(journey.steps.some((s) => s.type === 'actions' && s.label.includes('读取了文件')));
-  assert.ok(journey.steps.some((s) => s.type === 'actions' && s.label === '编辑了文件' && s.defaultOpen === false));
+  assert.ok(journey.steps.some((s) => s.type === 'actions' && s.label.includes('Read files')));
+  assert.ok(journey.steps.some((s) => s.type === 'actions' && s.label === 'Edited files' && s.defaultOpen === false));
   assert.equal(
     journey.steps.filter((s) => s.type === 'actions').every((s) => s.defaultOpen === false),
     true,
@@ -399,8 +399,8 @@ test('parseProgressTag, classifyToolCall, and buildMasterySnapshot align total p
     },
     { selectedSessionId: masterId, sessionsMeta: { lastSeenByConv: {}, lastSeenByAgent: {} }, nowMs: Date.parse('2026-11-20T00:01:20Z') },
   );
-  assert.equal(doneSnapUnread.detailSession.master.stateLabel, '任务结束未读');
-  assert.equal(doneSnapUnread.sessions[0].tag, '结束未读');
+  assert.equal(doneSnapUnread.detailSession.master.stateLabel, 'Done (Unread)');
+  assert.equal(doneSnapUnread.sessions[0].tag, 'Unread');
 
   const doneSnapRead = await buildMasterySnapshot(
     paths,
@@ -419,11 +419,11 @@ test('parseProgressTag, classifyToolCall, and buildMasterySnapshot align total p
       nowMs: Date.parse('2026-11-20T00:02:00Z'),
     },
   );
-  assert.equal(doneSnapRead.detailSession.master.stateLabel, '任务结束');
+  assert.equal(doneSnapRead.detailSession.master.stateLabel, 'Done');
   assert.equal(doneSnapRead.detailSession.master.stateKind, 'done');
-  assert.equal(doneSnapRead.sessions[0].tag, '任务结束');
+  assert.equal(doneSnapRead.sessions[0].tag, 'Done');
   assert.equal(doneSnapRead.sessions[0].status, 'done');
-  assert.equal(doneSnapRead.detailSession.subs.every((sub) => sub.stateLabel === '任务结束' && sub.stateKind === 'done'), true);
+  assert.equal(doneSnapRead.detailSession.subs.every((sub) => sub.stateLabel === 'Done' && sub.stateKind === 'done'), true);
 });
 
 test('mastery strips Markdown from overview cards, keeps file:/// links intact in timeline, and strips stray path quotes', async (t) => {
@@ -434,7 +434,7 @@ test('mastery strips Markdown from overview cards, keeps file:/// links intact i
     name: 'read_file',
     args: { Path: '"d:\\workspace\\agy-plugin\\sidecars\\agy_monitor\\backend\\mastery.mjs"', StartLine: 10, EndLine: 20 },
   });
-  assert.equal(quotedRead.text, '读取 backend/mastery.mjs L10-20');
+  assert.equal(quotedRead.text, 'Read backend/mastery.mjs L10-20');
 
   // Linear-time ReDoS safety: malformed/unclosed Markdown links must finish in < 50ms
   const t0 = Date.now();
@@ -536,11 +536,11 @@ test('mastery strips Markdown from overview cards, keeps file:/// links intact i
   assert.equal(userSteps[1].isFollowup, false);
   assert.equal(userSteps[2].text, '顺便把操作列表默认收起');
   assert.equal(userSteps[2].isFollowup, true);
-  assert.equal(userSteps[2].label, '用户补充');
+  assert.equal(userSteps[2].label, 'User Follow-up');
   // Mid-run supplement keeps current run's progress & prior steps intact
   assert.equal(multiJourney.progress, 45);
   assert.ok(multiJourney.steps.some((s) => s.type === 'msg' && s.text.includes('原因是路径被直接截断')));
-  assert.ok(multiJourney.steps.some((s) => s.type === 'actions' && s.label === '编辑了文件' && s.defaultOpen === false));
+  assert.ok(multiJourney.steps.some((s) => s.type === 'actions' && s.label === 'Edited files' && s.defaultOpen === false));
 });
 
 test('openLocalPathTarget enters directories, opens parent dir for files, extracts user images, and separates progress tag from headings', async (t) => {

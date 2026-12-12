@@ -204,7 +204,7 @@ test('v1.4.9: 4-pool quota breakdown, runway estimation, and CSV export', async 
     assert.ok(csvRes.csv.startsWith('\uFEFF'));
     assert.ok(csvRes.rowCount >= 6);
     assert.ok(csvRes.csv.includes("'=HYPERLINK("), 'formula injection must be escaped');
-    assert.ok(csvRes.csv.includes('空闲超时'));
+    assert.ok(csvRes.csv.includes('Idle Timeout'));
 
     const summaryCsv = await buildUsageExportCsv(dbPath, {
       mode: 'summary',
@@ -329,11 +329,11 @@ test('granular cache drop attribution distinguishes compact_reset, tier_switch, 
 
     // Verify CSV export uses refined Chinese labels
     const csvRes = await buildUsageExportCsv(dbPath, { mode: 'requests', scope: 'current', range: '7d', convId: 'conv-g' });
-    assert.ok(csvRes.csv.includes('对话压缩'));
-    assert.ok(csvRes.csv.includes('切换档位'));
-    assert.ok(csvRes.csv.includes('异常重试'));
-    assert.ok(csvRes.csv.includes('部分失效'));
-    assert.ok(csvRes.csv.includes('节点穿透'));
+    assert.ok(csvRes.csv.includes('Compaction'));
+    assert.ok(csvRes.csv.includes('Tier Switch'));
+    assert.ok(csvRes.csv.includes('Error Retry'));
+    assert.ok(csvRes.csv.includes('Partial Miss'));
+    assert.ok(csvRes.csv.includes('Cache Eviction'));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

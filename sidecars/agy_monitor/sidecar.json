@@ -4,19 +4,19 @@
     "main.mjs"
   ],
   "restart_policy": "always",
-  "display_name": "AGY 控制台",
+  "display_name": "AGY Console",
   "description": "Live context pie, model token usage, sessions hub, prompt presets, 5h quota estimator, and theme studio.",
   "has_web_ui": true,
   "agent_permissions": {
     "allows_user_interactions": false
   },
   "ui_config": {
-    "display_name": "AGY 控制台",
+    "display_name": "AGY Console",
     "views": [
       {
         "path": "/",
         "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
-        "title": "AGY 控制台"
+        "title": "AGY Console"
       }
     ]
   }

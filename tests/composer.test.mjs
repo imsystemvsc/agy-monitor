@@ -208,7 +208,7 @@ test('POST /api/mastery/composer/send dispatches via official sidecarBridge.send
   );
 
   const userSteps = (snap.detailSession?.master?.journey?.steps || []).filter((s) => s.type === 'user');
-  const dispatchedBubble = userSteps.find((s) => s.label === '来自 AGY 控制台');
+  const dispatchedBubble = userSteps.find((s) => s.label === 'From AGY Console');
   assert.ok(dispatchedBubble, 'Dispatched composer message should appear as a user bubble in Main Agent timeline');
   assert.equal(dispatchedBubble.text, '/swarm 修复首页样式问题');
   assert.equal(dispatchedBubble.images?.length, 1);

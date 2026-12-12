@@ -370,7 +370,7 @@ test('queryRequestLogs returns per-request metrics, extracts error status/model,
 
   assert.equal(rErr.stepIndex, 3);
   assert.equal(rErr.status, 'error');
-  assert.equal(rErr.statusLabel, '重试失败');
+  assert.equal(rErr.statusLabel, 'Retry Failed');
   assert.equal(rErr.model, 'gemini-3.8-flash-high');
   assert.match(rErr.errorText, /503/);
 

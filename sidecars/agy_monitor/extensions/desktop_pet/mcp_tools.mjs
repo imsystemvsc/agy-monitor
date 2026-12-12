@@ -27,7 +27,7 @@ import {
 } from './sprite_processor.mjs';
 import { exportPetPreviewFiles } from './preview_builder.mjs';
 
-const SIDECAR_LINK = '[AGY 控制台](sidecar://agy-monitor/agy_monitor/)';
+const SIDECAR_LINK = '[AGY Console](sidecar://agy-monitor/agy_monitor/)';
 const MAX_RAW_SHEET_BYTES = 24 * 1024 * 1024;
 const MAX_RAW_FRAME_BYTES = 12 * 1024 * 1024;
 const VALID_TRACKS = ['idle', 'running', 'unread', 'interact', 'walk', 'drag'];

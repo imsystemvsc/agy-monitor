@@ -55,7 +55,7 @@ export function trimKidSummary(raw, maxLen = 10) {
 }
 
 export function formatDurationZh(ms) {
-  if (!Number.isFinite(ms) || ms <= 0) return '刚启动';
+  if (!Number.isFinite(ms) || ms <= 0) return 'Just started';
   const totalSec = Math.max(1, Math.round(ms / 1000));
   if (totalSec < 60) return `${totalSec}s`;
   const mins = Math.floor(totalSec / 60);
@@ -308,7 +308,7 @@ export function classifyToolCall(tc) {
     const firstLine = cmdText.split(/\r?\n/).find((l) => l.trim()) || cmdText;
     return {
       category: 'cmd',
-      categoryLabel: '运行了命令',
+      categoryLabel: 'Ran command',
       kind: 'cmd',
       text: firstLine.slice(0, 120),
       command: cmdText.slice(0, 600),
@@ -324,13 +324,13 @@ export function classifyToolCall(tc) {
     const primaryPath = editedPaths[0] || '';
     const label =
       editedPaths.length > 1
-        ? `批量编辑 ${editedPaths.length} 个文件 (${shortBasename(primaryPath)} 等)`
+        ? `Batch edited ${editedPaths.length} files (${shortBasename(primaryPath)}, ...)`
         : primaryPath
-          ? `已编辑 ${shortBasename(primaryPath)}`
-          : '批量编辑文件';
+          ? `Edited ${shortBasename(primaryPath)}`
+          : 'Batch edited files';
     return {
       category: 'edit',
-      categoryLabel: '编辑了文件',
+      categoryLabel: 'Edited files',
       kind: 'edit',
       text: label.slice(0, 120),
       ...(primaryPath ? { filePath: primaryPath } : {}),
@@ -361,9 +361,9 @@ export function classifyToolCall(tc) {
     }
     return {
       category: 'edit',
-      categoryLabel: '编辑了文件',
+      categoryLabel: 'Edited files',
       kind: 'edit',
-      text: targetPath ? `已编辑 ${targetPath}` : `编辑文件 (${rawName})`,
+      text: targetPath ? `Edited ${targetPath}` : `Edit file (${rawName})`,
       ...(rawPath ? { filePath: rawPath } : {}),
       ...(addCount > 0 ? { add: `+${addCount}` } : {}),
       ...(delCount > 0 ? { del: `-${delCount}` } : {}),
@@ -384,11 +384,11 @@ export function classifyToolCall(tc) {
     const lineRange =
       args.StartLine && args.EndLine ? ` L${args.StartLine}-${args.EndLine}` : '';
     const query = args.Query || args.Pattern || '';
-    let desc = targetPath ? `读取 ${targetPath}${lineRange}` : `查看文件 (${rawName})`;
-    if (query) desc = `检索「${String(query).slice(0, 48)}」${targetPath ? ` @ ${targetPath}` : ''}`;
+    let desc = targetPath ? `Read ${targetPath}${lineRange}` : `View file (${rawName})`;
+    if (query) desc = `Search "${String(query).slice(0, 48)}"${targetPath ? ` @ ${targetPath}` : ''}`;
     return {
       category: 'read',
-      categoryLabel: '读取了文件',
+      categoryLabel: 'Read files',
       kind: 'read',
       text: desc.slice(0, 120),
       ...(rawPath ? { filePath: rawPath } : {}),
@@ -399,7 +399,7 @@ export function classifyToolCall(tc) {
     const q = String(args.query || args.Url || (Array.isArray(args.queries) ? args.queries.join(', ') : '') || rawName).trim();
     return {
       category: 'search',
-      categoryLabel: '检索了资料',
+      categoryLabel: 'Searched',
       kind: 'search',
       text: q.slice(0, 120),
     };
@@ -415,22 +415,22 @@ export function classifyToolCall(tc) {
     name === 'swarm_wait'
   ) {
     const syncVerbMap = {
-      invoke_subagent: '派发子 Agent',
-      send_message: '向协作方发消息',
-      manage_subagents: '管理子 Agent',
-      swarm: '调度蜂群成员',
-      post_message: '在协作板发消息',
-      read_board: '查看协作板消息',
-      swarm_wait: '等待协作消息',
+      invoke_subagent: 'Dispatched subagent',
+      send_message: 'Messaged collaborator',
+      manage_subagents: 'Managed subagents',
+      swarm: 'Scheduled swarm',
+      post_message: 'Posted to board',
+      read_board: 'Read board',
+      swarm_wait: 'Waiting on swarm',
     };
-    const verb = syncVerbMap[name] || '协同调度';
+    const verb = syncVerbMap[name] || 'Coordinated';
     const role = args.Role || args.name || args.Recipient || args.action || '';
     const msg = args.Prompt || args.Message || args.brief || args.text || '';
     const label = role ? `${verb}（${String(role).slice(0, 24)}）` : verb;
     const summary = msg ? `${label}：${String(msg).replace(/\s+/g, ' ').slice(0, 68)}` : label;
     return {
       category: 'sync',
-      categoryLabel: '协同了子 Agent',
+      categoryLabel: 'Coordinated subagent',
       kind: 'sync',
       text: summary.slice(0, 120),
     };
@@ -438,7 +438,7 @@ export function classifyToolCall(tc) {
 
   return {
     category: 'tool',
-    categoryLabel: '调用了工具',
+    categoryLabel: 'Called tool',
     kind: 'tool',
     text: rawName || 'tool_call',
   };
@@ -487,7 +487,7 @@ function buildActionGroupLabel(items) {
     }
     iconCounts.set(item.category, (iconCounts.get(item.category) || 0) + 1);
   }
-  const label = orderedLabels.slice(0, 2).join(' · ') || '执行了操作';
+  const label = orderedLabels.slice(0, 2).join(' · ') || 'Ran action';
   let icon = 'cmd';
   if (iconCounts.has('edit')) icon = 'edit';
   else if (iconCounts.has('cmd')) icon = 'cmd';
@@ -498,14 +498,14 @@ function buildActionGroupLabel(items) {
 }
 
 function deriveHeuristicStatus(latestCategories, isCompleted, isSleep) {
-  if (isCompleted) return '任务结束未读';
-  if (isSleep) return '休眠待命';
-  if (latestCategories.includes('edit')) return '改代码中';
-  if (latestCategories.includes('cmd')) return '跑命令校验';
-  if (latestCategories.includes('sync')) return '协同调度中';
-  if (latestCategories.includes('search')) return '查资料中';
-  if (latestCategories.includes('read')) return '读代码排查';
-  return '思考推进中';
+  if (isCompleted) return 'Done (Unread)';
+  if (isSleep) return 'Sleeping';
+  if (latestCategories.includes('edit')) return 'Editing code';
+  if (latestCategories.includes('cmd')) return 'Running check';
+  if (latestCategories.includes('sync')) return 'Coordinating';
+  if (latestCategories.includes('search')) return 'Searching';
+  if (latestCategories.includes('read')) return 'Reading code';
+  return 'Thinking';
 }
 
 function deriveHeuristicProgress(turnPlannerSteps, hasEdit, hasCmdAfterEdit, isCompleted, isSleep) {
@@ -706,7 +706,7 @@ export async function parseAgentJourney(
         text: userText,
         ...(userImages.length > 0 ? { images: userImages } : {}),
         isFollowup,
-        label: isMaster ? (isFollowup ? '用户补充' : '用户布置任务') : '来自「主 Agent」派单',
+        label: isMaster ? (isFollowup ? 'User Follow-up' : 'User Task') : 'From Primary Agent',
         stepIndex: Number(entry.step_index || i),
       });
       if (i === currentRunStartIdx) {
@@ -724,7 +724,7 @@ export async function parseAgentJourney(
           text: dispatched.text,
           ...(dispatched.images.length > 0 ? { images: dispatched.images } : {}),
           isFollowup: true,
-          label: '来自 AGY 控制台',
+          label: 'From AGY Console',
           stepIndex: Number(entry.step_index || i),
         });
         continue;
@@ -757,7 +757,7 @@ export async function parseAgentJourney(
         type: 'msg',
         text: narrativeText,
         progressPct: tag.percent,
-        statusTag: tag.summary || '推进中',
+        statusTag: tag.summary || 'In Progress',
       });
     } else if (rawContent) {
       flushActions();
@@ -857,7 +857,7 @@ export async function parseAgentJourney(
   const tagStatus = latestTag?.summary ? trimKidSummary(latestTag.summary, 10) : '';
   const heuristicStatus = deriveHeuristicStatus(latestCategories, isCompleted, isSleep);
   const shortStatus = isCompleted
-    ? '结束未读'
+    ? 'Done (Unread)'
     : tagStatus || extStatus || heuristicStatus;
 
   const heuristicPct = deriveHeuristicProgress(
@@ -896,42 +896,42 @@ export async function parseAgentJourney(
   } else if (brief) {
     rawTaskLine = stripMarkdownForPlainLine(brief).slice(0, 88);
   } else {
-    rawTaskLine = isSleep ? '当前休眠待命' : '正在推进当前任务';
+    rawTaskLine = isSleep ? 'Currently sleeping' : 'Working on current task';
   }
 
   let taskLine = rawTaskLine;
   if (taskLine && !/[\u4e00-\u9fff]/.test(taskLine)) {
     if (isCompleted) {
       if (/image|wallpaper|png|jpg|webp/i.test(taskLine)) {
-        taskLine = '已完成图片生成，结果已回传主 Agent';
+        taskLine = 'Image generation complete; returned to Primary Agent';
       } else if (/verif|check|test|audit|pass/i.test(taskLine)) {
-        taskLine = '已完成核验，结果已回传主 Agent';
+        taskLine = 'Check complete; returned to Primary Agent';
       } else if (lastActionGroup?.label) {
-        taskLine = `已完成（${lastActionGroup.label}），结果已回传主 Agent`;
+        taskLine = `Completed (${lastActionGroup.label}); returned to Primary Agent`;
       } else {
-        taskLine = '子任务已完成，结果已回传主 Agent';
+        taskLine = 'Subtask complete; returned to Primary Agent';
       }
     } else if (isSleep) {
-      taskLine = '当前休眠待命';
+      taskLine = 'Currently sleeping';
     } else if (lastActionGroup?.label) {
-      taskLine = `正在执行：${lastActionGroup.label}`;
+      taskLine = `Running: ${lastActionGroup.label}`;
     } else {
-      taskLine = '正在推进当前任务';
+      taskLine = 'Working on current task';
     }
   }
 
   const elapsedMs = turnStartMs > 0 ? Math.max(1000, (isCompleted && lastStepMs > turnStartMs ? lastStepMs : nowMs) - turnStartMs) : 0;
-  const durationPrefix = isSleep ? '已休眠 ' : '用时 ';
-  const duration = elapsedMs > 0 ? `${durationPrefix}${formatDurationZh(elapsedMs)}` : '刚启动';
+  const durationPrefix = isSleep ? 'Slept ' : 'Elapsed ';
+  const duration = elapsedMs > 0 ? `${durationPrefix}${formatDurationZh(elapsedMs)}` : 'Just started';
 
   const foot = isCompleted
-    ? '本角色任务已全部完成 · 等待你查收'
+    ? 'Role tasks complete · Ready for review'
     : isSleep
-      ? '当前处于休眠状态 · 等待唤醒后继续执行'
-      : `正在执行中 · ${shortStatus}`;
+      ? 'Sleeping · Waiting for wake-up'
+      : `Running · ${shortStatus}`;
 
   return {
-    brief: brief || '当前会话任务',
+    brief: brief || 'Current session task',
     openingThought,
     shortStatus,
     progress,
@@ -953,12 +953,12 @@ export async function parseAgentJourney(
 
 function buildCompactDigest(brief, steps) {
   const recent = steps.slice(-6).map((s) => {
-    if (s.type === 'user') return `[${s.label || '用户'}] ${stripMarkdownForPlainLine(s.text).slice(0, 120)}`;
-    if (s.type === 'msg') return `[汇报] ${stripMarkdownForPlainLine(s.text).slice(0, 140)}`;
+    if (s.type === 'user') return `[${s.label || 'User'}] ${stripMarkdownForPlainLine(s.text).slice(0, 120)}`;
+    if (s.type === 'msg') return `[Report] ${stripMarkdownForPlainLine(s.text).slice(0, 140)}`;
     const sample = (s.items || []).slice(-3).map((it) => it.text).join('; ');
     return `[${s.label}] ${sample.slice(0, 160)}`;
   });
-  return `任务：${stripMarkdownForPlainLine(brief).slice(0, 160)}\n最近步骤：\n${recent.join('\n')}`;
+  return `Task: ${stripMarkdownForPlainLine(brief).slice(0, 160)}\nRecent steps:\n${recent.join('\n')}`;
 }
 
 async function discoverSubagentsAndSwarm(brainDir, convId, parentIsRunning, subStatusById = {}) {
@@ -1479,17 +1479,17 @@ export async function buildMasterySnapshot(
 
         const stateLabel =
           finalStateKind === 'running'
-            ? `运行中 · ${subJourney.shortStatus}`
+            ? `Running · ${subJourney.shortStatus}`
             : finalStateKind === 'sleep'
-              ? '休眠 · 待命'
+              ? 'Sleeping · Idle'
               : finalStateKind === 'done'
-                ? '任务结束'
-                : '任务结束未读';
+                ? 'Done'
+                : 'Done (Unread)';
 
         const subFoot = subIsRead
-          ? '本角色任务已结束 · 你已查阅'
+          ? 'Role tasks complete · Reviewed'
           : finalStateKind === 'sleep'
-            ? '当前休眠待命中 · 等待主 Agent 或协作消息唤醒'
+            ? 'Sleeping · Waiting for Primary Agent or message'
             : subJourney.foot;
 
         hydratedSubs.push({
@@ -1504,7 +1504,7 @@ export async function buildMasterySnapshot(
           stepCount: subJourney.stepCount,
           recentDigest: subJourney.recentDigest,
           journey: {
-            briefFrom: '来自「主 Agent」派单',
+            briefFrom: 'From Primary Agent',
             brief: subJourney.brief,
             duration: subJourney.duration,
             steps: subJourney.steps,
@@ -1522,10 +1522,10 @@ export async function buildMasterySnapshot(
       const masterProgress = isActive ? masterJourney.progress : 100;
       const masterStateKind = isActive ? 'running' : masterIsRead ? 'done' : 'unread';
       const masterStateLabel = isActive
-        ? `运行中 · ${masterJourney.shortStatus}`
+        ? `Running · ${masterJourney.shortStatus}`
         : masterIsRead
-          ? '任务结束'
-          : '任务结束未读';
+          ? 'Done'
+          : 'Done (Unread)';
 
       const busEdges = hydratedSubs.map((sub) => ({
         type: 'bus',
@@ -1537,28 +1537,28 @@ export async function buildMasterySnapshot(
 
       const summaryParts = [];
       if (masterJourney.stepCount > 0) {
-        summaryParts.push(`主 Agent 第 ${masterJourney.stepCount} 步`);
+        summaryParts.push(`Primary Agent Step ${masterJourney.stepCount}`);
       }
       if (hydratedSubs.length > 0) {
-        if (runningSubCount > 0) summaryParts.push(`${runningSubCount} 运行中`);
-        if (sleepSubCount > 0) summaryParts.push(`${sleepSubCount} 休眠`);
-        if (unreadSubCount > 0) summaryParts.push(`${unreadSubCount} 结束未读`);
-        if (doneSubCount > 0) summaryParts.push(`${doneSubCount} 任务结束`);
+        if (runningSubCount > 0) summaryParts.push(`${runningSubCount} running`);
+        if (sleepSubCount > 0) summaryParts.push(`${sleepSubCount} sleeping`);
+        if (unreadSubCount > 0) summaryParts.push(`${unreadSubCount} unread`);
+        if (doneSubCount > 0) summaryParts.push(`${doneSubCount} done`);
       } else {
-        summaryParts.push(isActive ? '单 Agent 运行中' : masterIsRead ? '任务结束' : '任务结束未读');
+        summaryParts.push(isActive ? 'Single Agent Running' : masterIsRead ? 'Done' : 'Done (Unread)');
       }
 
       const rowStatus = isActive ? 'active' : masterIsRead ? 'done' : 'unread';
       const rowEntry = {
         id: s.id,
-        project: s.workspace || '全局',
+        project: s.workspace || 'Global',
         name: s.title || s.id.slice(0, 8),
         status: rowStatus,
         isRead: masterIsRead,
         isFavorite: Boolean(s.isFavorite),
         isRecentFallback: Boolean(s.isRecentFallback),
         modifiedMs: Number(s.modifiedMs || 0),
-        tag: isActive ? masterJourney.shortStatus : masterIsRead ? '任务结束' : '结束未读',
+        tag: isActive ? masterJourney.shortStatus : masterIsRead ? 'Done' : 'Unread',
         content: masterJourney.taskLine || masterJourney.shortStatus || '',
         subAgentCount: runningSubCount,
         progress: masterProgress,
@@ -1580,7 +1580,7 @@ export async function buildMasterySnapshot(
         master: {
           id: 'coord',
           convId: s.id,
-          name: '主 Agent',
+          name: 'Primary Agent',
           stateKind: masterStateKind,
           stateLabel: masterStateLabel,
           isRead: masterIsRead,
@@ -1592,11 +1592,11 @@ export async function buildMasterySnapshot(
           unverifiedFiles: Array.isArray(masterJourney.unverifiedFiles) ? masterJourney.unverifiedFiles : [],
           recentDigest: masterJourney.recentDigest,
           journey: {
-            briefFrom: '用户布置任务',
+            briefFrom: 'User Task',
             brief: masterJourney.brief,
             duration: masterJourney.duration,
             steps: masterJourney.steps,
-            foot: masterIsRead ? '本角色任务已结束 · 你已查阅' : masterJourney.foot,
+            foot: masterIsRead ? 'Role tasks complete · Reviewed' : masterJourney.foot,
           },
         },
         subs: hydratedSubs,
@@ -1618,14 +1618,14 @@ export async function buildMasterySnapshot(
 
       sessions.push({
         id: s.id,
-        project: s.workspace || '全局',
+        project: s.workspace || 'Global',
         name: s.title || s.id.slice(0, 8),
         status: isActive ? 'active' : sessionMarkedRead ? 'done' : 'unread',
         isRead: sessionMarkedRead,
         isFavorite: Boolean(s.isFavorite),
         isRecentFallback: Boolean(s.isRecentFallback),
         modifiedMs: Number(s.modifiedMs || 0),
-        tag: isActive ? quickJourney.shortStatus : sessionMarkedRead ? '任务结束' : '结束未读',
+        tag: isActive ? quickJourney.shortStatus : sessionMarkedRead ? 'Done' : 'Unread',
         content: quickJourney.taskLine || quickJourney.shortStatus || '',
         subAgentCount: quickSubCount,
         progress: isActive ? quickJourney.progress : 100,
@@ -1801,10 +1801,10 @@ export async function queryCompactSessionProgress(
           status: item.status,
           progress: isActive ? Math.max(0, Math.min(100, Math.round(Number(j?.progress) || 0))) : 100,
           tag: isActive
-            ? String(j?.shortStatus || '进行中').slice(0, 24)
+            ? String(j?.shortStatus || 'Running').slice(0, 24)
             : item.status === 'unread'
-              ? '结束未读'
-              : '任务结束',
+              ? 'Unread'
+              : 'Done',
           content: String(j?.taskLine || j?.shortStatus || item.title || '').slice(0, 80),
         };
       } catch {
@@ -1813,7 +1813,7 @@ export async function queryCompactSessionProgress(
           name: cleanName,
           status: item.status,
           progress: isActive ? 15 : 100,
-          tag: isActive ? '进行中' : item.status === 'unread' ? '结束未读' : '任务结束',
+          tag: isActive ? 'Running' : item.status === 'unread' ? 'Unread' : 'Done',
           content: String(item.title || '').slice(0, 80),
         };
       }
@@ -1928,7 +1928,7 @@ export async function openLocalPathTarget(
 ) {
   const resolved = resolveLocalTargetPath(rawInput, { platform });
   if (!resolved) {
-    return { ok: false, status: 400, error: '无效的本地文件或目录路径' };
+    return { ok: false, status: 400, error: 'Invalid local file or directory path' };
   }
 
   const openMode = mode === 'file' ? 'file' : 'folder';
@@ -1946,7 +1946,7 @@ export async function openLocalPathTarget(
   if (openMode === 'file' && kind === 'file') {
     const ext = pathApi.extname(resolved).toLowerCase();
     if (!SAFE_DIRECT_OPEN_IMAGE_EXTS.has(ext)) {
-      return { ok: false, status: 403, error: '出于安全限制，仅允许直接打开常见图片文件；其他文件请打开所在位置' };
+      return { ok: false, status: 403, error: 'Security policy: only image files can be opened directly; use Reveal in Folder for other files' };
     }
     try {
       let child = null;
@@ -1973,7 +1973,7 @@ export async function openLocalPathTarget(
       return {
         ok: false,
         status: 500,
-        error: err?.message || '打开目标文件失败',
+        error: err?.message || 'Failed to open target file',
       };
     }
   }
@@ -2006,7 +2006,7 @@ export async function openLocalPathTarget(
   }
 
   if (!openDir) {
-    return { ok: false, status: 404, error: '目标文件或上级目录不存在' };
+    return { ok: false, status: 404, error: 'Target file or parent directory does not exist' };
   }
 
   try {
@@ -2050,7 +2050,7 @@ export async function openLocalPathTarget(
     return {
       ok: false,
       status: 500,
-      error: err?.message || '打开系统文件管理器失败',
+      error: err?.message || 'Failed to open system file manager',
     };
   }
 }

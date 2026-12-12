@@ -3737,20 +3737,20 @@ export function buildNativeHudRendererScript() {
     ':host([data-theme="light"]) .ux-continue-pill:hover { background: color-mix(in srgb, var(--hud-accent) 20%, rgba(255, 255, 255, 0.96)); border-color: color-mix(in srgb, var(--hud-accent) 68%, rgba(15, 23, 42, 0.20)); }',
     '.ux-continue-pill[disabled] { opacity: 0.52; cursor: default; }',
     '</style>',
-    '<button type="button" class="ux-continue-pill" id="continuePill" title="一键发送 continue 继续未完成任务" aria-label="继续对话">继续 ▶</button>',
-    '<button type="button" class="ring-pill" id="ringPill" aria-label="点击选择底部显示项">',
+    '<button type="button" class="ux-continue-pill" id="continuePill" title="Send continue to resume unfinished task" aria-label="Continue conversation">Continue ▶</button>',
+    '<button type="button" class="ring-pill" id="ringPill" aria-label="Click to choose bottom HUD items">',
       '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">',
         '<circle cx="8" cy="8" r="6" fill="none" stroke="var(--hud-track)" stroke-width="2"></circle>',
         '<circle id="ringArc" cx="8" cy="8" r="6" fill="none" stroke="var(--hud-accent)" stroke-width="2" stroke-linecap="round" transform="rotate(-90 8 8)" stroke-dasharray="' + RING_C.toFixed(2) + '" stroke-dashoffset="' + RING_C.toFixed(2) + '" style="opacity:0;transition:stroke-dashoffset 0.2s ease"></circle>',
       '</svg>',
       '<span class="ring-pct"><span class="ring-pct-in" id="ringPct">0%</span></span>',
     '</button>',
-    '<button type="button" class="meta-pill" id="metaPill" aria-label="点击选择底部显示项">',
+    '<button type="button" class="meta-pill" id="metaPill" aria-label="Click to choose bottom HUD items">',
       '<span class="m-seg" id="mSpeedSeg"><span class="m-seg-in"><span class="m-speed" id="mSpeed">-- tok/s</span></span></span>',
-      '<span class="m-seg" id="mCacheSeg"><span class="m-seg-in"><span class="m-dot" id="mDot1">·</span><span class="m-cache" id="mCache">缓存 --</span></span></span>',
+      '<span class="m-seg" id="mCacheSeg"><span class="m-seg-in"><span class="m-dot" id="mDot1">·</span><span class="m-cache" id="mCache">Cache --</span></span></span>',
       '<span class="m-seg" id="mModelSeg"><span class="m-seg-in"><span class="m-dot" id="mDot2">·</span><span class="m-model" id="mModel">--</span></span></span>',
     '</button>',
-    '<button type="button" class="quota-pill" id="quotaPill" aria-label="点击选择底部显示项">',
+    '<button type="button" class="quota-pill" id="quotaPill" aria-label="Click to choose bottom HUD items">',
       '<span class="q-item" id="q5hItem">',
         '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">',
           '<circle cx="8" cy="8" r="5.5" fill="none" stroke="var(--hud-track)" stroke-width="2"></circle>',
@@ -3767,7 +3767,7 @@ export function buildNativeHudRendererScript() {
         '<span class="q-detail"><span class="q-detail-in" id="qWkTxt">--</span></span>',
       '</span>',
     '</button>',
-    '<button type="button" class="empty-pill" id="emptyPill" aria-label="点击选择底部显示项">···</button>'
+    '<button type="button" class="empty-pill" id="emptyPill" aria-label="Click to choose bottom HUD items">···</button>'
   ].join('');
 
   portalShadow.innerHTML = [
@@ -3803,18 +3803,18 @@ export function buildNativeHudRendererScript() {
     '.guide-img { display: block; width: 100%; aspect-ratio: 784 / 439; object-fit: cover; border-radius: 8px; border: 1px solid var(--pop-border); }',
     '</style>',
     '<div class="ring-tip" id="ringTip">0 / 512k (0%)</div>',
-    '<div class="ring-tip" id="quotaTip">账号剩余额度</div>',
+    '<div class="ring-tip" id="quotaTip">Remaining Quota</div>',
     '<div class="pop" id="popEl">',
-      '<div class="pop-head"><span class="pop-title">底部状态栏 <span class="pop-tag">原生 DOM</span></span><span class="pop-badge" id="popBadge">0%</span></div>',
-      '<button type="button" class="pop-row" data-key="showSpeed"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">生成速率</span></span><span class="pop-val">--</span></button>',
-      '<button type="button" class="pop-row" data-key="showCacheHit"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">缓存命中</span></span><span class="pop-val">--</span></button>',
-      '<button type="button" class="pop-row" data-key="showModel"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">上游模型</span></span><span class="pop-val">--</span></button>',
-      '<button type="button" class="pop-row" data-key="showContext"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">上下文占用</span></span><span class="pop-val">0%</span></button>',
-      '<button type="button" class="pop-row" data-key="showQuota"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">账号剩余额度</span></span><span class="pop-val">--</span></button>',
-      '<button type="button" class="pop-row" data-key="showOverviewCard"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">概览栏状态卡</span></span><span class="pop-val">开</span></button>',
-      '<div class="pop-foot"><button type="button" class="pop-guide-row" id="guideBtn" data-pinned="0"><span class="pop-left"><span class="pop-q">?</span><span>如何打开 AGY 控制台</span></span><span>▸</span></button></div>',
+      '<div class="pop-head"><span class="pop-title">Bottom Status Bar <span class="pop-tag">Native DOM</span></span><span class="pop-badge" id="popBadge">0%</span></div>',
+      '<button type="button" class="pop-row" data-key="showSpeed"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">Speed</span></span><span class="pop-val">--</span></button>',
+      '<button type="button" class="pop-row" data-key="showCacheHit"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">Cache Hit</span></span><span class="pop-val">--</span></button>',
+      '<button type="button" class="pop-row" data-key="showModel"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">Upstream Model</span></span><span class="pop-val">--</span></button>',
+      '<button type="button" class="pop-row" data-key="showContext"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">Context Usage</span></span><span class="pop-val">0%</span></button>',
+      '<button type="button" class="pop-row" data-key="showQuota"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">Remaining Quota</span></span><span class="pop-val">--</span></button>',
+      '<button type="button" class="pop-row" data-key="showOverviewCard"><span class="pop-left"><span class="pop-box"></span><span class="pop-lbl">Overview Card</span></span><span class="pop-val">On</span></button>',
+      '<div class="pop-foot"><button type="button" class="pop-guide-row" id="guideBtn" data-pinned="0"><span class="pop-left"><span class="pop-q">?</span><span>How to open AGY Console</span></span><span>▸</span></button></div>',
     '</div>',
-    '<div class="guide-card" id="guideCard"><div class="guide-cap">打开方式：右上角 Plugins → AGY 控制台</div><img class="guide-img" id="guideImg" alt="AGY 控制台打开指引" /></div>'
+    '<div class="guide-card" id="guideCard"><div class="guide-cap">How to open: Top-right Plugins → AGY Console</div><img class="guide-img" id="guideImg" alt="How to open AGY Console" /></div>'
   ].join('');
 
   var $ = function (id) { return shadow.getElementById(id); };
@@ -4468,20 +4468,20 @@ export function buildNativeHudRendererScript() {
     ringPill.setAttribute('data-cache-stale', cacheStale ? '1' : '0');
     ringTip.textContent =
       fmtTokK(m.totalUsed) + ' / ' + fmtTokK(m.windowCap) + ' (' + rawPct + '%)' +
-      (cacheStale ? (' · 闲置 ' + Math.max(1, Number(icg.idleMin) || 10) + 'm 缓存或已过期') : '');
+      (cacheStale ? (' · idle ' + Math.max(1, Number(icg.idleMin) || 10) + 'm, cache may be expired') : '');
 
     if (typeof m.tokPerSec === 'number' && m.tokPerSec > 0) {
       mSpeed.textContent = (m.tokPerSec >= 100 ? Math.round(m.tokPerSec) : m.tokPerSec.toFixed(1)) + ' tok/s';
     } else {
       mSpeed.textContent = '-- tok/s';
     }
-    mCache.textContent = typeof m.cacheHitPct === 'number' ? ('缓存 ' + m.cacheHitPct + '%') : '缓存 --';
+    mCache.textContent = typeof m.cacheHitPct === 'number' ? ('Cache ' + m.cacheHitPct + '%') : 'Cache --';
     mModel.textContent = m.upstreamModelId || '--';
 
     // Dual-ring quota pill (left: 5h, right: weekly)
     var txt5h = applyQuotaArc(q5hArc, q5hTxt, qp.fiveHour, nowMs, isLight);
     var txtWk = applyQuotaArc(qWkArc, qWkTxt, qp.weekly, nowMs, isLight);
-    quotaTip.textContent = qp.label + ' 剩余额度（左 5h · 右周）';
+    quotaTip.textContent = qp.label + ' Remaining (Left 5h · Right Weekly)';
     var qPopVal = (qp.fiveHour && typeof qp.fiveHour.pct === 'number' ? (Math.round(qp.fiveHour.pct) + '%') : '--') +
       ' / ' + (qp.weekly && typeof qp.weekly.pct === 'number' ? (Math.round(qp.weekly.pct) + '%') : '--');
 
@@ -4495,7 +4495,7 @@ export function buildNativeHudRendererScript() {
       showModel: m.upstreamModelId || '--',
       showContext: m.totalUsed > 0 ? (fmtTokK(m.totalUsed) + ' / ' + fmtTokK(m.windowCap)) : '0%',
       showQuota: qPopVal,
-      showOverviewCard: state.display.showOverviewCard !== false ? '已开启' : '已关闭'
+      showOverviewCard: state.display.showOverviewCard !== false ? 'On' : 'Off'
     };
     var rows = popEl.querySelectorAll('.pop-row');
     for (var i = 0; i < rows.length; i++) {
@@ -4530,7 +4530,7 @@ export function buildNativeHudRendererScript() {
     if (fillEl) { fillEl.style.width = pct + '%'; fillEl.style.backgroundColor = col; }
     if (rstEl) {
       var rst = fmtQuotaReset(bucket.resetTimeMs, bucket.isFull, nowMs);
-      rstEl.textContent = rst ? (rst + ' 重置') : (bucket.isFull ? '满额' : '');
+      rstEl.textContent = rst ? ('Resets in ' + rst) : (bucket.isFull ? 'Full' : '');
     }
   }
 

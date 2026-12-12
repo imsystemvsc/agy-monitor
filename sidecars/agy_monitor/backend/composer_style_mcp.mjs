@@ -159,7 +159,7 @@ export const COMPOSER_STYLE_MCP_TOOLS = [
         tweaks: saved.themes.composerTweaks,
         totalCustomStyles: saved.themes.customComposerStyles.length,
         compiledCssBytes: compiledBytes,
-        sidecarLink: '[AGY 控制台](sidecar://agy-monitor/agy_monitor/)',
+        sidecarLink: '[AGY Console](sidecar://agy-monitor/agy_monitor/)',
       };
     },
   },
@@ -216,7 +216,7 @@ export const COMPOSER_STYLE_MCP_TOOLS = [
         ok: true,
         activeStyleId: next.composerStyle,
         tweaks: next.composerTweaks,
-        sidecarLink: '[AGY 控制台](sidecar://agy-monitor/agy_monitor/)',
+        sidecarLink: '[AGY Console](sidecar://agy-monitor/agy_monitor/)',
       };
     },
   },

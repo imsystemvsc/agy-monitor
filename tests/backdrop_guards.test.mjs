@@ -110,11 +110,11 @@ test('AgyBackdrop.cs prevents re-entrant orphaned HUD/Backdrop windows', () => {
   assert.match(popClassSrc, /WS_EX_NOACTIVATE/, 'HudConfigPopupWindow must set WS_EX_NOACTIVATE to avoid z-order focus jump');
   assert.match(popClassSrc, /0x0021/, 'HudConfigPopupWindow must return MA_NOACTIVATE on WM_MOUSEACTIVATE');
   assert.match(popClassSrc, /SWP_NOACTIVATE/, 'HudConfigPopupWindow positioning must pass SWP_NOACTIVATE');
-  assert.match(popClassSrc, /生成速率/);
-  assert.match(popClassSrc, /缓存命中/);
-  assert.match(popClassSrc, /上游模型/);
-  assert.match(popClassSrc, /上下文占用/);
-  assert.match(popClassSrc, /账号剩余额度/);
+  assert.match(popClassSrc, /Speed/);
+  assert.match(popClassSrc, /Cache Hit/);
+  assert.match(popClassSrc, /Upstream Model/);
+  assert.match(popClassSrc, /Context Usage/);
+  assert.match(popClassSrc, /Remaining Quota/);
   assert.match(src, /internal\s+sealed\s+class\s+HudQuotaBucket/, 'HudQuotaBucket class missing');
   assert.match(src, /_quotaPill/, 'HudOverlayWindow must render dual-ring _quotaPill');
   assert.match(src, /CopyQuotaFrom\(_hudTelemetry\)/, 'ResolveTelemetryForWindow must preserve quota across sessions');

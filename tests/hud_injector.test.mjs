@@ -189,7 +189,7 @@ test('hud_injector: embedded scripts are valid JS, support Scheme 3 persistent w
   assert.match(rendererSrc, /agy-monitor-native-hud-portal/);
   assert.match(rendererSrc, /quota-pill/);
   assert.match(rendererSrc, /showQuota/);
-  assert.match(rendererSrc, /账号剩余额度/);
+  assert.match(rendererSrc, /Remaining Quota/);
   assert.match(rendererSrc, /backdrop-filter:\s*blur\(16px\)/);
   assert.match(wallpaperSrc, /__agyMonitorWallpaper/);
   assert.match(wallpaperSrc, /__agyMonLayerEngine/);
