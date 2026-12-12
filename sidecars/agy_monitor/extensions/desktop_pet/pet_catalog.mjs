@@ -30,7 +30,7 @@ const VALID_OPTIONAL_TRACKS = ['running', 'unread', 'interact', 'walk', 'drag'];
 export const DOWNLOADABLE_PET_CATALOG = Object.freeze([
   Object.freeze({
     id: 'gemini-neko',
-    name: 'Gemini 猫娘',
+    name: 'Gemini Neko',
     nameEn: 'Gemini Neko',
     previewFile: 'gemini-neko-preview.png',
     previewMime: 'image/png',
@@ -122,12 +122,12 @@ function sanitizeZipEntryPath(rawName) {
     .replace(/^\/+/, '');
   if (!normalized || normalized.endsWith('/')) return '';
   if (normalized.includes('\0') || /^[a-zA-Z]:/.test(normalized)) {
-    throw Object.assign(new Error('压缩包包含非法路径'), { code: 'PATH_TRAVERSAL' });
+    throw Object.assign(new Error('Archive contains an illegal path'), { code: 'PATH_TRAVERSAL' });
   }
   const segs = normalized.split('/');
   for (const seg of segs) {
     if (!seg || seg === '.' || seg === '..') {
-      throw Object.assign(new Error('压缩包包含越界路径'), { code: 'PATH_TRAVERSAL' });
+      throw Object.assign(new Error('Archive contains an out-of-bounds path'), { code: 'PATH_TRAVERSAL' });
     }
   }
   return segs.join('/');
@@ -143,7 +143,7 @@ export function extractZipEntries(
 ) {
   const buf = Buffer.isBuffer(zipBuffer) ? zipBuffer : Buffer.from(zipBuffer || []);
   if (buf.length < 22 || buf[0] !== 0x50 || buf[1] !== 0x4b) {
-    throw Object.assign(new Error('桌宠压缩包格式无效'), { code: 'INVALID_ARCHIVE' });
+    throw Object.assign(new Error('Invalid pet archive format'), { code: 'INVALID_ARCHIVE' });
   }
 
   // Locate End of Central Directory (EOCD) signature 0x06054b50 from tail
@@ -161,17 +161,17 @@ export function extractZipEntries(
     }
   }
   if (eocdOffset < 0) {
-    throw Object.assign(new Error('桌宠压缩包缺少索引尾部'), { code: 'INVALID_ARCHIVE' });
+    throw Object.assign(new Error('Pet archive is missing EOCD index'), { code: 'INVALID_ARCHIVE' });
   }
 
   const totalEntries = buf.readUInt16LE(eocdOffset + 10);
   const cdSize = buf.readUInt32LE(eocdOffset + 12);
   const cdOffset = buf.readUInt32LE(eocdOffset + 16);
   if (totalEntries > maxEntries) {
-    throw Object.assign(new Error('桌宠压缩包文件数量超出安全上限'), { code: 'PAYLOAD_TOO_LARGE' });
+    throw Object.assign(new Error('Pet archive file count exceeds safety limit'), { code: 'PAYLOAD_TOO_LARGE' });
   }
   if (cdOffset + cdSize > buf.length) {
-    throw Object.assign(new Error('桌宠压缩包索引损坏'), { code: 'INVALID_ARCHIVE' });
+    throw Object.assign(new Error('Pet archive index is corrupted'), { code: 'INVALID_ARCHIVE' });
   }
 
   const entries = new Map();
@@ -180,7 +180,7 @@ export function extractZipEntries(
 
   for (let idx = 0; idx < totalEntries; idx += 1) {
     if (cursor + 46 > buf.length || buf.readUInt32LE(cursor) !== 0x02014b50) {
-      throw Object.assign(new Error('桌宠压缩包中央目录损坏'), { code: 'INVALID_ARCHIVE' });
+      throw Object.assign(new Error('Pet archive central directory is corrupted'), { code: 'INVALID_ARCHIVE' });
     }
     const method = buf.readUInt16LE(cursor + 10);
     const compressedSize = buf.readUInt32LE(cursor + 20);
@@ -198,19 +198,19 @@ export function extractZipEntries(
     if (!safeRel) continue;
 
     if (localHeaderOffset + 30 > buf.length || buf.readUInt32LE(localHeaderOffset) !== 0x04034b50) {
-      throw Object.assign(new Error('桌宠压缩包本地文件头损坏'), { code: 'INVALID_ARCHIVE' });
+      throw Object.assign(new Error('Pet archive local file header is corrupted'), { code: 'INVALID_ARCHIVE' });
     }
     const localNameLen = buf.readUInt16LE(localHeaderOffset + 26);
     const localExtraLen = buf.readUInt16LE(localHeaderOffset + 28);
     const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
     const dataEnd = dataStart + compressedSize;
     if (dataEnd > buf.length) {
-      throw Object.assign(new Error('桌宠压缩包数据截断'), { code: 'INVALID_ARCHIVE' });
+      throw Object.assign(new Error('Pet archive data is truncated'), { code: 'INVALID_ARCHIVE' });
     }
 
     totalUncompressed += uncompressedSize;
     if (totalUncompressed > maxTotalBytes) {
-      throw Object.assign(new Error('桌宠压缩包解压后体积超出安全上限'), { code: 'PAYLOAD_TOO_LARGE' });
+      throw Object.assign(new Error('Pet archive uncompressed size exceeds safety limit'), { code: 'PAYLOAD_TOO_LARGE' });
     }
 
     const rawSlice = buf.subarray(dataStart, dataEnd);
@@ -220,11 +220,11 @@ export function extractZipEntries(
     } else if (method === 8) {
       fileBuf = zlib.inflateRawSync(rawSlice, { maxOutputLength: maxTotalBytes });
     } else {
-      throw Object.assign(new Error(`不支持的压缩方式 (${method})`), { code: 'INVALID_ARCHIVE' });
+      throw Object.assign(new Error(`Unsupported compression method (${method})`), { code: 'INVALID_ARCHIVE' });
     }
 
     if (fileBuf.length > maxTotalBytes) {
-      throw Object.assign(new Error('桌宠压缩包单文件体积超出安全上限'), { code: 'PAYLOAD_TOO_LARGE' });
+      throw Object.assign(new Error('Pet archive entry size exceeds safety limit'), { code: 'PAYLOAD_TOO_LARGE' });
     }
     entries.set(safeRel, fileBuf);
   }
@@ -249,7 +249,7 @@ function isAllowedOfficialDownloadUrl(rawUrl) {
 
 async function fetchPackZipBuffer(url, { fetchImpl = proxyAwareFetch, allowAnyUrl = false, timeoutMs = 90_000 } = {}) {
   if (!allowAnyUrl && !String(url || '').startsWith(OFFICIAL_RELEASE_DOWNLOAD_PREFIX)) {
-    throw Object.assign(new Error('仅允许从官方 GitHub Release 下载桌宠素材包'), { code: 'FORBIDDEN_URL' });
+    throw Object.assign(new Error('Pet packs can only be downloaded from official GitHub Releases'), { code: 'FORBIDDEN_URL' });
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -272,7 +272,7 @@ async function fetchPackZipBuffer(url, { fetchImpl = proxyAwareFetch, allowAnyUr
         if (!loc) break;
         const nextUrl = new URL(String(loc), curUrl);
         if (!allowAnyUrl && !isAllowedOfficialDownloadUrl(nextUrl.toString())) {
-          throw Object.assign(new Error('素材包重定向至非官方域名，已中止下载'), { code: 'FORBIDDEN_URL' });
+          throw Object.assign(new Error('Pet pack redirected to an unofficial domain; download aborted'), { code: 'FORBIDDEN_URL' });
         }
         curUrl = nextUrl.toString();
         continue;
@@ -284,8 +284,8 @@ async function fetchPackZipBuffer(url, { fetchImpl = proxyAwareFetch, allowAnyUr
       throw Object.assign(
         new Error(
           status === 404
-            ? '云端尚未找到该桌宠素材包，请确认网络或稍后再试'
-            : `下载桌宠素材包失败 (HTTP ${status})`,
+            ? 'Pet pack not found on GitHub; check your network or try again later'
+            : `Failed to download pet pack (HTTP ${status})`,
         ),
         { code: status === 404 ? 'NOT_FOUND' : 'DOWNLOAD_FAILED', status },
       );
@@ -293,12 +293,12 @@ async function fetchPackZipBuffer(url, { fetchImpl = proxyAwareFetch, allowAnyUr
     const ab = await res.arrayBuffer();
     const buf = Buffer.from(ab);
     if (buf.length < 64 || buf.length > MAX_PET_PACK_ZIP_BYTES) {
-      throw Object.assign(new Error('下载的桌宠素材包大小异常'), { code: 'PAYLOAD_TOO_LARGE' });
+      throw Object.assign(new Error('Downloaded pet pack size is invalid'), { code: 'PAYLOAD_TOO_LARGE' });
     }
     return buf;
   } catch (err) {
     if (err?.name === 'AbortError') {
-      throw Object.assign(new Error('下载桌宠素材包超时，请检查网络连接或系统代理'), {
+      throw Object.assign(new Error('Pet pack download timed out; check your network or proxy'), {
         code: 'DOWNLOAD_TIMEOUT',
         status: 504,
       });
@@ -321,10 +321,10 @@ export async function downloadAndInstallCatalogPet({
 } = {}) {
   const item = findCatalogPet(catalogId);
   if (!item) {
-    throw Object.assign(new Error('未找到对应的云端桌宠'), { code: 'NOT_FOUND' });
+    throw Object.assign(new Error('Cloud pet not found in catalog'), { code: 'NOT_FOUND' });
   }
   if (!petStore || typeof petStore.saveCustomPetFrameAnimation !== 'function') {
-    throw Object.assign(new Error('桌宠存储未初始化'), { code: 'INTERNAL_ERROR' });
+    throw Object.assign(new Error('Pet storage is not initialized'), { code: 'INTERNAL_ERROR' });
   }
 
   if (inFlightDownloads.has(item.id)) {

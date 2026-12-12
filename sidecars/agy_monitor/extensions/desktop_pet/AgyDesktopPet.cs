@@ -51,7 +51,7 @@ namespace AgyDesktopPetExtension
         public int opacity = 95;
         public bool alwaysOnTop = true;
         public bool showSpeechBubble = true;
-        public string bubbleTemplate = "入 {in} · 出 {out}";
+        public string bubbleTemplate = "In {in} · Out {out}";
         public bool autoWander = true;
         public bool selectable = true;
         public int? posX = null;
@@ -1038,7 +1038,7 @@ namespace AgyDesktopPetExtension
                 if (!selectable)
                 {
                     _unlockCelebrationRemaining = 0.0;
-                    ShowBubble("已锁定鼠标穿透，悬停点击上方锁图标可解锁", 4.6, false);
+                    ShowBubble("Click-through locked — hover and click the lock icon above to unlock", 4.6, false);
                 }
                 else if (_unlockCelebrationRemaining <= 0.0 && _lockBadgeWindow != null)
                 {
@@ -1143,7 +1143,7 @@ namespace AgyDesktopPetExtension
             string curState = ResolveAgentState();
             string curTpl = (_petConfig != null && !string.IsNullOrEmpty(_petConfig.bubbleTemplate))
                 ? _petConfig.bubbleTemplate
-                : "入 {in} · 出 {out}";
+                : "In {in} · Out {out}";
             bool templateChanged = !string.IsNullOrEmpty(_lastAppliedBubbleTemplate) &&
                 !string.Equals(curTpl, _lastAppliedBubbleTemplate, StringComparison.Ordinal);
             _lastAppliedBubbleTemplate = curTpl;
@@ -1252,9 +1252,9 @@ namespace AgyDesktopPetExtension
                     if (!string.IsNullOrEmpty(convId))
                     {
                         string shortId = convId.Length > 8 ? convId.Substring(0, 8) : convId;
-                        return shortId + " · 待机";
+                        return shortId + " · Idle";
                     }
-                    return "待机";
+                    return "Idle";
                 }
                 string rawName = !string.IsNullOrEmpty(target.name) ? target.name : (target.id.Length > 8 ? target.id.Substring(0, 8) : target.id);
                 string shortName = rawName.Length > 20 ? rawName.Substring(0, 20) : rawName;
@@ -1264,15 +1264,15 @@ namespace AgyDesktopPetExtension
                 }
                 if (string.Equals(target.status, "unread", StringComparison.OrdinalIgnoreCase))
                 {
-                    return "★ " + shortName + " · 未读";
+                    return "★ " + shortName + " · Unread";
                 }
-                return "✓ " + shortName + " · 已完成";
+                return "✓ " + shortName + " · Done";
             }
 
-            if (target == null) return "暂无进展";
+            if (target == null) return "No progress yet";
             string txt = !string.IsNullOrEmpty(target.content)
                 ? target.content
-                : (!string.IsNullOrEmpty(target.tag) ? target.tag : (!string.IsNullOrEmpty(target.name) ? target.name : "推进中"));
+                : (!string.IsNullOrEmpty(target.tag) ? target.tag : (!string.IsNullOrEmpty(target.name) ? target.name : "In progress"));
             return txt.Length > 38 ? txt.Substring(0, 38) : txt;
         }
 
@@ -1322,7 +1322,7 @@ namespace AgyDesktopPetExtension
 
         private string RenderBubbleTemplate(string template)
         {
-            string tpl = string.IsNullOrEmpty(template) ? "入 {in} · 出 {out}" : template;
+            string tpl = string.IsNullOrEmpty(template) ? "In {in} · Out {out}" : template;
             string inStr = _telemetry != null ? FormatTokenCount(_telemetry.latestInputTokens) : "0";
             string outStr = _telemetry != null ? FormatTokenCount(_telemetry.latestOutputTokens) : "0";
             string tpsStr = (_telemetry != null && _telemetry.tokPerSec.HasValue && _telemetry.tokPerSec.Value > 0)
@@ -1331,7 +1331,7 @@ namespace AgyDesktopPetExtension
             string pctStr = _telemetry != null ? _telemetry.percent.ToString(CultureInfo.InvariantCulture) : "0";
             string modelStr = (_telemetry != null && !string.IsNullOrEmpty(_telemetry.upstreamModelId))
                 ? _telemetry.upstreamModelId
-                : "待机";
+                : "Idle";
             string cacheStr = (_telemetry != null && _telemetry.cacheHitPct.HasValue)
                 ? _telemetry.cacheHitPct.Value.ToString(CultureInfo.InvariantCulture)
                 : "--";
@@ -1494,14 +1494,14 @@ namespace AgyDesktopPetExtension
             }
 
             string finalStr = sb.ToString().Trim();
-            return string.IsNullOrEmpty(finalStr) ? "暂无活动/未读会话" : finalStr;
+            return string.IsNullOrEmpty(finalStr) ? "No active/unread sessions" : finalStr;
         }
 
         private static string FormatPoolQuota(int? fiveH, int? weekly)
         {
             if (fiveH.HasValue && weekly.HasValue)
             {
-                return string.Format(CultureInfo.InvariantCulture, "5h {0}%/周 {1}%", fiveH.Value, weekly.Value);
+                return string.Format(CultureInfo.InvariantCulture, "5h {0}% / W {1}%", fiveH.Value, weekly.Value);
             }
             if (fiveH.HasValue)
             {
@@ -1509,7 +1509,7 @@ namespace AgyDesktopPetExtension
             }
             if (weekly.HasValue)
             {
-                return string.Format(CultureInfo.InvariantCulture, "周 {0}%", weekly.Value);
+                return string.Format(CultureInfo.InvariantCulture, "W {0}%", weekly.Value);
             }
             return "";
         }
@@ -2402,7 +2402,7 @@ namespace AgyDesktopPetExtension
                         _petConfig.selectable = true;
                         ApplyWindowSelectability(true);
                         TriggerSparkle("🔓");
-                        ShowBubble("已解锁桌宠，现在可以自由拖动了 ✨", 3.6, false);
+                        ShowBubble("Pet unlocked — drag freely ✨", 3.6, false);
                         Action<bool> h = ToggleSelectableRequested;
                         if (h != null) h(true);
                     });
@@ -2860,7 +2860,7 @@ namespace AgyDesktopPetExtension
 
             string curTpl = (_petConfig != null && !string.IsNullOrEmpty(_petConfig.bubbleTemplate))
                 ? _petConfig.bubbleTemplate
-                : "入 {in} · 出 {out}";
+                : "In {in} · Out {out}";
             ShowBubble(RenderBubbleTemplate(curTpl), 4.4, true);
         }
 
@@ -2876,12 +2876,12 @@ namespace AgyDesktopPetExtension
                 bool hasTok = _telemetry != null && (_telemetry.latestInputTokens > 0 || _telemetry.latestOutputTokens > 0);
                 if (hasTok)
                 {
-                    ShowBubble(string.Format("入 {0} · 出 {1} ({2}%)", FormatTokenCount(_telemetry.latestInputTokens), FormatTokenCount(_telemetry.latestOutputTokens), pct), 4.8, true);
+                    ShowBubble(string.Format("In {0} · Out {1} ({2}%)", FormatTokenCount(_telemetry.latestInputTokens), FormatTokenCount(_telemetry.latestOutputTokens), pct), 4.8, true);
                 }
                 else
                 {
-                    string model = (_telemetry != null && !string.IsNullOrEmpty(_telemetry.upstreamModelId)) ? _telemetry.upstreamModelId : "待机";
-                    ShowBubble(string.Format("上下文 {0}% · {1}", pct, model), 4.2, false);
+                    string model = (_telemetry != null && !string.IsNullOrEmpty(_telemetry.upstreamModelId)) ? _telemetry.upstreamModelId : "Idle";
+                    ShowBubble(string.Format("Context {0}% · {1}", pct, model), 4.2, false);
                 }
                 e.Handled = true;
                 return;
@@ -3235,7 +3235,7 @@ namespace AgyDesktopPetExtension
             sizeRow.MouseEnter += delegate { ScheduleCloseSubMenu(); };
             mainStack.Children.Add(sizeRow);
 
-            UIElement selectRow = BuildToggleRow("🖱", "允许被选中", selectableOn, delegate(bool nextVal)
+            UIElement selectRow = BuildToggleRow("🖱", "Selectable", selectableOn, delegate(bool nextVal)
             {
                 if (onToggleSelectable != null) onToggleSelectable(nextVal);
                 Topmost = true;
@@ -3243,21 +3243,21 @@ namespace AgyDesktopPetExtension
             selectRow.MouseEnter += delegate { ScheduleCloseSubMenu(); };
             mainStack.Children.Add(selectRow);
 
-            UIElement wanderRow = BuildToggleRow("🚶", "自主桌面漫步", wanderOn, delegate(bool nextVal)
+            UIElement wanderRow = BuildToggleRow("🚶", "Auto Roam", wanderOn, delegate(bool nextVal)
             {
                 if (onToggleWander != null) onToggleWander(nextVal);
             });
             wanderRow.MouseEnter += delegate { ScheduleCloseSubMenu(); };
             mainStack.Children.Add(wanderRow);
 
-            UIElement bubbleRow = BuildToggleRow("💬", "显示互动气泡", bubbleOn, delegate(bool nextVal)
+            UIElement bubbleRow = BuildToggleRow("💬", "Show Bubble", bubbleOn, delegate(bool nextVal)
             {
                 if (onToggleBubble != null) onToggleBubble(nextVal);
             });
             bubbleRow.MouseEnter += delegate { ScheduleCloseSubMenu(); };
             mainStack.Children.Add(bubbleRow);
 
-            UIElement topmostRow = BuildToggleRow("📌", "桌面置顶悬浮", topmostOn, delegate(bool nextVal)
+            UIElement topmostRow = BuildToggleRow("📌", "Always on Top", topmostOn, delegate(bool nextVal)
             {
                 if (onToggleTopmost != null) onToggleTopmost(nextVal);
                 Topmost = true;
@@ -3265,7 +3265,7 @@ namespace AgyDesktopPetExtension
             topmostRow.MouseEnter += delegate { ScheduleCloseSubMenu(); };
             mainStack.Children.Add(topmostRow);
 
-            UIElement resetRow = BuildActionRow("↺", "召回默认位置", false, delegate
+            UIElement resetRow = BuildActionRow("↺", "Reset Position", false, delegate
             {
                 CloseAndRun(delegate { if (onResetPos != null) onResetPos(); });
             });
@@ -3274,7 +3274,7 @@ namespace AgyDesktopPetExtension
 
             mainStack.Children.Add(BuildDivider(6));
 
-            UIElement closeRow = BuildActionRow("✕", "关闭桌宠", true, delegate
+            UIElement closeRow = BuildActionRow("✕", "Disable Pet", true, delegate
             {
                 CloseAndRun(delegate { if (onClosePet != null) onClosePet(); });
             });
@@ -3344,9 +3344,9 @@ namespace AgyDesktopPetExtension
 
         private string ResolvePetDisplayName(string petId)
         {
-            if (string.Equals(petId, "ghost", StringComparison.OrdinalIgnoreCase)) return "赛博小幽灵";
-            if (string.Equals(petId, "mecha", StringComparison.OrdinalIgnoreCase)) return "机甲小助手";
-            if (string.Equals(petId, "neko", StringComparison.OrdinalIgnoreCase)) return "暗夜小黑猫";
+            if (string.Equals(petId, "ghost", StringComparison.OrdinalIgnoreCase)) return "Cyber Ghost";
+            if (string.Equals(petId, "mecha", StringComparison.OrdinalIgnoreCase)) return "Mecha Bot";
+            if (string.Equals(petId, "neko", StringComparison.OrdinalIgnoreCase)) return "Night Kitty";
             if (_cfg != null && _cfg.customPets != null)
             {
                 for (int i = 0; i < _cfg.customPets.Count; i++)
@@ -3358,7 +3358,7 @@ namespace AgyDesktopPetExtension
                     }
                 }
             }
-            return "暗夜小黑猫";
+            return "Night Kitty";
         }
 
         private Border BuildSubMenuTriggerRow(string activeLabel)
@@ -3379,7 +3379,7 @@ namespace AgyDesktopPetExtension
             };
             var titleTxt = new TextBlock
             {
-                Text = "切换桌宠",
+                Text = "Switch Pet",
                 FontSize = 12.4,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = new SolidColorBrush(_textPrimary),
@@ -3551,7 +3551,7 @@ namespace AgyDesktopPetExtension
             };
             var nameTxt = new TextBlock
             {
-                Text = "桌宠大小",
+                Text = "Pet Size",
                 FontSize = 12.2,
                 Foreground = new SolidColorBrush(_textPrimary),
                 VerticalAlignment = VerticalAlignment.Center,
@@ -3569,7 +3569,7 @@ namespace AgyDesktopPetExtension
                 MinWidth = 40,
                 TextAlignment = TextAlignment.Center,
                 Cursor = System.Windows.Input.Cursors.Hand,
-                ToolTip = "点击恢复 100%"
+                ToolTip = "Click to reset to 100%"
             };
             valTxt.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs ev)
             {
@@ -4042,7 +4042,7 @@ namespace AgyDesktopPetExtension
             headRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var headTitle = new TextBlock
             {
-                Text = "选择桌宠造型",
+                Text = "Choose Pet",
                 FontSize = 10.5,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = new SolidColorBrush(_textMuted),
@@ -4135,9 +4135,9 @@ namespace AgyDesktopPetExtension
         private void RebuildPetRows()
         {
             _listPanel.Children.Clear();
-            _listPanel.Children.Add(BuildSubPetRow("🐱", "暗夜小黑猫", "", "neko"));
-            _listPanel.Children.Add(BuildSubPetRow("👻", "赛博小幽灵", "", "ghost"));
-            _listPanel.Children.Add(BuildSubPetRow("🤖", "机甲小助手", "", "mecha"));
+            _listPanel.Children.Add(BuildSubPetRow("🐱", "Night Kitty", "", "neko"));
+            _listPanel.Children.Add(BuildSubPetRow("👻", "Cyber Ghost", "", "ghost"));
+            _listPanel.Children.Add(BuildSubPetRow("🤖", "Mecha Bot", "", "mecha"));
 
             if (_cfg != null && _cfg.customPets != null && _cfg.customPets.Count > 0)
             {
@@ -4153,7 +4153,7 @@ namespace AgyDesktopPetExtension
                     if (cp == null || string.IsNullOrEmpty(cp.id)) continue;
                     bool isFrames = string.Equals(cp.kind, "frames", StringComparison.OrdinalIgnoreCase);
                     string icon = isFrames ? "🎞" : "🖼";
-                    string tag = isFrames ? (cp.fps.ToString(CultureInfo.InvariantCulture) + "fps") : "图";
+                    string tag = isFrames ? (cp.fps.ToString(CultureInfo.InvariantCulture) + "fps") : "Img";
                     _listPanel.Children.Add(BuildSubPetRow(icon, string.IsNullOrEmpty(cp.name) ? cp.id : cp.name, tag, cp.id));
                 }
             }
@@ -4538,7 +4538,7 @@ namespace AgyDesktopPetExtension
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 Cursor = System.Windows.Input.Cursors.Hand,
-                ToolTip = "已锁定鼠标穿透 · 点击解锁桌宠",
+                ToolTip = "Click-through locked · Click to unlock",
                 RenderTransformOrigin = new System.Windows.Point(0.5, 0.5),
                 RenderTransform = tg,
                 Opacity = 0.0,
@@ -4651,7 +4651,7 @@ namespace AgyDesktopPetExtension
             _isUnlockedVisual = false;
             _lockedShackle.Visibility = Visibility.Visible;
             _unlockedShackle.Visibility = Visibility.Collapsed;
-            _pill.ToolTip = "已锁定鼠标穿透 · 点击解锁桌宠";
+            _pill.ToolTip = "Click-through locked · Click to unlock";
 
             _bgBrush.BeginAnimation(SolidColorBrush.ColorProperty, null);
             _borderBrush.BeginAnimation(SolidColorBrush.ColorProperty, null);
@@ -4679,7 +4679,7 @@ namespace AgyDesktopPetExtension
             _fadingOut = false;
             _lockedShackle.Visibility = Visibility.Collapsed;
             _unlockedShackle.Visibility = Visibility.Visible;
-            _pill.ToolTip = "已解锁";
+            _pill.ToolTip = "Unlocked";
 
             var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
             System.Windows.Media.Color unlockBg = System.Windows.Media.Color.FromArgb(242, _unlockCol.R, _unlockCol.G, _unlockCol.B);
@@ -5361,7 +5361,7 @@ namespace AgyDesktopPetExtension
                     opacity = ClampInt(ReadInt(doc, "opacity", 95), 40, 100),
                     alwaysOnTop = ReadBool(doc, "alwaysOnTop", true),
                     showSpeechBubble = ReadBool(doc, "showSpeechBubble", true),
-                    bubbleTemplate = ReadString(doc, "bubbleTemplate", "入 {in} · 出 {out}"),
+                    bubbleTemplate = ReadString(doc, "bubbleTemplate", "In {in} · Out {out}"),
                     autoWander = ReadBool(doc, "autoWander", true),
                     selectable = ReadBool(doc, "selectable", true),
                     posX = ReadNullableInt(doc, "posX"),
@@ -5501,7 +5501,7 @@ namespace AgyDesktopPetExtension
                         { "customPets", customList },
                         { "displayMode", _petConfig.displayMode ?? "auto" },
                         { "opacity", _petConfig.opacity },
-                        { "bubbleTemplate", string.IsNullOrEmpty(_petConfig.bubbleTemplate) ? "入 {in} · 出 {out}" : _petConfig.bubbleTemplate }
+                        { "bubbleTemplate", string.IsNullOrEmpty(_petConfig.bubbleTemplate) ? "In {in} · Out {out}" : _petConfig.bubbleTemplate }
                     };
                 }
 

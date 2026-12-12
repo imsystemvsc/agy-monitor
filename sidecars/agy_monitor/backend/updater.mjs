@@ -226,7 +226,7 @@ export async function checkForUpdates(
       currentVersion: local.currentVersion,
       localSha: local.localSha,
       hasUpdate: false,
-      error: '当前运行环境不支持网络检测',
+      error: 'Network check is not supported in this runtime',
       checkedAtMs: nowMs,
     };
   }
@@ -245,7 +245,7 @@ export async function checkForUpdates(
         currentVersion: local.currentVersion,
         localSha: local.localSha,
         hasUpdate: false,
-        error: rateLimited ? 'GitHub 接口限流，请稍后再试' : '无法获取远程版本信息',
+        error: rateLimited ? 'GitHub API rate-limited; please retry later' : 'Unable to fetch remote version info',
         checkedAtMs: nowMs,
       };
     }
@@ -304,7 +304,7 @@ export async function checkForUpdates(
       currentVersion: local.currentVersion,
       localSha: local.localSha,
       hasUpdate: false,
-      error: err?.name === 'AbortError' ? '连接 GitHub 超时，点击重试' : '无法连接 GitHub，点击重试',
+      error: err?.name === 'AbortError' ? 'GitHub connection timed out; click to retry' : 'Unable to connect to GitHub; click to retry',
       checkedAtMs: nowMs,
     };
   }
@@ -452,7 +452,7 @@ export async function applyPluginUpdate(
   const rawTarget = String(targetVersion || '').trim();
   const cleanTarget = rawTarget ? parseStrictSemver(rawTarget) : '';
   if (rawTarget && !cleanTarget) {
-    return { ok: false, status: 400, error: '无效的目标版本号格式（仅支持 X.Y.Z 语义化版本）' };
+    return { ok: false, status: 400, error: 'Invalid target version format (only X.Y.Z semver is supported)' };
   }
 
   if (updateInFlight) {
@@ -462,10 +462,10 @@ export async function applyPluginUpdate(
   const run = async () => {
     const pluginRoot = paths?.pluginRoot;
     if (!pluginRoot || !fs.existsSync(pluginRoot)) {
-      return { ok: false, status: 400, error: '未找到本地插件安装目录' };
+      return { ok: false, status: 400, error: 'Local plugin install directory not found' };
     }
     if (typeof fetchImpl !== 'function') {
-      return { ok: false, status: 500, error: '当前运行环境不支持下载更新' };
+      return { ok: false, status: 500, error: 'Download update is not supported in this runtime' };
     }
 
     const beforeLocal = readLocalInstallState(paths);
@@ -507,7 +507,7 @@ export async function applyPluginUpdate(
                 nextUrl.hostname === 'github.com' ||
                 nextUrl.hostname.endsWith('.githubusercontent.com'));
             if (!allowedHost) {
-              return { ok: false, status: 502, error: '更新包重定向至非官方域名，已中止操作' };
+              return { ok: false, status: 502, error: 'Update package redirected to an unofficial domain; aborted' };
             }
             curUrl = nextUrl.toString();
             continue;
@@ -518,8 +518,8 @@ export async function applyPluginUpdate(
           const code = dlRes?.status || 502;
           const msg =
             isTargetMode && code === 404
-              ? `GitHub 上未找到版本 v${cleanTarget} 的发布归档`
-              : `下载${action === 'rollback' ? '回退' : '更新'}包失败 (HTTP ${code})`;
+              ? `Release archive for v${cleanTarget} not found on GitHub`
+              : `Failed to download ${action} package (HTTP ${code})`;
           return { ok: false, status: code === 404 ? 404 : 502, error: msg };
         }
         const ab = await dlRes.arrayBuffer();
@@ -535,7 +535,7 @@ export async function applyPluginUpdate(
         zipBuf[0] !== 0x50 ||
         zipBuf[1] !== 0x4b
       ) {
-        return { ok: false, status: 502, error: '下载的更新压缩包格式或大小异常，已中止升级' };
+        return { ok: false, status: 502, error: 'Downloaded update archive format or size is invalid; aborted' };
       }
 
       const zipPath = path.join(tempRoot, 'update.zip');
@@ -545,12 +545,12 @@ export async function applyPluginUpdate(
 
       const extractedRoot = resolveExtractedPluginRoot(extractDir);
       if (!extractedRoot) {
-        return { ok: false, status: 500, error: '更新包结构异常：缺少 plugin.json' };
+        return { ok: false, status: 500, error: 'Invalid update package structure: missing plugin.json' };
       }
 
       for (const rel of REQUIRED_CORE_FILES) {
         if (!fs.existsSync(path.join(extractedRoot, rel))) {
-          return { ok: false, status: 500, error: `更新包校验失败：缺少核心文件 ${rel}` };
+          return { ok: false, status: 500, error: `Update package verification failed: missing core file ${rel}` };
         }
       }
 
@@ -733,7 +733,7 @@ export async function applyPluginUpdate(
       return {
         ok: false,
         status: 500,
-        error: err?.name === 'AbortError' ? '下载更新包超时，请检查网络后重试' : err?.message || '自动更新失败',
+        error: err?.name === 'AbortError' ? 'Update download timed out; check your network and retry' : err?.message || 'Auto-update failed',
       };
     } finally {
       await fsp.rm(tempRoot, { recursive: true, force: true }).catch(() => {});
@@ -779,7 +779,7 @@ export function openRepoInBrowser({ platform = process.platform, spawnImpl = spa
     child?.unref?.();
     return { ok: true, url: REPO_URL };
   } catch (err) {
-    return { ok: false, status: 500, error: err?.message || '打开项目主页失败' };
+    return { ok: false, status: 500, error: err?.message || 'Failed to open repository homepage' };
   }
 }
 

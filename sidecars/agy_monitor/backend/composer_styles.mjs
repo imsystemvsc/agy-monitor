@@ -119,47 +119,47 @@ export function sanitizeCustomStyleId(rawId, fallbackName = '') {
 const FORBIDDEN_CSS_RULES = [
   {
     re: /<\/style/i,
-    error: '样式 CSS 不允许包含 </style 标签',
+    error: 'Style CSS cannot contain </style tags',
   },
   {
     re: /@import\b/i,
-    error: '样式 CSS 不允许使用 @import 引入外部资源',
+    error: 'Style CSS cannot use @import to load external resources',
   },
   {
     re: /javascript\s*:|expression\s*\(|behavior\s*:/i,
-    error: '样式 CSS 包含不安全的脚本表达式',
+    error: 'Style CSS contains unsafe script expressions',
   },
   {
     re: /url\s*\(\s*['"]?\s*(?:https?:|file:|ftp:|\/\/)/i,
-    error: '样式 CSS 不允许加载外部网络或本地文件 url()，请使用纯 CSS 渐变/阴影',
+    error: 'Style CSS cannot load external or local url() assets; use pure CSS gradients/shadows',
   },
   {
     re: /::(?:before|after)\b/i,
     error:
-      '禁止使用 ::before / ::after 伪元素（会破坏宿主输入框布局与点击层级），请改用原生多重 background-image + background-clip: padding-box, border-box 与 box-shadow',
+      'Pseudo-elements ::before / ::after are disallowed (they break host input layout and hit-testing); use multiple background-image + background-clip: padding-box, border-box and box-shadow',
   },
   {
     re: /#antigravity\\?\.agentSidePanelInputBox/i,
     error:
-      '请勿直接修饰内层编辑器 #antigravity.agentSidePanelInputBox（会自动清空为透明无框），请使用 {{CARD}} / {{CARD_FOCUS}} / {{FOOTER}} / {{SEND}} 占位符或 .surface-composer-card',
+      'Do not style #antigravity.agentSidePanelInputBox directly (it is cleared to transparent); use {{CARD}} / {{CARD_FOCUS}} / {{FOOTER}} / {{SEND}} placeholders or .surface-composer-card',
   },
 ];
 
 export function validateCustomComposerCss(rawCss, { allowEmpty = false, fieldName = 'css' } = {}) {
   if (rawCss === undefined || rawCss === null || rawCss === '') {
-    return allowEmpty ? { ok: true, css: '' } : { ok: false, error: `${fieldName} 不能为空` };
+    return allowEmpty ? { ok: true, css: '' } : { ok: false, error: `${fieldName} cannot be empty` };
   }
   if (typeof rawCss !== 'string') {
-    return { ok: false, error: `${fieldName} 必须是字符串` };
+    return { ok: false, error: `${fieldName} must be a string` };
   }
   const css = rawCss.replace(/\r\n?/g, '\n').trim();
   if (!css) {
-    return allowEmpty ? { ok: true, css: '' } : { ok: false, error: `${fieldName} 不能为空` };
+    return allowEmpty ? { ok: true, css: '' } : { ok: false, error: `${fieldName} cannot be empty` };
   }
   if (css.length > MAX_CUSTOM_COMPOSER_CSS_CHARS) {
     return {
       ok: false,
-      error: `${fieldName} 过长（上限 ${MAX_CUSTOM_COMPOSER_CSS_CHARS} 字符）`,
+      error: `${fieldName} is too long (max ${MAX_CUSTOM_COMPOSER_CSS_CHARS} chars)`,
     };
   }
   for (const rule of FORBIDDEN_CSS_RULES) {
@@ -191,12 +191,12 @@ export function normalizeCustomComposerPreview(rawPreview) {
 
 export function normalizeCustomComposerStyle(raw, { strict = false, nowMs = Date.now() } = {}) {
   if (!raw || typeof raw !== 'object') {
-    if (strict) throw new Error('自定义样式数据格式无效');
+    if (strict) throw new Error('Invalid custom style data format');
     return null;
   }
   const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 32) : '';
   if (!name) {
-    if (strict) throw new Error('自定义样式名称不能为空');
+    if (strict) throw new Error('Custom style name cannot be empty');
     return null;
   }
   const cssCheck = validateCustomComposerCss(raw.css, { allowEmpty: false, fieldName: 'css' });

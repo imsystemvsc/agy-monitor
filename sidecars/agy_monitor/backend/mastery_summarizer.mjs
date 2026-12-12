@@ -325,9 +325,9 @@ export function createMasterySummarizer(paths, store) {
             };
 
       const systemPrompt =
-        '你是中文进度翻译助手。无论输入日志是中文还是英文，所有输出字段都必须严格使用纯简体中文（严禁输出英文句子）。' +
-        '请根据 Agent 日志输出严格 JSON（禁止 Markdown 代码块）：' +
-        '{"status":"10字以内纯中文、给五岁孩童都能看懂的当前状态总结","percent":0到100整数,"openingThought":"约30字纯中文大白话表达对用户任务的理解和接下来要干什么","stageReport":"一句话直白中文阶段进展"}';
+        'You are a concise progress summarizer. Always output all text fields in clear, plain English.' +
+        'Output strict JSON only (no Markdown code fences) based on the agent log:' +
+        '{"status":"<=6 word plain-English status summary","percent":integer 0 to 100,"openingThought":"~20 word plain-English summary of the user task and next step","stageReport":"one-sentence plain-English stage update"}';
 
       const body = buildCompletionPayload({
         protocol: proto,

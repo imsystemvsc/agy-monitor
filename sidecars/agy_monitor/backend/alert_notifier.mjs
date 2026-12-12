@@ -55,15 +55,15 @@ export function normalizeNotifyConfig(raw) {
 
 export function validateWebhookUrl(rawUrl) {
   const s = String(rawUrl || '').trim();
-  if (!s) return { ok: false, error: '推送地址不能为空' };
+  if (!s) return { ok: false, error: 'Webhook URL cannot be empty' };
   let parsed;
   try {
     parsed = new URL(s);
   } catch {
-    return { ok: false, error: '推送地址格式无效，请填写完整的 http(s):// 链接' };
+    return { ok: false, error: 'Invalid webhook URL; enter a full http(s):// link' };
   }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-    return { ok: false, error: '仅支持 http:// 或 https:// 协议' };
+    return { ok: false, error: 'Only http:// and https:// protocols are supported' };
   }
   return { ok: true, url: parsed.toString(), parsed };
 }
@@ -129,7 +129,7 @@ export function buildWebhookRequest({ channel = 'feishu', webhookUrl, webhookSec
     return {
       url: targetUrl,
       payload: {
-        title: String(title || 'AGY 控制台提醒'),
+        title: String(title || 'AGY Console Alert'),
         body: String(body || ''),
         group: 'AGY Monitor',
         level: eventType === 'burn_alert' ? 'timeSensitive' : 'active',
@@ -155,7 +155,7 @@ export function postWebhookJson(url, payload, { timeoutMs = 6000 } = {}) {
     try {
       parsed = new URL(url);
     } catch (err) {
-      reject(new Error(`URL 无效: ${err?.message || err}`));
+      reject(new Error(`Invalid URL: ${err?.message || err}`));
       return;
     }
     const isHttps = parsed.protocol === 'https:';
@@ -191,7 +191,7 @@ export function postWebhookJson(url, payload, { timeoutMs = 6000 } = {}) {
               if (errCode !== undefined && Number(errCode) !== 0 && Number(errCode) !== 200) {
                 reject(
                   new Error(
-                    `平台返回错误 (${errCode}): ${parsedRes?.msg || parsedRes?.errmsg || parsedRes?.message || raw.slice(0, 120)}`,
+                    `Webhook error (${errCode}): ${parsedRes?.msg || parsedRes?.errmsg || parsedRes?.message || raw.slice(0, 120)}`,
                   ),
                 );
                 return;
@@ -207,7 +207,7 @@ export function postWebhookJson(url, payload, { timeoutMs = 6000 } = {}) {
       },
     );
     req.on('timeout', () => {
-      req.destroy(new Error('推送请求超时'));
+      req.destroy(new Error('Webhook request timed out'));
     });
     req.on('error', (err) => {
       reject(err);
@@ -239,7 +239,7 @@ export function sendWindowsDesktopNotification(
   const now = Date.now();
   if (!force && (desktopNotifyInFlight || now - lastDesktopNotifyAtMs < 4000)) return false;
 
-  const cleanTitle = String(title || 'AGY 控制台')
+  const cleanTitle = String(title || 'AGY Console')
     .replace(/[\r\n]+/g, ' ')
     .replace(/[\x00-\x1f\x7f]/g, '')
     .slice(0, 120);
@@ -270,7 +270,7 @@ export function sendWindowsDesktopNotification(
     try {
       execFileFn(
         'notify-send',
-        ['--app-name=AGY 控制台', '--urgency=normal', '--expire-time=5000', '--', cleanTitle, cleanBody],
+        ['--app-name=AGY Console', '--urgency=normal', '--expire-time=5000', '--', cleanTitle, cleanBody],
         { timeout: 6000 },
         () => {
           desktopNotifyInFlight = false;
@@ -388,8 +388,8 @@ export function detectBurnAnomaliesFromDb(
           severity: effectiveBurn >= thresholdTokens * 2 ? 'critical' : 'warning',
           convId: String(r.conv_id || ''),
           dedupeKey: `burn_spike:${r.conv_id}`,
-          title: '异常烧额预警',
-          message: `5 分钟内未命中输入+输出突增 ${kBurn}K tok（${calls} 次请求，缓存命中 ${cacheHitPct}%），请检查是否触发缓存击穿或长上下文复盘`,
+          title: 'Abnormal Burn Alert',
+          message: `Uncached input + output spiked ${kBurn}K tok in 5m (${calls} calls, cache hit ${cacheHitPct}%); check for cache misses or long-context replays`,
           metrics: { uncached, cacheRead, cacheHitPct, outTok, calls, effectiveBurn },
           detectedAtMs: Number(r.latest_ms || nowMs),
         });
@@ -419,8 +419,8 @@ export function detectBurnAnomaliesFromDb(
         severity: 'warning',
         convId: String(r.conv_id || ''),
         dedupeKey: `loop_spin:${r.conv_id}`,
-        title: '疑似空转/循环报错警告',
-        message: `5 分钟内连续出现 ${errCalls} 次异常/失败步骤，建议检查会话避免持续空耗额度`,
+        title: 'Possible Spin / Error Loop',
+        message: `${errCalls} consecutive error/failed steps in 5m; check the session to avoid wasting quota`,
         metrics: { errCalls },
         detectedAtMs: Number(r.latest_ms || nowMs),
       });
@@ -455,8 +455,8 @@ export function detectBurnAnomaliesFromDb(
             severity: 'warning',
             convId: String(auditRow.conv_id || ''),
             dedupeKey: `audit_escalation:${auditRow.conv_id}`,
-            title: '安全审查频繁触发预警',
-            message: `10 分钟内安全审查触发 ${trig} 次（估算消耗 ~${aTokK}K tok），可能引起额外额度开销`,
+            title: 'Frequent Safety Audit Triggers',
+            message: `Safety audit triggered ${trig} times in 10m (~${aTokK}K tok est.), which may incur extra quota usage`,
             metrics: { trig, auditTokens: Number(auditRow.audit_tokens || 0) },
             detectedAtMs: Number(auditRow.latest_ms || nowMs),
           });
@@ -649,7 +649,7 @@ export function createAlertNotifier({
     // 2. Windows desktop notification
     if (showBanner && notify.burnAlertEnabled && notify.desktopNotifyEnabled) {
       try {
-        desktopSender(`AGY 控制台 · ${title}`, fullMessage);
+        desktopSender(`AGY Console · ${title}`, fullMessage);
       } catch {
         // ignore
       }
@@ -669,7 +669,7 @@ export function createAlertNotifier({
           channel: notify.webhookChannel,
           webhookUrl: notify.webhookUrl,
           webhookSecret: notify.webhookSecret,
-          title: `[AGY 控制台] ${title}`,
+          title: `[AGY Console] ${title}`,
           body: fullMessage,
           eventType,
           nowMs,
@@ -680,7 +680,7 @@ export function createAlertNotifier({
         lastWebhookStatus = {
           ok: false,
           atMs: nowMs,
-          error: String(err?.message || err || '推送失败'),
+          error: String(err?.message || err || 'Push failed'),
           eventType,
         };
       }
@@ -780,8 +780,8 @@ export function createAlertNotifier({
           convId: id,
           convTitle: title,
           dedupeKey: `task_done:${id}:${Math.floor(nowMs / 60_000)}`,
-          title: '任务已完成',
-          message: '后台会话已执行结束，可随时查看交付结果。',
+          title: 'Task Completed',
+          message: 'Background session finished; review the results whenever ready.',
           showBanner: false,
           nowMs,
         });
@@ -801,8 +801,8 @@ export function createAlertNotifier({
           convId: id,
           convTitle: title,
           dedupeKey: `waiting_approval:${id}`,
-          title: '等待你的确认',
-          message: '会话正停在审批或待输入步骤，需要你确认后继续执行。',
+          title: 'Waiting for Approval',
+          message: 'Session is paused at an approval or input step and needs your confirmation.',
           showBanner: false,
           nowMs,
         });

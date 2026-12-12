@@ -1044,7 +1044,7 @@ export function mountMonitorApp() {
     burnAlertBannerEl.classList.toggle("is-critical", top.severity === "critical");
     if (burnAlertTitleEl) {
       const extra = list.length > 1 ? ` (+${list.length - 1})` : "";
-      burnAlertTitleEl.textContent = `${top.title || "异常烧额预警"}${extra}`;
+      burnAlertTitleEl.textContent = `${top.title || "Abnormal Burn Alert"}${extra}`;
     }
     if (burnAlertMsgEl) {
       burnAlertMsgEl.textContent = top.message || "";
@@ -1206,28 +1206,28 @@ export function mountMonitorApp() {
 
     if (updateState.phase === "checking") {
       updateStatusLabel.textContent = translator("nav.updateChecking");
-      updateStatusBtn.title = "正在连接 GitHub 检测最新版本…";
+      updateStatusBtn.title = "Checking GitHub for the latest version…";
     } else if (updateState.phase === "updating") {
       updateStatusBtn.classList.add("is-updating");
       updateStatusLabel.textContent = translator("nav.updating");
-      updateStatusBtn.title = "正在从 GitHub 下载并部署最新版本…";
+      updateStatusBtn.title = "Downloading and deploying the latest version from GitHub…";
     } else if (updateState.phase === "updated") {
       updateStatusBtn.classList.add("is-updated");
       updateStatusLabel.textContent = translator("nav.updatedReload");
-      updateStatusBtn.title = `已更新至 v${updateState.currentVersion}${updateState.remoteSha ? ` (${updateState.remoteSha})` : ""}，点击重载面板（或重启 Antigravity 加载新版后端）`;
+      updateStatusBtn.title = `Updated to v${updateState.currentVersion}${updateState.remoteSha ? ` (${updateState.remoteSha})` : ""}; click to reload panel (or restart Antigravity for new backend)`;
     } else if (updateState.phase === "available" && updateState.hasUpdate) {
       updateStatusBtn.classList.add("is-available");
       updateStatusLabel.textContent = translator("nav.updateAvailable");
-      const summary = updateState.remoteMessage ? `\n最新提交：${updateState.remoteMessage}` : "";
+      const summary = updateState.remoteMessage ? `\nLatest commit: ${updateState.remoteMessage}` : "";
       const verHint = updateState.remoteSha ? ` (${updateState.remoteSha})` : "";
-      updateStatusBtn.title = `发现新版本 v${updateState.remoteVersion || updateState.currentVersion}${verHint}，点击一键更新！${summary}`;
+      updateStatusBtn.title = `New version v${updateState.remoteVersion || updateState.currentVersion}${verHint} available — click to update!${summary}`;
     } else if (updateState.phase === "latest") {
       updateStatusBtn.classList.add("is-latest");
       updateStatusLabel.textContent = translator("nav.updateLatest");
-      updateStatusBtn.title = `当前已是最新版本 v${updateState.currentVersion}${updateState.remoteSha ? ` (${updateState.remoteSha})` : ""}（点击重新检测）`;
+      updateStatusBtn.title = `Up to date: v${updateState.currentVersion}${updateState.remoteSha ? ` (${updateState.remoteSha})` : ""} (click to recheck)`;
     } else {
       updateStatusLabel.textContent = translator("nav.updateCheck");
-      updateStatusBtn.title = updateState.error || "点击检测 GitHub 是否有新版本";
+      updateStatusBtn.title = updateState.error || "Click to check GitHub for updates";
     }
 
     if (otherAboutVersionEl) {
@@ -1238,7 +1238,7 @@ export function mountMonitorApp() {
       if (updateState.phase === "available" && updateState.hasUpdate) {
         otherAboutStatusBadge.classList.add("is-warn");
         otherAboutStatusBadge.textContent = updateState.remoteVersion
-          ? `发现 v${updateState.remoteVersion}`
+          ? `v${updateState.remoteVersion} available`
           : translator("other.aboutUpdateReady");
       } else if (updateState.phase === "updated") {
         otherAboutStatusBadge.classList.add("is-on");
@@ -1257,7 +1257,7 @@ export function mountMonitorApp() {
       otherAboutUpdateBtn.classList.toggle("is-primary", updateState.phase === "available" && updateState.hasUpdate);
       if (updateState.phase === "available" && updateState.hasUpdate) {
         otherAboutUpdateBtn.textContent = updateState.remoteVersion
-          ? `一键更新 v${updateState.remoteVersion}`
+          ? `Update to v${updateState.remoteVersion}`
           : translator("nav.updateAvailable");
       } else if (updateState.phase === "updated") {
         otherAboutUpdateBtn.textContent = translator("nav.updatedReload");
@@ -1293,17 +1293,17 @@ export function mountMonitorApp() {
         if (notify) {
           if (updateState.hasUpdate) {
             showToast(
-              `发现新版本 (${updateState.remoteSha || updateState.remoteVersion})，再次点击「有更新」即可一键更新`,
+              `New version found (${updateState.remoteSha || updateState.remoteVersion}) — click Update again to install`,
               "success"
             );
           } else {
-            showToast(`当前已是最新版本 v${updateState.currentVersion}`, "success");
+            showToast(`Already on the latest version v${updateState.currentVersion}`, "success");
           }
         }
       } else {
         updateState.hasUpdate = false;
         updateState.phase = "error";
-        updateState.error = String(data?.error || "检测更新失败，点击重试");
+        updateState.error = String(data?.error || "Update check failed — click to retry");
         renderUpdateButtonUi();
         if (notify) showToast(updateState.error, "error");
       }
@@ -1311,7 +1311,7 @@ export function mountMonitorApp() {
       if (destroyed) return;
       updateState.hasUpdate = false;
       updateState.phase = "error";
-      updateState.error = "无法连接更新服务，点击重试";
+      updateState.error = "Unable to reach update service — click to retry";
       renderUpdateButtonUi();
       if (notify) showToast(updateState.error, "error");
     }
@@ -1321,7 +1321,7 @@ export function mountMonitorApp() {
     if (destroyed || updateState.phase === "updating") return;
     updateState.phase = "updating";
     renderUpdateButtonUi();
-    showToast("正在从 GitHub 下载并部署最新版本…", "info");
+    showToast("Downloading and deploying latest version from GitHub…", "info");
 
     try {
       const res = await fetchJson("/api/update/apply", {
@@ -1338,19 +1338,19 @@ export function mountMonitorApp() {
         updateState.phase = "updated";
         renderUpdateButtonUi();
         showToast(
-          `更新成功 (${updateState.remoteSha || `v${updateState.currentVersion}`})！已保留全部配置，请重载插件或重启 Antigravity 生效`,
+          `Updated (${updateState.remoteSha || `v${updateState.currentVersion}`})! Configs preserved; reload plugin or restart Antigravity to apply`,
           "success"
         );
       } else {
         updateState.phase = "available";
         renderUpdateButtonUi();
-        showToast(res?.error || "自动更新失败，请稍后重试", "error");
+        showToast(res?.error || "Auto-update failed — please retry later", "error");
       }
     } catch (err) {
       if (destroyed) return;
       updateState.phase = "available";
       renderUpdateButtonUi();
-      showToast(err?.message || "自动更新失败，请检查网络连接", "error");
+      showToast(err?.message || "Auto-update failed — check your network connection", "error");
     }
   }
 

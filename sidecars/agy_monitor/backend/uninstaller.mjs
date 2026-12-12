@@ -463,7 +463,7 @@ export async function repairAndUninstallPlugin({
   steps.push({
     id: 'companions',
     ok: true,
-    label: '已停止伴侣进程并恢复窗口透明度',
+    label: 'Stopped companion processes and restored window opacity',
     stopped: companionRes.stopped,
     opacityRestored: companionRes.opacityRestored,
   });
@@ -495,7 +495,7 @@ export async function repairAndUninstallPlugin({
   steps.push({
     id: 'staged_assets',
     ok: true,
-    label: '已清理实时注入资源与快捷启动项',
+    label: 'Cleaned live-injected assets and launch shortcuts',
     cdpCleared,
     removedCount: removedStagedFiles.length,
   });
@@ -514,18 +514,18 @@ export async function repairAndUninstallPlugin({
       asarError = String(asarRes.error);
     }
   } catch (err) {
-    asarError = err?.message || '还原 app.asar 失败';
+    asarError = err?.message || 'Failed to restore app.asar';
   }
   steps.push({
     id: 'asar',
     ok: !asarError,
     label: asarAlreadyStock
-      ? 'Antigravity 原版 app.asar 完好，无需还原'
+      ? 'Antigravity stock app.asar is intact; no restore needed'
       : asarRestored
-        ? '已还原 Antigravity 原版 app.asar'
+        ? 'Restored stock Antigravity app.asar'
         : asarPendingRestart
-          ? '已备好原版 app.asar，关闭 Antigravity 后将自动完成还原'
-          : asarError || '未检测到需要还原的 app.asar',
+          ? 'Staged stock app.asar; will restore automatically when Antigravity closes'
+          : asarError || 'No app.asar backup needing restore found',
     alreadyStock: asarAlreadyStock,
     restored: asarRestored,
     pendingRestart: asarPendingRestart,
@@ -542,12 +542,12 @@ export async function repairAndUninstallPlugin({
       statusLineError = String(slRes.error);
     }
   } catch (err) {
-    statusLineError = err?.message || '移除 CLI statusLine 失败';
+    statusLineError = err?.message || 'Failed to remove CLI statusLine';
   }
   steps.push({
     id: 'statusline',
     ok: statusLineRemoved,
-    label: statusLineRemoved ? '已移除官方 CLI statusLine 回调配置' : statusLineError || '跳过 CLI 配置',
+    label: statusLineRemoved ? 'Removed official CLI statusLine callback' : statusLineError || 'Skipped CLI config',
     error: statusLineError || undefined,
   });
 
@@ -593,7 +593,7 @@ export async function repairAndUninstallPlugin({
         scheduledSelfRemoval = true;
         purgedData = Boolean(purgeData);
       } catch (err) {
-        removeError = err?.message || '启动后台卸载清理失败';
+        removeError = err?.message || 'Failed to launch background uninstall cleanup';
       }
     } else {
       try {
@@ -622,7 +622,7 @@ export async function repairAndUninstallPlugin({
           }
         }
       } catch (err) {
-        removeError = err?.message || '移除插件目录失败';
+        removeError = err?.message || 'Failed to remove plugin directory';
       }
     }
   }
@@ -631,14 +631,14 @@ export async function repairAndUninstallPlugin({
     id: 'plugin_files',
     ok: !removeError,
     label: removeError
-      ? `移除插件目录失败：${removeError}`
+      ? `Failed to remove plugin directory: ${removeError}`
       : skippedDevRepo
-        ? '检测到 Git 开发源码仓库，已仅修复本机设置并跳过删除源码目录'
+        ? 'Git dev repo detected; repaired local settings and skipped deleting source directory'
         : scheduledSelfRemoval
-          ? '已安排退出后彻底移除插件目录'
+          ? 'Scheduled full plugin directory removal on exit'
           : removedPlugin
-            ? '已移除插件安装目录'
-            : '未检测到可移除的插件安装目录',
+            ? 'Removed plugin installation directory'
+            : 'No removable plugin installation directory found',
     targetDir: resolvedTargetDir,
     removedPlugin,
     scheduledSelfRemoval,
@@ -650,10 +650,10 @@ export async function repairAndUninstallPlugin({
   const ok = !removeError;
   const restartRequired = true;
   const message = !ok
-    ? `卸载未完全成功：${removeError}`
+    ? `Uninstall incomplete: ${removeError}`
     : asarPendingRestart
-      ? '本机设置已修复并完成卸载；请关闭并重启一次 Antigravity，原版 app.asar 将在退出时自动还原。'
-      : '本机设置已全部修复并卸载 AGY Console；重启一次 Antigravity 即可彻底清理面板缓存。';
+      ? 'Local settings repaired and plugin uninstalled; restart Antigravity once to finish restoring stock app.asar.'
+      : 'Local settings repaired and AGY Console uninstalled; restart Antigravity once to clear panel cache.';
 
   return {
     ok,

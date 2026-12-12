@@ -66,12 +66,12 @@ async function resolveSafeOutputTarget(rawPath, allowedRoots, { requireExt = '' 
 }
 
 const TRACK_META = [
-  { key: 'idle', label: '待机 (Idle)' },
-  { key: 'running', label: '思考中 (Running)' },
-  { key: 'unread', label: '任务完成 (Unread)' },
-  { key: 'interact', label: '互动摸头 (Interact)' },
-  { key: 'walk', label: '自主移动 (Walk)' },
-  { key: 'drag', label: '拖拽中 (Drag)' },
+  { key: 'idle', label: 'Idle' },
+  { key: 'running', label: 'Running' },
+  { key: 'unread', label: 'Unread' },
+  { key: 'interact', label: 'Interact' },
+  { key: 'walk', label: 'Walk' },
+  { key: 'drag', label: 'Drag' },
 ];
 
 function escapeHtml(text) {
@@ -155,7 +155,7 @@ export function buildInteractivePreviewHtml(entry, tracks, { initialTrack = 'idl
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
-<title>${safeName} · 桌宠帧动画实时预览</title>
+<title>${safeName} · Desktop Pet Frame Preview</title>
 <style>
   :root {
     --bg: #0f131c;
@@ -324,9 +324,9 @@ export function buildInteractivePreviewHtml(entry, tracks, { initialTrack = 'idl
         <div class="meta" id="petMeta"></div>
       </div>
       <div class="tracks" id="bgSwitch">
-        <button class="btn active" data-bg="bg-checker" type="button">透明棋盘</button>
-        <button class="btn" data-bg="bg-dark" type="button">深色背景</button>
-        <button class="btn" data-bg="bg-light" type="button">浅色背景</button>
+        <button class="btn active" data-bg="bg-checker" type="button">Checkerboard</button>
+        <button class="btn" data-bg="bg-dark" type="button">Dark</button>
+        <button class="btn" data-bg="bg-light" type="button">Light</button>
       </div>
     </div>
 
@@ -339,13 +339,13 @@ export function buildInteractivePreviewHtml(entry, tracks, { initialTrack = 'idl
 
     <div class="controls">
       <div class="tracks">
-        <button class="btn active" id="playBtn" type="button">暂停</button>
-        <button class="btn" id="prevBtn" type="button">上一帧</button>
-        <button class="btn" id="nextBtn" type="button">下一帧</button>
+        <button class="btn active" id="playBtn" type="button">Pause</button>
+        <button class="btn" id="prevBtn" type="button">Prev</button>
+        <button class="btn" id="nextBtn" type="button">Next</button>
       </div>
       <div class="sliders">
-        <label>帧率 <input id="fpsRange" type="range" min="1" max="30" /> <strong id="fpsVal"></strong></label>
-        <label>缩放 <input id="scaleRange" type="range" min="60" max="500" value="100" /> <strong id="scaleVal">100%</strong></label>
+        <label>FPS <input id="fpsRange" type="range" min="1" max="30" /> <strong id="fpsVal"></strong></label>
+        <label>Scale <input id="scaleRange" type="range" min="60" max="500" value="100" /> <strong id="scaleVal">100%</strong></label>
       </div>
     </div>
 

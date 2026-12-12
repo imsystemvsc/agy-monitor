@@ -3,12 +3,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 const HIGH_RISK_PATTERNS = [
-  { id: 'asar_patch', label: '疑似读写 app.asar 宿主包', re: /app\.asar/i, severity: 'high' },
-  { id: 'oauth_token', label: '疑似访问 OAuth/Token 凭据', re: /state\.vscdb|oauth|refresh_token|access_token|id_token/i, severity: 'high' },
-  { id: 'cloudcode_direct', label: '疑似直连云端接口', re: /cloudcode-pa\.googleapis\.com/i, severity: 'high' },
-  { id: 'destructive_shell', label: '包含高危删除/强推命令模式', re: /\b(rm\s+-rf|Remove-Item\s+.*-Recurse|git\s+push\s+--force)\b/i, severity: 'medium' },
-  { id: 'cdp_inject', label: '疑似使用 CDP 运行时注入', re: /remote-debugging-port|Page\.addScriptToEvaluateOnNewDocument|Runtime\.evaluate/i, severity: 'medium' },
-  { id: 'shell_exec', label: '通过 Hook 执行本地脚本/命令', re: /"type"\s*:\s*"command"/i, severity: 'info' },
+  { id: 'asar_patch', label: 'Reads/writes host app.asar', re: /app\.asar/i, severity: 'high' },
+  { id: 'oauth_token', label: 'Accesses OAuth/Token credentials', re: /state\.vscdb|oauth|refresh_token|access_token|id_token/i, severity: 'high' },
+  { id: 'cloudcode_direct', label: 'Connects directly to Cloud Code API', re: /cloudcode-pa\.googleapis\.com/i, severity: 'high' },
+  { id: 'destructive_shell', label: 'Contains destructive shell/force-push pattern', re: /\b(rm\s+-rf|Remove-Item\s+.*-Recurse|git\s+push\s+--force)\b/i, severity: 'medium' },
+  { id: 'cdp_inject', label: 'Uses CDP runtime injection', re: /remote-debugging-port|Page\.addScriptToEvaluateOnNewDocument|Runtime\.evaluate/i, severity: 'medium' },
+  { id: 'shell_exec', label: 'Executes local scripts/commands via Hook', re: /"type"\s*:\s*"command"/i, severity: 'info' },
 ];
 
 const HOOK_EVENT_KEYS = ['SessionStart', 'PreToolUse', 'PostToolUse', 'PreInvocation', 'PostInvocation', 'Stop'];
@@ -361,7 +361,7 @@ function auditSinglePlugin(pluginDir, { appDataDir = '', selfPluginName = 'agy-m
   if (enabledHookCount > 0) {
     const activeEvents = [...new Set(hooks.filter((h) => h.enabled).flatMap((h) => h.events))];
     if (activeEvents.includes('PreToolUse') || activeEvents.includes('PostToolUse')) {
-      addFinding('medium', `已启用工具拦截 Hook (${activeEvents.join('/')})`, '可在模型调用工具前后读写或改写行为');
+      addFinding('medium', `Tool interception Hook enabled (${activeEvents.join('/')})`, 'Can inspect or rewrite behavior before/after model tool calls');
     }
   }
 
@@ -373,16 +373,16 @@ function auditSinglePlugin(pluginDir, { appDataDir = '', selfPluginName = 'agy-m
       if (pat.id === 'shell_exec') continue;
       if (pat.id === 'destructive_shell' && !canExecShell) continue;
       if (pat.re.test(stripped)) {
-        addFinding(pat.severity, pat.label, `命中文件：${snip.relPath}`);
+        addFinding(pat.severity, pat.label, `Matched file: ${snip.relPath}`);
       }
     }
   }
 
   const totalFirstTurnTokens = rulesTokens + skillsPromptTokens + mcpSchemaTokens;
   if (totalFirstTurnTokens >= 15000) {
-    addFinding('high', `首轮 Prompt 开销过高（约 ${totalFirstTurnTokens.toLocaleString('en-US')} tok）`, '重型规则或大量常驻 MCP Schema 会明显挤占上下文并拖慢首字，建议精简或关闭');
+    addFinding('high', `High first-turn prompt overhead (~${totalFirstTurnTokens.toLocaleString('en-US')} tok)`, 'Heavy rules or eager MCP schemas significantly crowd context and slow TTFT; consider trimming or disabling');
   } else if (totalFirstTurnTokens >= 6000) {
-    addFinding('medium', `首轮 Prompt 开销偏高（约 ${totalFirstTurnTokens.toLocaleString('en-US')} tok）`, '常驻规则或预加载 MCP Schema 较多，建议按需精简');
+    addFinding('medium', `Elevated first-turn prompt overhead (~${totalFirstTurnTokens.toLocaleString('en-US')} tok)`, 'Many always-on rules or eager MCP schemas; consider trimming as needed');
   }
 
   let riskLevel = 'low';

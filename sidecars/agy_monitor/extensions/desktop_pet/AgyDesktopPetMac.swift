@@ -31,7 +31,7 @@ struct PetConfig {
     var opacity: Int = 95
     var alwaysOnTop: Bool = true
     var showSpeechBubble: Bool = true
-    var bubbleTemplate: String = "入 {in} · 出 {out}"
+    var bubbleTemplate: String = "In {in} · Out {out}"
     var autoWander: Bool = true
     var selectable: Bool = true
     var posX: Int? = nil
@@ -526,7 +526,7 @@ final class LockBadgeView: NSView {
             .font: NSFont.systemFont(ofSize: 12, weight: .semibold),
             .foregroundColor: NSColor.white,
         ]
-        let str = NSAttributedString(string: "🔒 解锁", attributes: attrs)
+        let str = NSAttributedString(string: "🔒 Unlock", attributes: attrs)
         let sz = str.size()
         str.draw(at: NSPoint(x: bounds.midX - sz.width / 2.0, y: bounds.midY - sz.height / 2.0))
     }
@@ -843,7 +843,7 @@ final class PetHostController: NSObject {
             self.savePetConfigToDisk()
             self.lockPanel.orderOut(nil)
             self.applyConfigAndPosition(forcePosition: false)
-            self.showBubble("🔓 已恢复可选中", duration: 2.2)
+            self.showBubble("🔓 Selectable mode restored", duration: 2.2)
         }
         lockPanel.contentView = lockBadgeView
     }
@@ -1033,7 +1033,7 @@ final class PetHostController: NSObject {
         next.opacity = clampInt(jsonInt(doc["opacity"]) ?? 95, 40, 100)
         next.alwaysOnTop = jsonBool(doc["alwaysOnTop"]) ?? true
         next.showSpeechBubble = jsonBool(doc["showSpeechBubble"]) ?? true
-        next.bubbleTemplate = jsonString(doc["bubbleTemplate"]) ?? "入 {in} · 出 {out}"
+        next.bubbleTemplate = jsonString(doc["bubbleTemplate"]) ?? "In {in} · Out {out}"
         next.autoWander = jsonBool(doc["autoWander"]) ?? true
         next.selectable = jsonBool(doc["selectable"]) ?? true
         next.posX = jsonInt(doc["posX"])
@@ -1379,7 +1379,7 @@ final class PetHostController: NSObject {
             }
             return "--"
         }
-        return "5h \(q5)%/周 \(qw)%"
+        return "5h \(q5)% / W \(qw)%"
     }
 
     private func resolveSessionField(kind: String, convId: String) -> String {
@@ -1396,9 +1396,9 @@ final class PetHostController: NSObject {
         if kind.caseInsensitiveCompare("schedule") == .orderedSame {
             guard let t = target else {
                 if !convId.isEmpty {
-                    return "\(String(convId.prefix(8))) · 待机"
+                    return "\(String(convId.prefix(8))) · Idle"
                 }
-                return "待机"
+                return "Idle"
             }
             let rawName = !t.name.isEmpty ? t.name : String(t.id.prefix(8))
             let shortName = String(rawName.prefix(20))
@@ -1406,13 +1406,13 @@ final class PetHostController: NSObject {
                 return "⚡ \(shortName) · \(t.progress)%"
             }
             if t.status.caseInsensitiveCompare("unread") == .orderedSame {
-                return "★ \(shortName) · 未读"
+                return "★ \(shortName) · Unread"
             }
-            return "✓ \(shortName) · 已完成"
+            return "✓ \(shortName) · Done"
         }
 
-        guard let t = target else { return "暂无进展" }
-        let txt = !t.content.isEmpty ? t.content : (!t.tag.isEmpty ? t.tag : (!t.name.isEmpty ? t.name : "推进中"))
+        guard let t = target else { return "No progress yet" }
+        let txt = !t.content.isEmpty ? t.content : (!t.tag.isEmpty ? t.tag : (!t.name.isEmpty ? t.name : "In progress"))
         return String(txt.prefix(38))
     }
 
@@ -1450,12 +1450,12 @@ final class PetHostController: NSObject {
     }
 
     private func renderBubbleTemplate(_ template: String) -> String {
-        let tpl = template.isEmpty ? "入 {in} · 出 {out}" : template
+        let tpl = template.isEmpty ? "In {in} · Out {out}" : template
         let inStr = formatTokenCount(telemetry.latestInputTokens)
         let outStr = formatTokenCount(telemetry.latestOutputTokens)
         let tpsStr = (telemetry.tokPerSec ?? 0) > 0 ? String(format: "%.1f", telemetry.tokPerSec!) : "--"
         let pctStr = "\(telemetry.percent)"
-        let modelStr = telemetry.upstreamModelId.isEmpty ? "待机" : telemetry.upstreamModelId
+        let modelStr = telemetry.upstreamModelId.isEmpty ? "Idle" : telemetry.upstreamModelId
         let cacheStr = telemetry.cacheHitPct.map { "\($0)" } ?? "--"
         let unreadStr = "\(max(0, telemetry.unreadSessionCount))"
         let (q5Str, q7Str) = resolveQuotaPair()
@@ -1560,7 +1560,7 @@ final class PetHostController: NSObject {
             }
         }
         let finalStr = out.trimmingCharacters(in: .whitespacesAndNewlines)
-        return renderSessionVars(finalStr.isEmpty ? "暂无活动会话" : finalStr, overrideId: "")
+        return renderSessionVars(finalStr.isEmpty ? "No active sessions" : finalStr, overrideId: "")
     }
 
     private func showBubble(_ text: String, duration: Double = 4.5) {
@@ -1991,20 +1991,20 @@ final class PetHostController: NSObject {
         setAnimTimerInterval(1.0 / 60.0)
         let inTok = formatTokenCount(telemetry.latestInputTokens)
         let outTok = formatTokenCount(telemetry.latestOutputTokens)
-        let model = telemetry.upstreamModelId.isEmpty ? "待机" : telemetry.upstreamModelId
-        showBubble("\(model) · 上下文 \(telemetry.percent)%\n本次 入 \(inTok) · 出 \(outTok)", duration: 5.5)
+        let model = telemetry.upstreamModelId.isEmpty ? "Idle" : telemetry.upstreamModelId
+        showBubble("\(model) · Context \(telemetry.percent)%\nTurn In \(inTok) · Out \(outTok)", duration: 5.5)
     }
 
     private func showContextMenu(event: NSEvent) {
         wanderMoving = false
         isMenuOpen = true
         defer { isMenuOpen = false }
-        let menu = NSMenu(title: "AGY 桌宠")
+        let menu = NSMenu(title: "AGY Pet")
 
         // Switch pet submenu
-        let switchItem = NSMenuItem(title: "🐾 切换桌宠", action: nil, keyEquivalent: "")
-        let switchSub = NSMenu(title: "切换桌宠")
-        let builtins: [(String, String)] = [("neko", "暗夜小黑猫"), ("ghost", "赛博小幽灵"), ("mecha", "机甲小助手")]
+        let switchItem = NSMenuItem(title: "🐾 Switch Pet", action: nil, keyEquivalent: "")
+        let switchSub = NSMenu(title: "Switch Pet")
+        let builtins: [(String, String)] = [("neko", "Night Kitty"), ("ghost", "Cyber Ghost"), ("mecha", "Mecha Bot")]
         for (id, label) in builtins {
             let item = NSMenuItem(title: label, action: #selector(menuSelectPet(_:)), keyEquivalent: "")
             item.target = self
@@ -2026,8 +2026,8 @@ final class PetHostController: NSObject {
         menu.addItem(switchItem)
 
         // Size submenu
-        let sizeItem = NSMenuItem(title: "桌宠大小 (\(config.size)%)", action: nil, keyEquivalent: "")
-        let sizeSub = NSMenu(title: "桌宠大小")
+        let sizeItem = NSMenuItem(title: "Pet Size (\(config.size)%)", action: nil, keyEquivalent: "")
+        let sizeSub = NSMenu(title: "Pet Size")
         for s in [60, 80, 100, 125, 150, 200, 300, 400, 500] {
             let item = NSMenuItem(title: "\(s)%", action: #selector(menuChangeSize(_:)), keyEquivalent: "")
             item.target = self
@@ -2040,33 +2040,33 @@ final class PetHostController: NSObject {
 
         menu.addItem(.separator())
 
-        let selItem = NSMenuItem(title: "允许被选中", action: #selector(menuToggleSelectable), keyEquivalent: "")
+        let selItem = NSMenuItem(title: "Selectable", action: #selector(menuToggleSelectable), keyEquivalent: "")
         selItem.target = self
         selItem.state = config.selectable ? .on : .off
         menu.addItem(selItem)
 
-        let wanderItem = NSMenuItem(title: "自主桌面漫步", action: #selector(menuToggleWander), keyEquivalent: "")
+        let wanderItem = NSMenuItem(title: "Auto Roam", action: #selector(menuToggleWander), keyEquivalent: "")
         wanderItem.target = self
         wanderItem.state = config.autoWander ? .on : .off
         menu.addItem(wanderItem)
 
-        let bubbleItem = NSMenuItem(title: "显示互动气泡", action: #selector(menuToggleBubble), keyEquivalent: "")
+        let bubbleItem = NSMenuItem(title: "Show Bubble", action: #selector(menuToggleBubble), keyEquivalent: "")
         bubbleItem.target = self
         bubbleItem.state = config.showSpeechBubble ? .on : .off
         menu.addItem(bubbleItem)
 
-        let topItem = NSMenuItem(title: "桌面置顶悬浮", action: #selector(menuToggleTopmost), keyEquivalent: "")
+        let topItem = NSMenuItem(title: "Always on Top", action: #selector(menuToggleTopmost), keyEquivalent: "")
         topItem.target = self
         topItem.state = config.alwaysOnTop ? .on : .off
         menu.addItem(topItem)
 
         menu.addItem(.separator())
 
-        let resetItem = NSMenuItem(title: "召回默认位置", action: #selector(menuResetPos), keyEquivalent: "")
+        let resetItem = NSMenuItem(title: "Reset Position", action: #selector(menuResetPos), keyEquivalent: "")
         resetItem.target = self
         menu.addItem(resetItem)
 
-        let closeItem = NSMenuItem(title: "关闭桌宠", action: #selector(menuClosePet), keyEquivalent: "")
+        let closeItem = NSMenuItem(title: "Disable Pet", action: #selector(menuClosePet), keyEquivalent: "")
         closeItem.target = self
         menu.addItem(closeItem)
 
